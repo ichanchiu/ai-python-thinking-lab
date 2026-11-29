@@ -1,286 +1,322 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 都能寫程式了，要你何用？｜Python 基礎 × AI 思維 3 堂互動工作台</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title>Python 基礎與 AI 協作實作｜互動投影片教材</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
 </head>
 <body class="teacher-mode">
-  <header class="topbar no-print">
-    <div class="topbar-inner">
-      <div class="brand-group" data-go-tab="home" role="button" tabindex="0">
-        <div class="brand-badge">LAB</div>
-        <div>
-          <div class="brand-title">AI 時代的思考實驗室</div>
-          <div class="brand-sub">WHY LEARN PYTHON WHEN AI CAN CODE? · 3 SESSIONS</div>
+  <div class="deck-shell">
+    <!-- ==================== TOP STUDIO BAR ==================== -->
+    <header class="deck-topline no-print">
+      <div class="deck-topline-inner">
+        <div class="course-brand" data-go-slide="0" role="button" tabindex="0">
+          <div class="brand-mark">PY</div>
+          <div>
+            <b>Python 基礎與 AI 協作實作</b>
+            <small>Interactive Slide Workbench · 3 Sessions</small>
+          </div>
+        </div>
+
+        <nav class="session-nav" aria-label="章節切換">
+          <button type="button" class="session-btn active" data-session="intro" data-go-slide="0">導覽</button>
+          <button type="button" class="session-btn" data-session="s1" data-go-slide="2">01 條件與除錯</button>
+          <button type="button" class="session-btn" data-session="s2" data-go-slide="6">02 迴圈與模擬</button>
+          <button type="button" class="session-btn" data-session="s3" data-go-slide="10">03 函式與設計</button>
+          <button type="button" class="session-btn" data-session="log" data-go-slide="13">紀錄與練習卡</button>
+        </nav>
+
+        <div class="topline-tools">
+          <button type="button" class="tool-chip" id="theme-toggle-btn" title="切換淺色／深色主題">🌓 主題</button>
+          <button type="button" class="tool-chip" id="teacher-toggle-btn" title="切換顯示教師備註與參考解法">備註：開</button>
+          <button type="button" class="tool-chip" id="fullscreen-btn" title="全螢幕投影片模式">⛶ 全螢幕</button>
+          <span class="tool-chip static" id="pyodide-status">
+            <span class="status-led idle" id="pyodide-led"></span>
+            <span id="pyodide-status-text">Python 待命</span>
+          </span>
         </div>
       </div>
+    </header>
 
-      <nav class="nav-tabs" aria-label="課程導航">
-        <button type="button" class="nav-tab active" data-tab="home">總覽與動機</button>
-        <button type="button" class="nav-tab" data-tab="lesson1"><span class="dot l1"></span>01 沉默的 Bug</button>
-        <button type="button" class="nav-tab" data-tab="lesson2"><span class="dot l2"></span>02 迴圈與真相</button>
-        <button type="button" class="nav-tab" data-tab="lesson3"><span class="dot l3"></span>03 提問與裁判</button>
-        <button type="button" class="nav-tab" data-tab="notebook">📓 靈魂 4 問 &amp; 卡牌</button>
-      </nav>
-
-      <div class="topbar-tools">
-        <label class="teacher-toggle" title="開啟時顯示教師引導話術與參考解法；上課可隨時切回純學生模式">
-          <input type="checkbox" id="teacher-mode-toggle" checked />
-          <span class="toggle-track"><span class="toggle-thumb"></span></span>
-          <span class="toggle-label">教師引導</span>
-        </label>
-        <div class="status-pill" id="pyodide-status" title="瀏覽器內建真實 Python 執行引擎">
-          <span class="status-led idle" id="pyodide-led"></span>
-          <span id="pyodide-status-text">Python 待命</span>
-        </div>
-        <div class="progress-pill" id="progress-pill">
-          <span id="progress-count">0 / 6</span> 關卡
-        </div>
-      </div>
+    <!-- ==================== SLIDE STEP PILLS ==================== -->
+    <div class="deck-steps-bar no-print">
+      <div class="deck-steps-inner" id="deck-steps-bar"></div>
     </div>
-  </header>
 
-  <main class="stage">
-    <!-- ==================== HOME TAB ==================== -->
-    <section class="tab-panel active" id="tab-home">
-      <div class="hero-card">
-        <div class="hero-kicker">GOAL-ORIENTED × SOLID PYTHON FOUNDATIONS × AI-ERA MOTIVATION</div>
-        <h1>AI 這麼強、幾乎什麼都能寫——<br />那<span class="accent-underline">要你何用</span>？你為什麼還要學程式？</h1>
-        <p class="hero-lead">
-          這 3 堂課不靠大道理說服你，而是先讓你親眼看見 AI 的強大，再透過 <strong>抓出 AI 偷偷算錯錢的沉默 Bug</strong>、<strong>用 15 行迴圈做萬次科學驗證</strong>、以及 <strong>親手定義問題與裁判標準（Reward Function）</strong>，紮實學完 Python 基礎並找到你在 AI 時代不可取代的位置。
-        </p>
+    <!-- ==================== MAIN SLIDE STAGE (14 SLIDES) ==================== -->
+    <main class="deck-stage" id="deck-stage">
+
+      <!-- SLIDE 0: COVER & COURSE MAP -->
+      <section class="deck-slide active" data-slide="0" data-session="intro" data-label="01 課程地圖">
+        <div class="slide-head">
+          <div>
+            <span class="eyebrow">3 SESSIONS × 120 MIN · INTERACTIVE SLIDE DECK</span>
+            <h1>Python 基礎與 AI 協作實作</h1>
+            <p class="slide-lead">透過 14 頁互動投影片完成變數、條件判斷、清單迴圈、函式拆解四項基礎訓練，並於瀏覽器即時執行 Python 進行除錯與模擬驗證。</p>
+          </div>
+          <span class="slide-badge" id="cover-progress-badge">完成進度 0 / 6</span>
+        </div>
 
         <div class="teacher-note">
-          <div class="teacher-note-tag">👨‍🏫 教師檢視提示（右上角可切換純學生模式）</div>
-          <p>
-            本工作台已對齊新版教案（融合 CMU 五位教授座談 *〈Are We Cooked?〉* 核心觀點與紮實 Python 基礎訓練）。建議第 1 堂前 5 分鐘先帶學生去「📓 靈魂 4 問」寫下課前最真實的想法，第 3 堂結尾再並排對照她的思維蛻變！
-          </p>
+          <b>教師備註</b>建議使用鍵盤左右方向鍵（← / →）或右上角「⛶ 全螢幕」切換簡報。開始第 1 堂前，可先點下方按鈕跳至第 14 頁填寫「課前四問」。
         </div>
 
-        <!-- Multiplier Interactive Simulator -->
-        <div class="multiplier-box">
-          <div class="mult-header">
-            <div>
-              <span class="module-code l1">互動動機實驗｜AI 時代的乘數公式</span>
-              <h3>最終創造力 ＝ 你的基礎與思考（基數） × AI（放大器）</h3>
-            </div>
-            <div class="mult-score-pill" id="mult-score-pill">創造力指數：40</div>
+        <div class="mission-grid">
+          <article class="mission-card">
+            <div class="mission-top"><span class="mission-num">SESSION 01</span><span class="mission-time">12/12 · 120 min</span></div>
+            <h3>條件判斷與邏輯除錯</h3>
+            <p>建立資料型態與分支順序觀念，辨識沒有語法錯誤但結果異常的邏輯漏洞。</p>
+            <ul>
+              <li>變數與四大型態、<code>if / elif / else</code></li>
+              <li>PRIMM 執行結果預測（3 題）</li>
+              <li>折扣結帳程式除錯（5 組測試）</li>
+            </ul>
+            <button type="button" class="btn btn-primary" data-go-slide="2">前往第 1 堂 →</button>
+          </article>
+
+          <article class="mission-card">
+            <div class="mission-top"><span class="mission-num">SESSION 02</span><span class="mission-time">12/19 · 120 min</span></div>
+            <h3>清單、迴圈與機率模擬</h3>
+            <p>視覺化追蹤迴圈流程，練習批次清理統計，並以重複模擬檢驗機率直覺。</p>
+            <ul>
+              <li><code>list</code> 與 <code>for / while</code> 四大模式</li>
+              <li>20 筆帳目異常過濾與統計</li>
+              <li>10,000 次蒙地卡羅機率模擬</li>
+            </ul>
+            <button type="button" class="btn btn-primary" data-go-slide="6">前往第 2 堂 →</button>
+          </article>
+
+          <article class="mission-card">
+            <div class="mission-top"><span class="mission-num">SESSION 03</span><span class="mission-time">12/26 · 120 min</span></div>
+            <h3>函式拆解與系統設計</h3>
+            <p>練習以 <code>def</code> 切分模組、設定驗收標準，並執行規格化 AI 協作審查。</p>
+            <ul>
+              <li>程式碼審查：標記 3 處設計問題</li>
+              <li>問題定義 × 3 條驗收條件 × 三函式骨架</li>
+              <li>實作沙盒與 AI 協作提示詞</li>
+            </ul>
+            <button type="button" class="btn btn-primary" data-go-slide="10">前往第 3 堂 →</button>
+          </article>
+        </div>
+
+        <div class="cover-footer">
+          <span>快捷操作：鍵盤 <code>←</code> <code>→</code> 切換投影片（游標在輸入框內時自動暫停）</span>
+          <button type="button" class="btn" data-go-slide="13">前往「課前四問」與練習卡 →</button>
+        </div>
+      </section>
+
+      <!-- SLIDE 1: MOTIVATION MODEL & CMU REVEAL CARDS -->
+      <section class="deck-slide" data-slide="1" data-session="intro" data-label="02 AI 時代基礎觀念">
+        <div class="slide-head">
+          <div>
+            <span class="eyebrow">INTRO · WHY FOUNDATIONS MATTER</span>
+            <h2>AI 會寫程式了，學程式的核心價值是什麼？</h2>
+            <p class="slide-lead">先拖動下方滑桿觀察基礎與工具的乘數關係，再逐張點開四張卡片討論 CMU 教授座談觀點。</p>
           </div>
-          <div class="mult-controls">
-            <div class="mult-slider-group">
-              <label for="mult-base"><strong>你的基礎與思考力（基數）</strong>：<span id="mult-base-val">4</span> / 10</label>
+          <button type="button" class="btn" id="reveal-all-cmu">全部展開／收合</button>
+        </div>
+
+        <div class="multiplier-panel">
+          <div class="mult-top">
+            <strong>實作產出 ＝ 自身基礎與判斷力（基數） × AI 工具倍率</strong>
+            <span class="mult-score" id="mult-score-pill">產出參考值：40</span>
+          </div>
+          <div class="mult-sliders">
+            <div>
+              <label for="mult-base">自身基礎與判斷力：<span id="mult-base-val">4</span> / 10</label>
               <input type="range" id="mult-base" min="0" max="10" value="4" />
             </div>
-            <div class="mult-op">×</div>
-            <div class="mult-slider-group">
-              <label for="mult-ai"><strong>AI 工具強度（放大器）</strong>：<span id="mult-ai-val">10</span>x</label>
+            <div class="mult-x">×</div>
+            <div>
+              <label for="mult-ai">AI 工具倍率：<span id="mult-ai-val">10</span>x</label>
               <input type="range" id="mult-ai" min="2" max="20" value="10" />
             </div>
           </div>
-          <div class="mult-verdict" id="mult-verdict"></div>
+          <div class="case-insight" id="mult-verdict"></div>
         </div>
-      </div>
 
-      <div class="section-heading">
-        <h2>CMU 頂尖教授給 AI 時代學生的 4 個震撼提醒</h2>
-        <span>點選卡片展開「這跟我學 Python 有什麼關係？」</span>
-      </div>
-
-      <div class="cmu-grid" id="cmu-cards">
-        <button type="button" class="cmu-card" data-cmu="0">
-          <span class="cmu-tag">Zico Kolter · OpenAI 董事 / CMU 機器學習主任</span>
-          <h4>以後沒人敲程式，但每個人還是要學</h4>
-          <p>學程式就像學微積分——不是為了比計算機快，而是訓練大腦把想法變成嚴謹、有順序的邏輯結構。</p>
-        </button>
-        <button type="button" class="cmu-card" data-cmu="1">
-          <span class="cmu-tag">Daphne Ippolito · CMU 語言技術教授</span>
-          <h4>看不懂程式碼，就抓不到 AI 埋的 Bug</h4>
-          <p>就算 Vibe Coding 很強，AI 常寫出「不報錯但邏輯悄悄算錯」的沉默 Bug——沒有基礎功連被騙都不知道。</p>
-        </button>
-        <button type="button" class="cmu-card" data-cmu="2">
-          <span class="cmu-tag">Po-Shen Loh 羅博深 · CMU 數學教授</span>
-          <h4>別當人肉轉傳機：最值錢是「找真問題」</h4>
-          <p>把問題丟給 AI 再原封不動貼給別人，你就成了多餘中間層；答案免費時代，看見真實痛點才是王牌。</p>
-        </button>
-        <button type="button" class="cmu-card" data-cmu="3">
-          <span class="cmu-tag">Zico Kolter &amp; CMU 教授共識</span>
-          <h4>人類最後的角色：系統的「裁判」</h4>
-          <p>人類是 AI 的 Reward Function（價值標準）。什麼叫健康、公平、值得做，只能由在乎人類的你來拍板。</p>
-        </button>
-      </div>
-
-      <div class="section-heading">
-        <h2>三堂課「目標導向 × 紮實基礎」地圖</h2>
-        <span>每堂都有紮實手寫基礎區（No-AI Core）＋ AI 時代核心實戰</span>
-      </div>
-
-      <div class="lesson-cards-grid">
-        <article class="lesson-overview-card l1-card">
-          <div class="card-meta">
-            <span class="session-badge l1">SESSION 01 · 12/12</span>
-            <span class="duration-tag">120 MIN</span>
-          </div>
-          <h3>沉默的 Bug：沒報錯就代表對嗎？</h3>
-          <p class="big-q">核心實戰：查帳 AI 寫的週年慶折扣收銀機，抓出 4 個會害店家虧錢的隱性邏輯地雷！</p>
-          <ul class="card-bullets">
-            <li><strong>基礎必修</strong>：變數、4 大型態、`if/elif/else` 順序、布林與邊界防呆</li>
-            <li><strong>預測鎖</strong>：先猜再跑，看懂型態與優先順序陷阱</li>
-            <li><strong>神聖手寫區</strong>：不靠 AI 修完結帳邏輯，5 位顧客查帳全綠燈</li>
-          </ul>
-          <div class="syntax-chips">
-            <span>int/float/str/bool</span><span>if/elif/else</span><span>strip/lower</span>
-          </div>
-          <button type="button" class="btn btn-l1 full-width" data-go-tab="lesson1">進入第 1 堂實戰 →</button>
-        </article>
-
-        <article class="lesson-overview-card l2-card">
-          <div class="card-meta">
-            <span class="session-badge l2">SESSION 02 · 12/19</span>
-            <span class="duration-tag">120 MIN</span>
-          </div>
-          <h3>迴圈與真相：1 秒駕馭 10,000 件事</h3>
-          <p class="big-q">核心實戰：手寫批次查帳抓異常髒資料 ＋ 用 15 行程式跑 10,000 次直覺打臉實驗！</p>
-          <ul class="card-bullets">
-            <li><strong>基礎必修</strong>：`list` 清單、`for / while` 迴圈 4 大套路（累加/計數/篩選/極值）</li>
-            <li><strong>視覺步進器</strong>：一步步看見迴圈與變數怎麼即時變化</li>
-            <li><strong>求知模擬室</strong>：三門問題／23 人生日／1% 百抽真相實測</li>
-          </ul>
-          <div class="syntax-chips">
-            <span>list</span><span>for / while</span><span>append</span><span>random 模擬</span>
-          </div>
-          <button type="button" class="btn btn-l2 full-width" data-go-tab="lesson2">進入第 2 堂實戰 →</button>
-        </article>
-
-        <article class="lesson-overview-card l3-card">
-          <div class="card-meta">
-            <span class="session-badge l3">SESSION 03 · 12/26</span>
-            <span class="duration-tag">120 MIN</span>
-          </div>
-          <h3>成為提問者與裁判（Reward Function）</h3>
-          <p class="big-q">核心實戰：審判 AI 沒考慮人性的排程程式 → 立下你的 3 條裁判標準，用 `def` 打造原創系統！</p>
-          <ul class="card-bullets">
-            <li><strong>基礎必修</strong>：`def` 函式、參數、`return` 與 `print` 差異、模組化拆解</li>
-            <li><strong>裁判標準台</strong>：先定 Problem ＋ 3 條 Reward Function 再動工</li>
-            <li><strong>人機協作</strong>：核心手寫 ＋ 規格書指揮 AI 擴充並逐行審查</li>
-          </ul>
-          <div class="syntax-chips">
-            <span>def / return</span><span>模組拆解</span><span>Code Review</span>
-          </div>
-          <button type="button" class="btn btn-l3 full-width" data-go-tab="lesson3">進入第 3 堂實戰 →</button>
-        </article>
-      </div>
-    </section>
-
-    <!-- ==================== LESSON 1 TAB ==================== -->
-    <section class="tab-panel" id="tab-lesson1">
-      <div class="lesson-banner l1-banner">
-        <div>
-          <span class="session-badge l1">SESSION 01 · 12/12 · 變數、型態、條件判斷與邊界防呆</span>
-          <h2>AI 寫的程式完全沒報紅字，就代表它寫對了嗎？</h2>
-          <p>先感受 AI 的超強速度，再親手抓包 AI 埋下的「沉默的 Bug」——你會秒懂為什麼基礎語法是看穿黑盒子的透視眼。</p>
+        <div class="reveal-grid" id="cmu-reveal-grid">
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">觀點 01 · Zico Kolter</span>
+            <h4>學程式是在學什麼？</h4>
+            <span class="reveal-hint">點擊翻開觀點</span>
+            <p class="reveal-body">就像現代不需手算微積分，學寫程式的過程是為了訓練大腦將複雜需求拆解成明確、有順序的邏輯步驟。</p>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">觀點 02 · Daphne Ippolito</span>
+            <h4>看不懂程式碼的風險？</h4>
+            <span class="reveal-hint">點擊翻開觀點</span>
+            <p class="reveal-body">AI 生成的程式常含語法正確但邏輯錯誤的隱性 Bug。沒有閱讀與除錯基礎，就無法察覺與修正。</p>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">觀點 03 · Po-Shen Loh</span>
+            <h4>答案免費時，什麼最值錢？</h4>
+            <span class="reveal-hint">點擊翻開觀點</span>
+            <p class="reveal-body">單純複製貼上 AI 回答只是重複傳遞；觀察真實需求、釐清並提出正確問題，才具備不可取代性。</p>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">觀點 04 · Reward Function</span>
+            <h4>人類最終負責什麼？</h4>
+            <span class="reveal-hint">點擊翻開觀點</span>
+            <p class="reveal-body">由人類定義「什麼結果才算合格」（驗收標準），包含現實限制、安全性與使用者的真實感受。</p>
+          </button>
         </div>
-        <div class="banner-checklist">
-          <div class="mini-goal" id="goal-l1-primm">○ 破完 3 題基礎 PRIMM 預測鎖</div>
-          <div class="mini-goal" id="goal-l1-bug">○ 修完 AI 折扣收銀機（5/5 查帳正確）</div>
-        </div>
-      </div>
+      </section>
 
-      <!-- Module 1A -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 2: SESSION 1A - VAGUE VS CLEAR -->
+      <section class="deck-slide" data-slide="2" data-session="s1" data-label="03 規格對照">
+        <div class="slide-head">
           <div>
-            <span class="module-code l1">模組 1A · 動機開場：先震撼，再反問（15 MIN）</span>
-            <h3>AI 真的很強！但「人肉轉傳機」與「思考者」差在哪裡？</h3>
+            <span class="eyebrow">SESSION 01 · 單元 1A</span>
+            <h2>模糊指令 vs. 明確規格</h2>
+            <p class="slide-lead">切換三個生活與學習情境，比較缺少邊界條件的模糊描述與拆解後的明確規格。</p>
           </div>
           <div class="pill-switch" id="l1a-scenarios">
-            <button type="button" class="pill-btn active" data-scenario="discount">🏷️ 週年慶折扣程式</button>
-            <button type="button" class="pill-btn" data-scenario="report">📝 國際學校專題研究</button>
-            <button type="button" class="pill-btn" data-scenario="plan">📅 活動規劃與分工</button>
+            <button type="button" class="pill-btn active" data-scenario="discount">折扣結帳規則</button>
+            <button type="button" class="pill-btn" data-scenario="report">專題研究提問</button>
+            <button type="button" class="pill-btn" data-scenario="plan">考前時間規劃</button>
           </div>
         </div>
 
         <div class="teacher-note">
-          <div class="teacher-note-tag">👨‍🏫 教師引導（先坦白承認 AI 超強，再逼出危機感）</div>
-          <p>開場先請學生到「📓 靈魂 4 問」寫下課前真實想法，再切這裡討論：「如果任何人都能對 AI 打同一句話並直接照交，那別人為什麼需要你？」</p>
+          <b>教師備註</b>點開右欄之前，可先請學生針對左側模糊指令提出至少 2 個「可能造成誤解或算錯」的追問。
         </div>
 
         <div class="compare-grid" id="l1a-compare-box"></div>
-      </article>
+      </section>
 
-      <!-- Module 1B: Foundations + PRIMM -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 3: SESSION 1B - 5 PYTHON BUILDING BLOCKS -->
+      <section class="deck-slide" data-slide="3" data-session="s1" data-label="04 基礎五積木">
+        <div class="slide-head">
           <div>
-            <span class="module-code l1">模組 1B · Python 基礎必修站 ＋ PRIMM 預測鎖（30 MIN）</span>
-            <h3>抓蟲前的 4 把基本武器：變數、型態、順序、邊界</h3>
+            <span class="eyebrow">SESSION 01 · 單元 1B</span>
+            <h2>第 1 堂必備的 5 個 Python 基礎概念</h2>
+            <p class="slide-lead">逐張點擊卡片展開語法範例與常見錯誤，完成後前往下一頁進行執行結果預測。</p>
           </div>
-          <span class="badge-counter" id="primm-progress-badge">已破解 0 / 3</span>
+          <button type="button" class="btn" id="reveal-all-s1">全部展開／收合</button>
         </div>
 
-        <div class="foundation-strip">
-          <div class="f-pill"><code>int / float</code> 整數與小數（能算錢）</div>
-          <div class="f-pill"><code>str</code> 文字字串（加引號）</div>
-          <div class="f-pill"><code>bool</code> 真假（True / False）</div>
-          <div class="f-pill"><code>if / elif / else</code> 從上往下挑第一條成立的走</div>
-          <div class="f-pill"><code>&gt;=</code> 包含剛好壓線｜<code>.strip().lower()</code> 清空白轉小寫</div>
+        <div class="reveal-grid five" id="s1-blocks-grid">
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">01 · 型態</span>
+            <h4><code>int</code> 與 <code>float</code></h4>
+            <span class="reveal-hint">點擊看範例</span>
+            <p class="reveal-body">整數與小數，可直接進行加減乘除運算。</p>
+            <code class="reveal-code">price = 2500
+final = price * 0.8</code>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">02 · 文字</span>
+            <h4><code>str</code> 字串</h4>
+            <span class="reveal-hint">點擊看範例</span>
+            <p class="reveal-body">加引號的文字；字串相加是「串接」而非算術加法。</p>
+            <code class="reveal-code">"100" + "200"
+# 結果："100200"</code>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">03 · 清理</span>
+            <h4><code>.strip().lower()</code></h4>
+            <span class="reveal-hint">點擊看範例</span>
+            <p class="reveal-body">移除前後多餘空白並統一轉小寫，避免比對失誤。</p>
+            <code class="reveal-code">"  VIP ".strip().lower()
+# 結果："vip"</code>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">04 · 分支</span>
+            <h4><code>if / elif / else</code></h4>
+            <span class="reveal-hint">點擊看範例</span>
+            <p class="reveal-body">由上而下判斷，第一個成立就執行並跳出；高門檻需放上方。</p>
+            <code class="reveal-code">if x >= 4000:
+    ...
+elif x >= 2000:
+    ...</code>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">05 · 邊界</span>
+            <h4><code>&gt;</code> vs. <code>&gt;=</code></h4>
+            <span class="reveal-hint">點擊看範例</span>
+            <p class="reveal-body">差一個等號會改變剛好壓線的數值歸屬，實務上極易漏看。</p>
+            <code class="reveal-code">1000 > 1000   # False
+1000 >= 1000  # True</code>
+          </button>
         </div>
 
-        <div class="teacher-note">
-          <div class="teacher-note-tag">👨‍🏫 教師引導（基礎觀念立刻驗證）</div>
-          <p>介紹完上面 5 個基礎積木後，立刻用下面 3 題「先猜再跑」驗收！這 3 個地雷就是等等 AI 折扣收銀機裡藏的真實陷阱。</p>
+        <div class="case-insight">
+          <strong>課堂檢查：</strong>在下一頁，我們會直接用這 5 個概念做 3 題「先預測、再執行」測驗，確認電腦的實際判斷方式是否與直覺一致。
         </div>
+      </section>
 
-        <div class="primm-tabs" id="primm-tabs">
-          <button type="button" class="primm-tab active" data-primm="0">基礎測驗 1｜100 + 200 陷阱</button>
-          <button type="button" class="primm-tab" data-primm="1">基礎測驗 2｜滿 4000 竟然只給 8 折？</button>
-          <button type="button" class="primm-tab" data-primm="2">基礎測驗 3｜壓線 1000 ＋ 幽靈空白</button>
-        </div>
-
-        <div class="primm-stage" id="primm-stage"></div>
-      </article>
-
-      <!-- Module 1C: Silent Bug Discount Cashier -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 4: SESSION 1C - PRIMM PREDICT LOCK -->
+      <section class="deck-slide" data-slide="4" data-session="s1" data-label="05 執行預測">
+        <div class="slide-head">
           <div>
-            <span class="module-code l1">模組 1C · 神聖手寫核心戰（No-AI Core · 45 MIN）</span>
-            <h3>《沉默的 Bug 案件》：AI 寫的週年慶折扣收銀機</h3>
+            <span class="eyebrow">SESSION 01 · 單元 1C（PRIMM）</span>
+            <h2>執行結果預測：先猜再跑 Python 驗證</h2>
+            <p class="slide-lead">先閱讀程式碼並選定你的預測，按鈕解鎖後由瀏覽器內的 Python 實際執行對照。</p>
           </div>
-          <span class="badge-counter" id="cashier-score-badge">查帳通過 0 / 5 位顧客</span>
+          <span class="slide-badge" id="primm-progress-badge">已完成 0 / 3</span>
         </div>
 
-        <div class="spec-banner">
-          <strong>📜 店家真實規則（人類定義的商業規格）：</strong>
-          <ol>
-            <li><strong>負數防呆</strong>：若商品原價 <code>amount &lt; 0</code>，請回傳錯誤提醒文字（例如 <code>"金額錯誤"</code>）。</li>
-            <li><strong>滿額折（取最優，不重複折）</strong>：滿 <strong>4,000 元</strong>打 7 折（<code>* 0.7</code>）；滿 <strong>2,000 元</strong>打 8 折（<code>* 0.8</code>）；未滿原價。</li>
-            <li><strong>VIP 折上折</strong>：只要是 VIP（不管輸入 <code>"vip"</code> 或 <code>"  VIP  "</code>），折後<strong>再減 100 元</strong>；但商品實付最低為 <strong>0 元</strong>（絕不可變負數倒貼錢！）。</li>
-            <li><strong>免運規則</strong>：商品折後金額 <strong>滿 1,000 元（含 1,000）免運</strong>，未滿 1,000 元加收 <strong>80 元</strong>運費。</li>
-          </ol>
+        <div class="pill-switch" id="primm-tabs">
+          <button type="button" class="pill-btn active" data-primm="0">練習 1｜字串與整數相加</button>
+          <button type="button" class="pill-btn" data-primm="1">練習 2｜if / elif 順序</button>
+          <button type="button" class="pill-btn" data-primm="2">練習 3｜邊界與空白字元</button>
         </div>
 
-        <div class="teacher-note">
-          <div class="teacher-note-tag">👨‍🏫 教師帶法（強烈建議先按一次「查帳」，體驗沉默 Bug 的震撼！）</div>
-          <p>編輯器裡預設的就是「AI 剛剛寫好的版本」——先請學生直接按「🧾 執行 5 位顧客查帳」！程式完全不會當機，連顧客 #1 都算對，卻在後面 4 位顧客瘋狂算錯甚至倒貼錢！接著讓學生<strong>不靠 AI 代寫</strong>，親手用剛學的基礎語法逐一修到 5/5 全綠燈！</p>
+        <div id="primm-stage"></div>
+      </section>
+
+      <!-- SLIDE 5: SESSION 1D - DISCOUNT CASHIER STUDIO -->
+      <section class="deck-slide" data-slide="5" data-session="s1" data-label="06 折扣除錯實作">
+        <div class="slide-head">
+          <div>
+            <span class="eyebrow">SESSION 01 · 單元 1D（實作工作台）</span>
+            <h2>實作練習：折扣結帳邏輯除錯</h2>
+            <p class="slide-lead">右側程式碼語法完全正確、不會報錯，但在 5 組測試案例中有 4 組算錯。請依規格修正。</p>
+          </div>
+          <span class="slide-badge" id="cashier-score-badge">測試通過 0 / 5</span>
         </div>
 
-        <div class="two-col-studio">
-          <div class="editor-panel">
+        <div class="deck-code-grid">
+          <div class="deck-brief-col">
+            <div class="spec-box">
+              <strong>計費規格：</strong>
+              <ol>
+                <li><code>amount &lt; 0</code> 回傳錯誤提示字串（如 <code>"金額錯誤"</code>）。</li>
+                <li>滿 <strong>4,000</strong> 打 7 折；滿 <strong>2,000</strong> 打 8 折（取最優）。</li>
+                <li>VIP（含大小寫空白）折後再減 <strong>100</strong>，折後最低為 <strong>0</strong> 元。</li>
+                <li>商品折後 <strong>&gt;= 1,000</strong> 免運，否則加收 <strong>80</strong> 元。</li>
+              </ol>
+            </div>
+
+            <div class="test-list" id="l1c-audit-cards"></div>
+
+            <details class="case-code-guide">
+              <summary>展開分階提示（需要時再看）</summary>
+              <ol>
+                <li>檢查順序：先攔截 <code>amount &lt; 0</code>，再將 <code>&gt;= 4000</code> 放於 <code>&gt;= 2000</code> 之上。</li>
+                <li>VIP 字串：以 <code>str(member_level).strip().lower() == "vip"</code> 判斷，減 100 後加上 <code>if price &lt; 0: price = 0</code>。</li>
+                <li>運費邊界：滿 1000 免運應為 <code>if price &gt;= 1000:</code>。</li>
+              </ol>
+            </details>
+          </div>
+
+          <div class="deck-code-workspace">
             <div class="editor-bar">
-              <span>ai_discount_cashier.py（預設為藏了 4 個沉默 Bug 的 AI 版本）</span>
-              <div class="editor-bar-actions">
-                <button type="button" class="mini-btn" id="l1c-reset">還原 AI 原版</button>
-                <button type="button" class="mini-btn teacher-only" id="l1c-solution">👨‍🏫 載入參考修補版</button>
+              <span>discount_cashier.py</span>
+              <div>
+                <button type="button" class="mini-btn" id="l1c-reset">還原初始版</button>
+                <button type="button" class="mini-btn teacher-only" id="l1c-solution">載入參考解法</button>
               </div>
             </div>
-            <textarea class="code-input tall" id="l1c-code" spellcheck="false">def calculate_price(amount, member_level):
-    # 👇 這是 AI 3 秒生出來的收銀機（完全沒紅字報錯，但藏了 4 個沉默 Bug！）
+            <textarea class="code-input" id="l1c-code" spellcheck="false">def calculate_price(amount, member_level):
     price = amount
 
     # 滿額折扣
@@ -289,7 +325,7 @@
     elif amount >= 4000:
         price = amount * 0.7
 
-    # VIP 折上折
+    # VIP 折抵
     if member_level == "vip":
         price = price - 100
 
@@ -301,500 +337,449 @@
 
     return int(price + shipping)
 </textarea>
-            <div class="studio-footer">
-              <button type="button" class="btn btn-l1" id="l1c-run-btn">🧾 執行 5 位顧客查帳驗收！</button>
-              <button type="button" class="btn btn-ghost" id="l1c-prompt-btn">🤖 複製「蘇格拉底測試員」Prompt</button>
+            <div class="workspace-actions">
+              <button type="button" class="btn btn-primary" id="l1c-run-btn">▶ 執行 5 組結帳測試</button>
+              <button type="button" class="btn" id="l1c-prompt-btn">複製 AI 審查提示詞</button>
             </div>
-
-            <div class="hint-ladder" data-ladder="l1c">
-              <div class="hint-ladder-title">🔎 三段式偵探提示（不爆雷解答，卡關再看）</div>
-              <div class="hint-buttons">
-                <button type="button" class="hint-btn" data-hint-step="1">提示 1：找找 4 個漏洞在哪</button>
-                <button type="button" class="hint-btn" data-hint-step="2">提示 2：修改順序與邏輯</button>
-                <button type="button" class="hint-btn" data-hint-step="3">提示 3：Python 語法積木</button>
+            <pre class="console-out" id="l1c-console">&gt; 先按「▶ 執行 5 組結帳測試」檢視初始程式在哪幾組算錯。</pre>
+            <div class="prompt-drawer" id="l1c-prompt-box" hidden>
+              <div class="prompt-drawer-head">
+                <strong>已複製提示詞（以提問方式檢查邊界）</strong>
+                <button type="button" class="btn" id="l1c-copy-again" style="padding:4px 10px;font-size:12px;">再次複製</button>
               </div>
-              <div class="hint-box" id="l1c-hint-box" hidden></div>
+              <pre id="l1c-prompt-text"></pre>
             </div>
-
-            <pre class="console-out" id="l1c-console">&gt; 先按一次「🧾 執行 5 位顧客查帳驗收！」，親眼抓包 AI 寫的程式怎麼偷偷算錯錢！</pre>
-          </div>
-
-          <div class="fuzz-panel">
-            <div class="fuzz-header">
-              <strong>5 位顧客查帳對帳單</strong>
-              <span>目標：帳目 5 / 5 全對！</span>
-            </div>
-            <div class="fuzz-cards" id="l1c-audit-cards"></div>
           </div>
         </div>
+      </section>
 
-        <div class="prompt-preview-card" id="l1c-prompt-box" hidden>
-          <div class="prompt-preview-head">
-            <strong>📋 已複製！貼給 ChatGPT / Gemini，讓 AI 幫忙找還有沒有漏掉的邊界（禁代寫）</strong>
-            <button type="button" class="mini-btn" id="l1c-copy-again">再次複製</button>
-          </div>
-          <pre id="l1c-prompt-text"></pre>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== LESSON 2 TAB ==================== -->
-    <section class="tab-panel" id="tab-lesson2">
-      <div class="lesson-banner l2-banner">
-        <div>
-          <span class="session-badge l2">SESSION 02 · 12/19 · 清單 list、for/while 迴圈與科學模擬</span>
-          <h2>從處理 1 件事到駕馭 10,000 件事：迴圈與真相驗證</h2>
-          <p>學會 <code>list</code> 與 <code>for / while</code> 迴圈後，你不再只是跟 AI 聊天的用戶，而是能批次查核資料、1 秒做完萬次科學實驗的思考者。</p>
-        </div>
-        <div class="banner-checklist">
-          <div class="mini-goal" id="goal-l2-audit">○ 手寫完成 20 筆帳目異常抓蟲器（4/4）</div>
-          <div class="mini-goal" id="goal-l2-sim">○ 跑完至少 1 個萬次直覺打臉實驗</div>
-        </div>
-      </div>
-
-      <!-- Module 2A: Visual Loop Stepper -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 6: SESSION 2A - VISUAL LOOP STEPPER -->
+      <section class="deck-slide" data-slide="6" data-session="s2" data-label="07 迴圈步進示範">
+        <div class="slide-head">
           <div>
-            <span class="module-code l2">模組 2A · Python 基礎必修站（30 MIN）</span>
-            <h3>2 分鐘徹底看懂 <code>list</code> 與 <code>for</code> 迴圈的 4 大套路</h3>
+            <span class="eyebrow">SESSION 02 · 單元 2A</span>
+            <h2><code>list</code> 與 <code>for</code> 迴圈逐格執行示範</h2>
+            <p class="slide-lead">按下「執行下一步」，觀察電腦依序讀取每筆資料時，5 個追蹤變數的即時變化。</p>
           </div>
           <div class="pill-switch">
-            <button type="button" class="btn btn-l2" id="stepper-next">▶ 執行下一步</button>
-            <button type="button" class="btn btn-ghost" id="stepper-reset">🔄 重頭開始</button>
+            <button type="button" class="btn btn-primary" id="stepper-next">▶ 執行下一步</button>
+            <button type="button" class="btn" id="stepper-reset">重置示範</button>
           </div>
-        </div>
-
-        <div class="foundation-strip">
-          <div class="f-pill"><code>total += x</code> 累加總和</div>
-          <div class="f-pill"><code>count += 1</code> 累計筆數</div>
-          <div class="f-pill"><code>big.append(x)</code> 篩選存進清單</div>
-          <div class="f-pill"><code>if x &gt; best:</code> 逐一更新最大值</div>
         </div>
 
         <div class="teacher-note">
-          <div class="teacher-note-tag">👨‍🏫 教師帶法（視覺化消除初學者對迴圈的恐懼！）</div>
-          <p>零基礎學生最常卡在「不知道電腦跑迴圈時，變數是怎麼一輪一輪變化的」。帶她按「執行下一步」，每次按之前先問：「下一格是 `-150`，你猜下面 4 個變數哪幾個會變？」</p>
+          <b>教師備註</b>每次點擊「執行下一步」前，先請學生口頭預測下一筆數值會讓哪幾個變數改變，特別留意第 2 格 <code>-150</code> 如何被過濾。
         </div>
 
-        <div class="stepper-arena">
-          <div class="stepper-list" id="stepper-list"></div>
-          <div class="stepper-explain" id="stepper-explain">按下「▶ 執行下一步」，跟著電腦逐格掃描這 5 筆花費清單！</div>
-          <div class="stepper-vars">
-            <div class="svar-card"><span>目前讀取 <code>x</code></span><strong id="sv-x">-</strong></div>
-            <div class="svar-card"><span>合法總和 <code>total</code></span><strong id="sv-total">0</strong></div>
-            <div class="svar-card"><span>異常筆數 <code>invalid</code></span><strong id="sv-invalid">0</strong></div>
-            <div class="svar-card"><span>大額清單 <code>big (&gt;=500)</code></span><strong id="sv-big">[]</strong></div>
-            <div class="svar-card"><span>最高金額 <code>max_cost</code></span><strong id="sv-max">0</strong></div>
-          </div>
+        <div class="stepper-list" id="stepper-list"></div>
+        <div class="case-insight" id="stepper-explain">按下「▶ 執行下一步」，觀察迴圈讀取第一筆資料的流程。</div>
+        <div class="stepper-vars">
+          <div class="svar-card"><span>目前元素 <code>x</code></span><strong id="sv-x">-</strong></div>
+          <div class="svar-card"><span>合法總和 <code>total</code></span><strong id="sv-total">0</strong></div>
+          <div class="svar-card"><span>異常筆數 <code>invalid</code></span><strong id="sv-invalid">0</strong></div>
+          <div class="svar-card"><span>大額清單 <code>big (&gt;=500)</code></span><strong id="sv-big">[]</strong></div>
+          <div class="svar-card"><span>最大值 <code>max_cost</code></span><strong id="sv-max">0</strong></div>
         </div>
-      </article>
+      </section>
 
-      <!-- Module 2B: Sacred Hand-Coding Expense Auditor -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 7: SESSION 2B - 4 LOOP PATTERNS & FOR VS WHILE -->
+      <section class="deck-slide" data-slide="7" data-session="s2" data-label="08 迴圈四模式">
+        <div class="slide-head">
           <div>
-            <span class="module-code l2">模組 2B · 神聖手寫核心戰（No-AI Core · 30 MIN）</span>
-            <h3>《社團園遊會 20 筆帳目異常抓蟲器》：把迴圈 4 套路練到反射！</h3>
+            <span class="eyebrow">SESSION 02 · 單元 2B</span>
+            <h2>迴圈最常見的四種基礎模式</h2>
+            <p class="slide-lead">點開四張卡片對照寫法，並完成下方 <code>for</code> 與 <code>while</code> 的適用情境辨識。</p>
           </div>
-          <span class="badge-counter" id="l2b-badge">查帳指標 0 / 4</span>
+          <button type="button" class="btn" id="reveal-all-s2">全部展開／收合</button>
         </div>
 
-        <div class="teacher-note">
-          <div class="teacher-note-tag">👨‍🏫 教師帶法（先對比 LLM 口頭算容易漏算，再手寫 15 行真功夫）</div>
-          <p>這 15 行涵蓋所有入門程式設計最核心的 4 個迴圈模式（過濾髒資料、累加、篩選 `append`、找最大）。讓學生對照剛才的視覺步進器，完全靠自己敲出來！</p>
+        <div class="reveal-grid" id="s2-patterns-grid">
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">模式 01</span>
+            <h4>累加器（Total）</h4>
+            <span class="reveal-hint">點擊看寫法</span>
+            <p class="reveal-body">迴圈外先歸零，每輪把合法數值累加進去。</p>
+            <code class="reveal-code">total = 0
+for x in records:
+    total += x</code>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">模式 02</span>
+            <h4>計數器（Count）</h4>
+            <span class="reveal-hint">點擊看寫法</span>
+            <p class="reveal-body">遇到符合條件的元素時，將計數變數加 1。</p>
+            <code class="reveal-code">invalid = 0
+if x <= 0:
+    invalid += 1</code>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">模式 03</span>
+            <h4>過濾篩選（Filter）</h4>
+            <span class="reveal-hint">點擊看寫法</span>
+            <p class="reveal-body">建立空清單，符合門檻就用 <code>.append()</code> 加入。</p>
+            <code class="reveal-code">big = []
+if x >= 500:
+    big.append(x)</code>
+          </button>
+          <button type="button" class="deck-reveal-card">
+            <span class="reveal-kicker">模式 04</span>
+            <h4>找極值（Max / Min）</h4>
+            <span class="reveal-hint">點擊看寫法</span>
+            <p class="reveal-body">逐一與目前紀錄比較，若更大就覆蓋更新。</p>
+            <code class="reveal-code">max_cost = 0
+if x > max_cost:
+    max_cost = x</code>
+          </button>
         </div>
 
-        <div class="two-col-studio">
-          <div class="editor-panel">
+        <div class="multiplier-panel">
+          <strong style="display:block;margin-bottom:8px;">快速辨識：什麼時候用 <code>for</code>，什麼時候用 <code>while</code>？</strong>
+          <div class="pill-switch" id="loop-quiz-btns">
+            <button type="button" class="pill-btn" data-lq="for">掃描清單裡全部 20 筆帳目 → 用哪一種？</button>
+            <button type="button" class="pill-btn" data-lq="while">反覆請使用者輸入密碼，直到答對為止 → 用哪一種？</button>
+          </div>
+          <div class="case-insight" id="loop-quiz-feedback" style="margin-top:10px;">點選上方任一情境檢視判斷原則。</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: SESSION 2C - EXPENSE AUDIT STUDIO -->
+      <section class="deck-slide" data-slide="8" data-session="s2" data-label="09 帳目統計實作">
+        <div class="slide-head">
+          <div>
+            <span class="eyebrow">SESSION 02 · 單元 2C（實作工作台）</span>
+            <h2>實作練習：20 筆帳目資料清理與統計</h2>
+            <p class="slide-lead">將剛才的四種迴圈模式組合起來，完成 <code>audit_records(records)</code> 並通過 4 項驗收。</p>
+          </div>
+          <span class="slide-badge" id="l2b-badge">驗收通過 0 / 4</span>
+        </div>
+
+        <div class="deck-code-grid">
+          <div class="deck-brief-col">
+            <div class="test-list" id="l2b-audit-cards"></div>
+            <details class="case-code-guide">
+              <summary>展開分階提示</summary>
+              <ol>
+                <li>先判斷 <code>if x &lt;= 0: invalid_count += 1</code>，並用 <code>else:</code> 保護後面三項統計不納入異常值。</li>
+                <li>在 <code>else:</code> 內依序更新 <code>total += x</code>、<code>if x &gt;= 500: big_items.append(x)</code> 與 <code>if x &gt; max_cost: max_cost = x</code>。</li>
+              </ol>
+            </details>
+          </div>
+
+          <div class="deck-code-workspace">
             <div class="editor-bar">
-              <span>club_expense_auditor.py</span>
-              <div class="editor-bar-actions">
-                <button type="button" class="mini-btn" id="l2b-reset">重置初始版</button>
-                <button type="button" class="mini-btn teacher-only" id="l2b-solution">👨‍🏫 載入參考解法</button>
+              <span>expense_audit.py</span>
+              <div>
+                <button type="button" class="mini-btn" id="l2b-reset">還原初始版</button>
+                <button type="button" class="mini-btn teacher-only" id="l2b-solution">載入參考解法</button>
               </div>
             </div>
-            <textarea class="code-input tall" id="l2b-code" spellcheck="false">def audit_records(records):
-    # 任務：用 for 迴圈掃過整份帳目 records，完成 4 項查帳任務！
-    # 規則：金額 <= 0 視為打錯的異常髒資料，不算入總和與其他統計！
+            <textarea class="code-input" id="l2b-code" spellcheck="false">def audit_records(records):
+    # 金額 <= 0 視為異常資料，不計入總和、大額清單與最大值
     total = 0
     invalid_count = 0
-    big_items = []   # 收集所有 >= 500 的合法大額支出
-    max_cost = 0     # 找出合法支出中的最高金額
+    big_items = []
+    max_cost = 0
 
     for x in records:
-        # 👇 請在這裡寫你的邏輯（過濾異常、累加、篩選、更新最大值）
+        # 在此補上過濾異常與統計邏輯
         pass
 
     return total, invalid_count, big_items, max_cost
 </textarea>
-            <div class="studio-footer">
-              <button type="button" class="btn btn-l2" id="l2b-run-btn">🔎 執行 20 筆真實帳目查核！</button>
+            <div class="workspace-actions">
+              <button type="button" class="btn btn-primary" id="l2b-run-btn">▶ 執行 20 筆帳目驗收</button>
             </div>
-
-            <div class="hint-ladder" data-ladder="l2b">
-              <div class="hint-ladder-title">🔎 三段式偵探提示</div>
-              <div class="hint-buttons">
-                <button type="button" class="hint-btn" data-hint-step="1">提示 1：偵探反問</button>
-                <button type="button" class="hint-btn" data-hint-step="2">提示 2：迴圈四步驟</button>
-                <button type="button" class="hint-btn" data-hint-step="3">提示 3：Python 語法積木</button>
-              </div>
-              <div class="hint-box" id="l2b-hint-box" hidden></div>
-            </div>
-            <pre class="console-out" id="l2b-console">&gt; 測試帳目共 20 筆（含 -250、0、-80 等異常髒資料）。按下查核驗證你的 4 項指標！</pre>
-          </div>
-
-          <div class="fuzz-panel">
-            <div class="fuzz-header">
-              <strong>4 項精準查帳驗收指標</strong>
-              <span>目標：4 / 4 全綠燈！</span>
-            </div>
-            <div class="fuzz-cards" id="l2b-audit-cards"></div>
+            <pre class="console-out" id="l2b-console">&gt; 測試清單含 20 筆金額（其中 4 筆為 <= 0 的異常資料）。</pre>
           </div>
         </div>
-      </article>
+      </section>
 
-      <!-- Module 2C: 10,000-Trial Simulator -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 9: SESSION 2D - 10,000 TRIALS SIMULATOR -->
+      <section class="deck-slide" data-slide="9" data-session="s2" data-label="10 萬次機率模擬">
+        <div class="slide-head">
           <div>
-            <span class="module-code l2">模組 2C · 求知動機核彈（30 MIN）</span>
-            <h3>把電腦變成你的科學實驗室：15 行 Python 跑 10,000 次真相實驗</h3>
+            <span class="eyebrow">SESSION 02 · 單元 2D（模擬實驗）</span>
+            <h2>用 <code>for</code> 迴圈跑 10,000 次機率驗證</h2>
+            <p class="slide-lead">先設定預估值解鎖執行，並試著修改參數觀察機率變化。</p>
           </div>
           <div class="pill-switch" id="l2c-paradox-tabs">
-            <button type="button" class="pill-btn active" data-paradox="monty">🚪 三門問題</button>
-            <button type="button" class="pill-btn" data-paradox="birthday">🎂 生日悖論</button>
-            <button type="button" class="pill-btn" data-paradox="gacha">🎰 1% 百抽真相</button>
+            <button type="button" class="pill-btn active" data-paradox="monty">三門問題</button>
+            <button type="button" class="pill-btn" data-paradox="birthday">生日問題</button>
+            <button type="button" class="pill-btn" data-paradox="gacha">1% 抽樣機率</button>
           </div>
         </div>
 
-        <div class="teacher-note">
-          <div class="teacher-note-tag">👨‍🏫 教師帶法（點燃求知慾最高潮！）</div>
-          <p>先讓學生拖動滑桿押注她的直覺！跑出打臉結果後，立刻鼓勵她「改一個參數做自己的實驗」（把 3 扇門改成 100 扇門、把 23 人改成她們班級人數、試試要抽幾次才有 90% 中 SSR），體會用 Python 求知的快樂！</p>
-        </div>
-
-        <div class="paradox-story" id="l2c-story"></div>
+        <div class="case-insight" id="l2c-story"></div>
 
         <div class="bet-bar">
           <div class="bet-left">
-            <label for="l2c-bet-slider"><strong id="l2c-bet-question">步驟 1：先押下你的直覺猜測！</strong></label>
-            <div class="bet-slider-row">
+            <label for="l2c-bet-slider"><strong id="l2c-bet-question">步驟 1：設定你的預估值</strong></label>
+            <div class="bet-row">
               <input type="range" id="l2c-bet-slider" min="0" max="100" value="50" />
-              <span class="bet-value" id="l2c-bet-val">50%</span>
+              <span class="bet-val" id="l2c-bet-val">50%</span>
             </div>
           </div>
-          <button type="button" class="btn btn-l2" id="l2c-lock-bet">🔒 鎖定直覺，解鎖萬次實驗</button>
+          <button type="button" class="btn btn-primary" id="l2c-lock-bet">鎖定預估值並解鎖執行</button>
         </div>
 
-        <div class="two-col-studio">
-          <div class="editor-panel">
+        <div class="deck-code-grid">
+          <div class="deck-code-workspace">
             <div class="editor-bar">
               <span id="l2c-filename">monty_hall_sim.py</span>
-              <div class="editor-bar-actions">
-                <button type="button" class="mini-btn" id="l2c-reset-code">還原預設程式</button>
-              </div>
+              <button type="button" class="mini-btn" id="l2c-reset-code">還原預設程式</button>
             </div>
-            <textarea class="code-input" id="l2c-code" spellcheck="false"></textarea>
-            <div class="studio-footer">
-              <button type="button" class="btn btn-l2" id="l2c-run-btn" disabled>🔒 請先在上方鎖定你的直覺猜測</button>
+            <textarea class="code-input" id="l2c-code" spellcheck="false" style="min-height:245px;"></textarea>
+            <div class="workspace-actions">
+              <button type="button" class="btn btn-primary" id="l2c-run-btn" disabled>請先鎖定預估值</button>
             </div>
           </div>
 
-          <div class="sim-result-panel">
+          <div class="deck-brief-col">
             <div class="sim-bars-box" id="l2c-visual">
-              <div class="sim-placeholder">鎖定直覺並執行 Python 後，這裡會即時對照「你的直覺 vs. 10,000 次模擬真相」！</div>
+              <p style="color:var(--muted);text-align:center;padding-top:46px;">鎖定預估值並執行後，此處顯示預估與 10,000 次模擬結果對照。</p>
             </div>
-            <pre class="console-out" id="l2c-console">&gt; 等待鎖定直覺後執行…</pre>
-            <div class="curiosity-box" id="l2c-curiosity"></div>
+            <pre class="console-out" id="l2c-console">&gt; 等待執行模擬。</pre>
+            <div class="case-insight" id="l2c-curiosity"></div>
           </div>
         </div>
-      </article>
-    </section>
+      </section>
 
-    <!-- ==================== LESSON 3 TAB ==================== -->
-    <section class="tab-panel" id="tab-lesson3">
-      <div class="lesson-banner l3-banner">
-        <div>
-          <span class="session-badge l3">SESSION 03 · 12/26 · def 函式、模組化與人機協作審查</span>
-          <h2>當 AI 什麼都能生成：成為「提問者」與「裁判（Reward Function）」</h2>
-          <p>程式碼越來越便宜，但<strong>看見真實問題、立下什麼才算「好」的標準、拆解系統並審查 AI</strong>，永遠是最值錢的人類能力。</p>
-        </div>
-        <div class="banner-checklist">
-          <div class="mini-goal" id="goal-l3-court">○ AI 裁判室抓出 3 大地雷</div>
-          <div class="mini-goal" id="goal-l3-build">○ 跑通並驗收自己的原創三函式系統</div>
-        </div>
-      </div>
-
-      <!-- Module 3A -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 10: SESSION 3A - CODE REVIEW -->
+      <section class="deck-slide" data-slide="10" data-session="s3" data-label="11 程式碼審查">
+        <div class="slide-head">
           <div>
-            <span class="module-code l3">模組 3A · AI 裁判室 ＋ def 函式基礎觀念（25 MIN）</span>
-            <h3>AI 3 秒寫好的「考前讀書排程器」，為什麼不能直接照用？</h3>
+            <span class="eyebrow accent">SESSION 03 · 單元 3A</span>
+            <h2>程式碼審查練習：找出 3 個邏輯與設計問題</h2>
+            <p class="slide-lead">直接點擊左側程式碼中你認為有問題的區塊，檢查程式在邊界條件與商業邏輯上的盲點。</p>
           </div>
-          <span class="badge-counter" id="court-score-badge">已抓出 0 / 3 個地雷</span>
+          <span class="slide-badge" id="court-score-badge">已標記 0 / 3 處</span>
         </div>
 
-        <div class="foundation-strip">
-          <div class="f-pill"><code>def func(x):</code> 把大系統拆成各司其職的小部門</div>
-          <div class="f-pill"><code>return</code> 把結果交給下一個部門（≠ 只印給人看的 <code>print</code>）</div>
-          <div class="f-pill"><strong>人機協作鐵則</strong>：人切分部門與立標準，AI 協助填寫其中一塊＋由人逐行審查</div>
-        </div>
-
-        <div class="court-grid">
-          <div class="court-code-box">
-            <div class="editor-bar"><span>ai_study_planner.py（點擊你覺得有問題的區塊！）</span></div>
+        <div class="deck-code-grid">
+          <div>
+            <div class="editor-bar"><span>study_planner_review.py（點選可疑區塊）</span></div>
             <div class="clickable-code" id="court-code">
-              <div class="code-chunk safe"><code># AI 幫高中生寫好的考前讀書排程器<br>subjects = [("Math", 5), ("History", 2), ("Biology", 4)]  # (科目, 難度 1~5)</code></div>
+              <div class="code-chunk"><code># 考前讀書排程器草稿<br>subjects = [("Math", 5), ("History", 2), ("Biology", 4)]  # (科目, 難度 1~5)</code></div>
               <button type="button" class="code-chunk suspect" data-trap="0">
-                <span class="trap-flag">點擊舉發？</span>
-                <code>def make_plan(days_left, total_hours_needed):<br>&nbsp;&nbsp;&nbsp;&nbsp;hours_per_day = total_hours_needed / days_left<br>&nbsp;&nbsp;&nbsp;&nbsp;print(f"從今天起你每天要讀 {hours_per_day} 小時！")</code>
+                <span class="trap-flag">點選檢查</span>
+                <code>def make_plan(days_left, total_hours_needed):<br>&nbsp;&nbsp;&nbsp;&nbsp;hours_per_day = total_hours_needed / days_left<br>&nbsp;&nbsp;&nbsp;&nbsp;print(f"每日建議讀書時間：{hours_per_day} 小時")</code>
               </button>
-              <div class="code-chunk safe"><code>&nbsp;&nbsp;&nbsp;&nbsp;# AI 依據「難度」分配每科比重：</code></div>
               <button type="button" class="code-chunk suspect" data-trap="1">
-                <span class="trap-flag">點擊舉發？</span>
+                <span class="trap-flag">點選檢查</span>
                 <code>&nbsp;&nbsp;&nbsp;&nbsp;for name, difficulty in subjects:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;share = (6 - difficulty) / 10<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(f"  - {name}: 分配 {round(hours_per_day * share, 1)} 小時")</code>
               </button>
               <button type="button" class="code-chunk suspect" data-trap="2">
-                <span class="trap-flag">點擊舉發？</span>
-                <code>&nbsp;&nbsp;&nbsp;&nbsp;return "完美計畫已產生！照表操課一定考滿分！"<br><br># 測試：明天就考（days_left=1）需讀 22 小時，或輸入 0 天！</code>
+                <span class="trap-flag">點選檢查</span>
+                <code>&nbsp;&nbsp;&nbsp;&nbsp;return "計畫已完成，依此執行即可達成目標。"<br># 測試情境：days_left = 1 需讀 22 小時，或 days_left = 0</code>
               </button>
             </div>
           </div>
 
-          <div class="court-verdicts" id="court-verdicts">
-            <div class="verdict-card locked" data-verdict="0">
-              <div class="verdict-title">🔍 地雷 #1：尚未舉發</div>
-              <p>提示：看看 <code>days_left</code> 跟 <code>hours_per_day</code> 的計算，忽略了什麼極端值與人類生理常識？</p>
+          <div class="deck-brief-col" id="court-verdicts">
+            <div class="verdict-card" data-verdict="0">
+              <div class="verdict-title">檢查點 #1：尚未標記</div>
+              <p>提示：觀察 <code>days_left = 0</code> 或每日時數超過合理作息時會發生什麼事。</p>
             </div>
-            <div class="verdict-card locked" data-verdict="1">
-              <div class="verdict-title">🔍 地雷 #2：尚未舉發</div>
-              <p>提示：代數字進去算！難度 <code>5</code>（最難）跟難度 <code>2</code>（較簡單），誰反而分到比較多時間？</p>
+            <div class="verdict-card" data-verdict="1">
+              <div class="verdict-title">檢查點 #2：尚未標記</div>
+              <p>提示：代入難度 5 與難度 2 驗算 <code>share</code>，比較兩科分配到的比例。</p>
             </div>
-            <div class="verdict-card locked" data-verdict="2">
-              <div class="verdict-title">🔍 地雷 #3：尚未舉發</div>
-              <p>提示：明明根本讀不完，AI 做了什麼承諾？缺少了什麼「人類安全煞車」？</p>
+            <div class="verdict-card" data-verdict="2">
+              <div class="verdict-title">檢查點 #3：尚未標記</div>
+              <p>提示：當輸入時間明顯讀不完時，程式是否有提供風險提醒？</p>
+            </div>
+            <div class="case-insight">
+              <strong>函式重點：</strong><code>def</code> 負責把大任務切成獨立部門；<code>return</code> 把結果交給下一段程式使用，不同於僅顯示文字的 <code>print()</code>。
             </div>
           </div>
         </div>
-      </article>
+      </section>
 
-      <!-- Module 3B: Problem Finder + Reward Function + Sticky Notes -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 11: SESSION 3B - ARCHITECTURE DESIGNER -->
+      <section class="deck-slide" data-slide="11" data-session="s3" data-label="12 三函式設計台">
+        <div class="slide-head">
           <div>
-            <span class="module-code l3">模組 3B · 成為提問者與裁判（25 MIN）</span>
-            <h3>先定義「真問題」與「3 條裁判標準（Reward Function）」，再拆成 3 個 <code>def</code></h3>
+            <span class="eyebrow accent">SESSION 03 · 單元 3B</span>
+            <h2>先定義問題與驗收條件，再拆為三個 <code>def</code> 模組</h2>
+            <p class="slide-lead">選一個範例題目或自訂主題，填完後按下按鈕即可自動產生骨架並帶入下一頁實作。</p>
           </div>
           <div class="pill-switch" id="l3b-presets">
-            <button type="button" class="pill-btn active" data-preset="study">📚 不爆肝讀書策略師</button>
-            <button type="button" class="pill-btn" data-preset="group">🎲 公平避雷分組機</button>
-            <button type="button" class="pill-btn" data-preset="text">🔤 英文寫作/歌詞偵探</button>
-            <button type="button" class="pill-btn" data-preset="custom">✨ 空白自訂題目</button>
+            <button type="button" class="pill-btn active" data-preset="study">考前讀書排程</button>
+            <button type="button" class="pill-btn" data-preset="group">避雷分組工具</button>
+            <button type="button" class="pill-btn" data-preset="text">英文詞頻統計</button>
+            <button type="button" class="pill-btn" data-preset="custom">空白自訂</button>
           </div>
         </div>
 
-        <div class="reward-panel">
-          <div class="reward-col">
-            <label for="rf-problem">🎯 步驟 1｜Problem Finding（只有你真正在乎的真實痛點）</label>
-            <input type="text" id="rf-problem" class="title-input" placeholder="例：考前常常不知道怎麼排進度，AI 又常排超不切實際的爆肝課表" />
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;">
+            <div>
+              <label for="sn-project-title" style="display:block;font-size:12.5px;font-weight:800;margin-bottom:4px;">專案名稱</label>
+              <input type="text" id="sn-project-title" class="field-input" value="考前讀書時間分配器" />
+            </div>
+            <div>
+              <label for="rf-problem" style="display:block;font-size:12.5px;font-weight:800;margin-bottom:4px;">問題定義（要解決什麼需求？）</label>
+              <input type="text" id="rf-problem" class="field-input" />
+            </div>
           </div>
-          <div class="reward-col">
-            <label>⚖️ 步驟 2｜Reward Function（你的 3 條「怎樣才算好作品」裁判標準）</label>
-            <div class="rf-three">
-              <input type="text" id="rf-rule1" class="rf-input" placeholder="標準 1（例：絕不能排出一天超過 8 小時的爆肝行程）" />
-              <input type="text" id="rf-rule2" class="rf-input" placeholder="標準 2（例：越難的科目一定要分到越多時間）" />
-              <input type="text" id="rf-rule3" class="rf-input" placeholder="標準 3（例：明顯讀不完時要誠實發出超載警示）" />
+
+          <div>
+            <label style="display:block;font-size:12.5px;font-weight:800;margin-bottom:4px;">3 條驗收條件（Reward Function）</label>
+            <div class="reward-grid">
+              <input type="text" id="rf-rule1" class="field-input" placeholder="驗收條件 1" />
+              <input type="text" id="rf-rule2" class="field-input" placeholder="驗收條件 2" />
+              <input type="text" id="rf-rule3" class="field-input" placeholder="驗收條件 3" />
             </div>
           </div>
         </div>
 
         <div class="sticky-board">
           <div class="sticky-note yellow">
-            <label for="sn-input">🟨 部門 1：品管檢查員 <code>check_input</code></label>
-            <span class="sticky-sub">負責擋下哪些不合理或怪奇資料？</span>
-            <textarea id="sn-input" rows="3"></textarea>
+            <label for="sn-input">模組 1：<code>check_input</code></label>
+            <small>攔截哪些不合理或邊界資料？</small>
+            <textarea id="sn-input" class="field-ta" rows="3"></textarea>
           </div>
           <div class="sticky-note blue">
-            <label for="sn-core">🟦 部門 2：核心決策腦 <code>solve_core</code></label>
-            <span class="sticky-sub">真正的核心規則、權重或迴圈策略是什麼？</span>
-            <textarea id="sn-core" rows="3"></textarea>
+            <label for="sn-core">模組 2：<code>solve_core</code></label>
+            <small>核心判斷、計算或迴圈步驟為何？</small>
+            <textarea id="sn-core" class="field-ta" rows="3"></textarea>
           </div>
-          <div class="sticky-note pink">
-            <label for="sn-output">🟥 部門 3：體驗設計師 <code>format_result</code></label>
-            <span class="sticky-sub">怎麼把結果講清楚，並在極端情況拉起安全煞車？</span>
-            <textarea id="sn-output" rows="3"></textarea>
+          <div class="sticky-note green">
+            <label for="sn-output">模組 3：<code>format_result</code></label>
+            <small>如何清楚呈現結果與警示？</small>
+            <textarea id="sn-output" class="field-ta" rows="3"></textarea>
           </div>
         </div>
 
-        <div class="sticky-actions">
-          <input type="text" id="sn-project-title" class="title-input" value="不會害死我的考前讀書策略師" placeholder="幫你的原創系統取個名字…" />
-          <button type="button" class="btn btn-l3" id="l3b-generate-btn">✨ 把裁判標準與三色便利貼轉成 Python 骨架 ↓</button>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-accent" id="l3b-generate-btn">產生三函式骨架並前往實作頁 →</button>
         </div>
-      </article>
+      </section>
 
-      <!-- Module 3C -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 12: SESSION 3C - SANDBOX & AI REVIEW -->
+      <section class="deck-slide" data-slide="12" data-session="s3" data-label="13 實作沙盒">
+        <div class="slide-head">
           <div>
-            <span class="module-code l3">模組 3C · 神聖核心手寫 ＋ 規格化 AI 協作審查（40 MIN）</span>
-            <h3>核心自己寫，再用「規格書」指揮 AI 擴充並親自 Code Review！</h3>
+            <span class="eyebrow accent">SESSION 03 · 單元 3C（實作工作台）</span>
+            <h2>實作沙盒與 AI 協作審查</h2>
+            <p class="slide-lead">完成三個 <code>def</code> 函式的核心邏輯，並可一鍵複製規格擴充或架構審查提示詞。</p>
           </div>
-          <span class="badge-counter" id="l3c-status-badge">等待首次成功運行</span>
+          <span class="slide-badge" id="l3c-status-badge">等待執行</span>
         </div>
 
-        <div class="two-col-studio">
-          <div class="editor-panel">
+        <div class="deck-code-grid">
+          <div class="deck-code-workspace">
             <div class="editor-bar">
-              <span>my_architected_system.py</span>
-              <div class="editor-bar-actions">
-                <button type="button" class="mini-btn" id="l3c-clear-out">清空輸出</button>
+              <span>project_system.py</span>
+              <button type="button" class="mini-btn" id="l3c-clear-out">清空輸出</button>
+            </div>
+            <textarea class="code-input" id="l3c-code" spellcheck="false" style="min-height:310px;"></textarea>
+            <div class="workspace-actions">
+              <button type="button" class="btn btn-accent" id="l3c-run-btn">▶ 執行程式</button>
+              <button type="button" class="btn" id="l3c-spec-btn">複製規格擴充提示詞</button>
+              <button type="button" class="btn" id="l3c-socratic-btn">複製架構審查提示詞</button>
+            </div>
+          </div>
+
+          <div class="deck-brief-col">
+            <div>
+              <div class="editor-bar"><span>執行輸出</span></div>
+              <pre class="console-out" id="l3c-console" style="min-height:175px;border-radius:0 0 12px 12px;">&gt; 按下「▶ 執行程式」檢視系統輸出。</pre>
+            </div>
+
+            <div class="checklist-box">
+              <strong>專案驗收檢查表</strong>
+              <label><input type="checkbox" /> 符合自訂的 3 條驗收條件</label>
+              <label><input type="checkbox" /> 輸入 0、負數或空值時可安全攔截不報錯</label>
+              <label><input type="checkbox" /> 三個 <code>def</code> 函式分工清楚且能逐行說明</label>
+              <label><input type="checkbox" /> 若使用 AI 擴充功能，已人工審查並測試邊界</label>
+            </div>
+
+            <div class="prompt-drawer" id="l3c-prompt-box" hidden>
+              <div class="prompt-drawer-head">
+                <strong id="l3c-prompt-title">已複製 AI 協作提示詞</strong>
+                <button type="button" class="btn" id="l3c-copy-again" style="padding:4px 10px;font-size:12px;">再次複製</button>
               </div>
-            </div>
-            <textarea class="code-input tall" id="l3c-code" spellcheck="false"></textarea>
-            <div class="studio-footer">
-              <button type="button" class="btn btn-l3" id="l3c-run-btn">▶ 執行我的原創系統</button>
-              <button type="button" class="btn btn-ghost" id="l3c-spec-btn">🧩 複製「規格擴充」Prompt</button>
-              <button type="button" class="btn btn-ghost" id="l3c-socratic-btn">🔍 複製「架構審查」Prompt</button>
-            </div>
-          </div>
-
-          <div class="sandbox-side">
-            <div class="console-wrap">
-              <div class="editor-bar"><span>系統執行輸出</span></div>
-              <pre class="console-out tall-out" id="l3c-console">&gt; 按下「▶ 執行我的原創系統」測試你的 3 部門架構！</pre>
-            </div>
-
-            <div class="devil-card">
-              <strong>⚖️ Reward Function 與魔鬼驗收清單</strong>
-              <label class="check-item"><input type="checkbox" /> 通過我自己定下的 3 條裁判標準（Reward Function）</label>
-              <label class="check-item"><input type="checkbox" /> 故意輸入 0、負數或空字串時，檢查員能優雅攔截不當機</label>
-              <label class="check-item"><input type="checkbox" /> 核心部門是我親手看懂／寫通的，沒有變成黑盒子</label>
-              <label class="check-item"><input type="checkbox" /> 若請 AI 擴充了功能，我已經逐行口譯並做過壓力測試</label>
+              <pre id="l3c-prompt-text"></pre>
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="prompt-preview-card" id="l3c-prompt-box" hidden>
-          <div class="prompt-preview-head">
-            <strong id="l3c-prompt-title">📋 已複製 AI 協作 Prompt！</strong>
-            <button type="button" class="mini-btn" id="l3c-copy-again">再次複製</button>
-          </div>
-          <pre id="l3c-prompt-text"></pre>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== NOTEBOOK & SOUL 4 QUESTIONS ==================== -->
-    <section class="tab-panel" id="tab-notebook">
-      <div class="lesson-banner nb-banner no-print">
-        <div>
-          <span class="session-badge nb">BEFORE vs AFTER · THINKING LOG · PRINTABLE DECK</span>
-          <h2>《靈魂 4 問對照卡》、思考日誌與 8 張實體漏洞卡</h2>
-          <p>第 1 堂開場先寫下「課前真實想法」，第 3 堂結束再寫「課後新答案」——親眼見證自己 6 小時後的思維升級！</p>
-        </div>
-        <div class="nb-banner-actions">
-          <button type="button" class="btn btn-l1" id="btn-export-parent">📋 複製給家長的成長摘要</button>
-          <button type="button" class="btn btn-outline" id="btn-print-all">🖨️ 列印實體卡與紀錄</button>
-        </div>
-      </div>
-
-      <!-- Soul 4 Questions Before vs After -->
-      <article class="module-card">
-        <div class="module-head">
+      <!-- SLIDE 13: LEARNING LOG & 8 TEST CARDS -->
+      <section class="deck-slide" data-slide="13" data-session="log" data-label="14 紀錄與練習卡">
+        <div class="slide-head">
           <div>
-            <span class="module-code l3">自我蛻變見證（自動儲存在本機瀏覽器）</span>
-            <h3>課前（第 1 堂）vs. 課後（第 3 堂）：靈魂 4 問思考對照</h3>
+            <span class="eyebrow">LEARNING LOG &amp; EDGE-CASE CARDS</span>
+            <h2>課前與課後四問對照 ＋ 8 張邊界測試卡</h2>
+            <p class="slide-lead">紀錄自動儲存在目前瀏覽器中；可於課堂隨時抽卡測試程式，或列印成紙本使用。</p>
           </div>
-          <span class="badge-counter">不需標準答案，寫下你最真實的想法</span>
+          <div class="pill-switch no-print">
+            <button type="button" class="btn btn-primary" id="btn-draw-card">隨機抽 1 張測試卡</button>
+            <button type="button" class="btn" id="btn-export-parent">複製學習摘要</button>
+            <button type="button" class="btn" id="btn-print-all">列印本頁</button>
+          </div>
         </div>
 
         <div class="soul-grid">
-          <div class="soul-row-head">
-            <div>4 個核心問題</div>
-            <div>🌱 第 1 堂課前（12/12）</div>
-            <div>🚀 第 3 堂課後（12/26）</div>
+          <div class="soul-head">
+            <div>核心問題</div>
+            <div>第 1 堂課前（12/12）</div>
+            <div>第 3 堂課後（12/26）</div>
           </div>
           <div class="soul-row">
-            <div class="soul-q"><strong>1. 如果 AI 幾乎都會寫程式了，那要我何用？</strong></div>
-            <textarea class="soul-ta" data-soul="q1_before" rows="2" placeholder="寫下你最真實的想法，覺得不需要學也沒關係！"></textarea>
-            <textarea class="soul-ta" data-soul="q1_after" rows="2" placeholder="上完 3 堂課後，你的想法有什麼改變？"></textarea>
+            <div><strong>1. AI 都能寫程式後，人類的角色是什麼？</strong></div>
+            <textarea class="field-ta soul-ta" data-soul="q1_before" rows="2" placeholder="課前想法"></textarea>
+            <textarea class="field-ta soul-ta" data-soul="q1_after" rows="2" placeholder="課後整理"></textarea>
           </div>
           <div class="soul-row">
-            <div class="soul-q"><strong>2. 學程式到底是在學什麼？</strong></div>
-            <textarea class="soul-ta" data-soul="q2_before" rows="2" placeholder="原本覺得學程式是在背英文語法或算數學嗎？"></textarea>
-            <textarea class="soul-ta" data-soul="q2_after" rows="2" placeholder="現在你覺得它真正訓練的是什麼？"></textarea>
+            <div><strong>2. 學程式主要在訓練什麼能力？</strong></div>
+            <textarea class="field-ta soul-ta" data-soul="q2_before" rows="2" placeholder="課前想法"></textarea>
+            <textarea class="field-ta soul-ta" data-soul="q2_after" rows="2" placeholder="課後整理"></textarea>
           </div>
           <div class="soul-row">
-            <div class="soul-q"><strong>3. 寫（或看懂）程式的價值是什麼？</strong></div>
-            <textarea class="soul-ta" data-soul="q3_before" rows="2" placeholder="課前你對寫程式價值的直覺…"></textarea>
-            <textarea class="soul-ta" data-soul="q3_after" rows="2" placeholder="看過沉默 Bug 與萬次模擬後的新體悟…"></textarea>
+            <div><strong>3. 看懂與撰寫程式碼的價值為何？</strong></div>
+            <textarea class="field-ta soul-ta" data-soul="q3_before" rows="2" placeholder="課前想法"></textarea>
+            <textarea class="field-ta soul-ta" data-soul="q3_after" rows="2" placeholder="課後整理"></textarea>
           </div>
           <div class="soul-row">
-            <div class="soul-q"><strong>4. 為什麼 AI 越強，我反而越要不斷學習？</strong></div>
-            <textarea class="soul-ta" data-soul="q4_before" rows="2" placeholder="課前的直覺回答…"></textarea>
-            <textarea class="soul-ta" data-soul="q4_after" rows="2" placeholder="現在你怎麼看待「基數 × 放大器」？"></textarea>
+            <div><strong>4. 為什麼仍需要持續建立基礎能力？</strong></div>
+            <textarea class="field-ta soul-ta" data-soul="q4_before" rows="2" placeholder="課前想法"></textarea>
+            <textarea class="field-ta soul-ta" data-soul="q4_after" rows="2" placeholder="課後整理"></textarea>
           </div>
-        </div>
-      </article>
-
-      <!-- Thinking Log -->
-      <article class="module-card">
-        <div class="module-head">
-          <div>
-            <span class="module-code l2">每堂課 2 分鐘反思（自動儲存）</span>
-            <h3>《AI × Python 思考日誌》</h3>
-          </div>
-          <div class="pill-switch no-print" id="log-session-tabs">
-            <button type="button" class="pill-btn active" data-log-session="s1">第 1 堂（12/12）</button>
-            <button type="button" class="pill-btn" data-log-session="s2">第 2 堂（12/19）</button>
-            <button type="button" class="pill-btn" data-log-session="s3">第 3 堂（12/26）</button>
-          </div>
-        </div>
-
-        <div class="log-grid">
-          <div class="log-field">
-            <label for="log-twist">⚡ 今日最震撼／打臉時刻</label>
-            <textarea id="log-twist" rows="2" placeholder="例：AI 寫的收銀機完全沒報錯，卻偷偷幫客人扣到負數倒貼錢！"></textarea>
-          </div>
-          <div class="log-field">
-            <label for="log-bug">🐛 今日親手抓出並修好的漏洞</label>
-            <textarea id="log-bug" rows="2" placeholder="例：if/elif 滿額條件順序寫反、漏掉 >= 邊界…"></textarea>
-          </div>
-          <div class="log-field">
-            <label for="log-weapon">🛠️ 今日掌握的 Python 基礎與思維武器</label>
-            <textarea id="log-weapon" rows="2" placeholder="例：list + for 迴圈四大套路（累加、計數、篩選、極值）"></textarea>
-          </div>
-          <div class="log-field">
-            <label for="log-life">🌍 我想把這套能力用在什麼真實問題？</label>
-            <textarea id="log-life" rows="2" placeholder="例：學校專題數據驗算、自己設計工具並當 AI 審查官…"></textarea>
-          </div>
-        </div>
-
-        <div class="prompt-preview-card no-print" id="parent-summary-box" hidden>
-          <div class="prompt-preview-head">
-            <strong>📋 已複製課後成長摘要（無個資通用版，可直接貼 LINE 分享給家長）</strong>
-            <button type="button" class="mini-btn" id="btn-copy-summary-again">再次複製</button>
-          </div>
-          <pre id="parent-summary-text"></pre>
-        </div>
-      </article>
-
-      <!-- 8 Attack Cards -->
-      <article class="module-card print-break">
-        <div class="module-head">
-          <div>
-            <span class="module-code l1">實體互動道具 · 8 張漏洞＆盲點攻擊卡</span>
-            <h3>現場抽卡攻擊自己的程式，或直接列印裁切帶進教室！</h3>
-          </div>
-          <button type="button" class="btn btn-l1 no-print" id="btn-draw-card">🎲 隨機抽 1 張攻擊卡！</button>
         </div>
 
         <div class="drawn-spotlight no-print" id="drawn-spotlight" hidden></div>
-        <div class="cards-deck-grid" id="cards-deck-grid"></div>
-      </article>
-    </section>
-  </main>
+        <div class="cards-strip" id="cards-deck-grid"></div>
+
+        <div class="prompt-drawer no-print" id="parent-summary-box" hidden>
+          <div class="prompt-drawer-head">
+            <strong>已複製學習紀錄摘要</strong>
+            <button type="button" class="btn" id="btn-copy-summary-again" style="padding:4px 10px;font-size:12px;">再次複製</button>
+          </div>
+          <pre id="parent-summary-text"></pre>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== BOTTOM SLIDE CONTROL ROOM ==================== -->
+    <footer class="deck-control-room no-print">
+      <div class="deck-control-inner">
+        <button type="button" class="btn" id="deck-prev-btn">← 上一頁</button>
+        <div class="control-center">
+          <div class="control-meta">
+            <span id="deck-slide-title">01 課程地圖</span>
+            <span id="deck-slide-counter">1 / 14</span>
+          </div>
+          <div class="deck-progress-track">
+            <div class="deck-progress-fill" id="deck-progress-fill" style="width:7%"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="deck-next-btn">下一頁 →</button>
+      </div>
+    </footer>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
