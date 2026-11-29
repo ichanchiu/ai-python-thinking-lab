@@ -1,4 +1,4 @@
-/* Zero-dependency Python Syntax Highlighter & Synchronized Code Editor */
+/* Zero-dependency Python Syntax Highlighter & Synchronized Line-Numbered Editor */
 (function (global) {
   "use strict";
 
@@ -23,7 +23,6 @@
       .replace(/>/g, "&gt;");
   }
 
-  // Single-pass regex tokenizer for clean, accurate Python highlighting
   const TOKEN_RE = /(#[^\n]*)|([fFrRbBuU]{0,2}(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)|(==|!=|<=|>=|\+=|-=|\*=|\/=|\/\/|\*\*|[+\-*/%=<>])/g;
 
   function highlightPython(code) {
@@ -35,10 +34,8 @@
     let m;
 
     while ((m = TOKEN_RE.exec(src)) !== null) {
-      if (m.index > last) {
-        out += esc(src.slice(last, m.index));
-      }
-      const [full, comment, str, num, ident, op] = m;
+      if (m.index > last) out += esc(src.slice(last, m.index));
+      const [, comment, str, num, ident, op] = m;
       if (comment) {
         out += `<span class="tok-com">${esc(comment)}</span>`;
       } else if (str) {
@@ -53,13 +50,10 @@
         } else if (BUILTINS.has(ident)) {
           out += `<span class="tok-bi">${esc(ident)}</span>`;
         } else {
-          // Check if followed immediately by '(' -> function/method call
           const nextChar = src[TOKEN_RE.lastIndex];
-          if (nextChar === "(") {
-            out += `<span class="tok-call">${esc(ident)}</span>`;
-          } else {
-            out += esc(ident);
-          }
+          out += nextChar === "("
+            ? `<span class="tok-call">${esc(ident)}</span>`
+            : esc(ident);
         }
         prevWord = ident;
       } else if (op) {
@@ -68,13 +62,8 @@
       }
       last = TOKEN_RE.lastIndex;
     }
-    if (last < src.length) {
-      out += esc(src.slice(last));
-    }
-    // Keep trailing newline visible in overlay <pre>
-    if (src.endsWith("\n")) {
-      out += " ";
-    }
+    if (last < src.length) out += esc(src.slice(last));
+    if (src.endsWith("\n")) out += " ";
     return out;
   }
 
@@ -84,7 +73,6 @@
     return `<div class="py-static-wrap"><div class="py-gutter" aria-hidden="true">${nums}</div><pre class="py-static-code"><code>${highlightPython(code)}</code></pre></div>`;
   }
 
-  // Upgrade any <textarea class="code-input"> into a live syntax-highlighted editor with line numbers
   function enhanceEditor(textarea) {
     if (!textarea || textarea.dataset.pyEnhanced === "1") return;
     textarea.dataset.pyEnhanced = "1";
@@ -100,67 +88,80 @@
     gutter.className = "py-editor-gutter";
     gutter.setAttribute("aria-hidden", "true");
 
-    const surface = document.createElement("div");
-    surface.className = "py-editor-surface";
+    const stage = document.createElement("div");
+    stage.className = "py-editor-stage";
 
-    const highlight = document.createElement("pre");
-    highlight.className = "py-editor-highlight";
-    highlight.setAttribute("aria-hidden", "true");
+    const pre = document.createElement("pre");
+    pre.className = "py-editor-highlight";
+    pre.setAttribute("aria-hidden", "true");
+    const codeEl = document.createElement("code");
+    pre.appendChild(codeEl);
 
     textarea.parentNode.insertBefore(shell, textarea);
-    surface.appendChild(highlight);
-    surface.appendChild(textarea);
     shell.appendChild(gutter);
-    shell.appendChild(surface);
+    shell.appendChild(stage);
+    stage.appendChild(pre);
+    stage.appendChild(textarea);
 
-    function syncContent() {
+    textarea.classList.add("py-editor-textarea");
+    textarea.setAttribute("spellcheck", "false");
+    textarea.setAttribute("autocapitalize", "off");
+    textarea.setAttribute("autocomplete", "off");
+    textarea.setAttribute("autocorrect", "off");
+
+    function sync() {
       const val = textarea.value;
-      highlight.innerHTML = highlightPython(val) + "\n";
-      const count = val.split("\n").length;
-      let nums = "";
-      for (let i = 1; i <= count; i++) {
-        nums += `<span>${i}</span>`;
-      }
-      gutter.innerHTML = nums;
+      codeEl.innerHTML = highlightPython(val) || " ";
+      const lineCount = Math.max(1, val.split("\n").length);
+      let g = "";
+      for (let i = 1; i <= lineCount; i++) g += `<span>${i}</span>`;
+      gutter.innerHTML = g;
+      // Auto-grow smoothly up to reasonable max
+      const targetH = Math.max(160, lineCount * 22 + 34);
+      shell.style.minHeight = Math.min(targetH, 540) + "px";
+      syncScroll();
     }
 
     function syncScroll() {
-      highlight.scrollTop = textarea.scrollTop;
-      highlight.scrollLeft = textarea.scrollLeft;
+      pre.scrollTop = textarea.scrollTop;
+      pre.scrollLeft = textarea.scrollLeft;
       gutter.scrollTop = textarea.scrollTop;
     }
 
-    textarea.addEventListener("input", syncContent);
+    textarea.addEventListener("input", sync);
     textarea.addEventListener("scroll", syncScroll);
     textarea.addEventListener("keydown", (e) => {
       if (e.key === "Tab") {
         e.preventDefault();
-        const s = textarea.selectionStart;
+        const start = textarea.selectionStart;
         const end = textarea.selectionEnd;
-        textarea.value = textarea.value.substring(0, s) + "    " + textarea.value.substring(end);
-        textarea.selectionStart = textarea.selectionEnd = s + 4;
-        syncContent();
+        const val = textarea.value;
+        textarea.value = val.slice(0, start) + "    " + val.slice(end);
+        textarea.selectionStart = textarea.selectionEnd = start + 4;
+        sync();
       }
     });
 
-    // Expose manual refresh when JS programmatically updates textarea.value
-    textarea._pyRefresh = () => {
-      syncContent();
-      syncScroll();
-    };
-    syncContent();
+    textarea._pySync = sync;
+    sync();
   }
 
-  function refreshAllEditors() {
-    document.querySelectorAll("textarea.code-input").forEach((ta) => {
-      if (typeof ta._pyRefresh === "function") ta._pyRefresh();
-    });
+  function refreshEditor(textarea) {
+    if (textarea && typeof textarea._pySync === "function") {
+      textarea._pySync();
+    }
+  }
+
+  function enhanceAll(root) {
+    const scope = root || document;
+    scope.querySelectorAll("textarea.code-input").forEach(enhanceEditor);
   }
 
   global.PyHighlight = {
     highlightPython,
     renderCodeWithLines,
     enhanceEditor,
-    refreshAllEditors,
+    refreshEditor,
+    enhanceAll
   };
 })(window);
