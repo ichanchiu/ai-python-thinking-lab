@@ -1,7 +1,12 @@
-# Python Foundations & AI Literacy Workbench
+# Python 基礎與 AI 協作實作互動實驗室
 
-3-session interactive Python exercises (Pyodide-powered, browser-based).
+6 小時（3 堂 × 120 分鐘）瀏覽器端 Python 互動投影片與學生學習單（基於 Pyodide，免安裝環境）。
 
-- Session 01: Variables, Data Types, Conditionals & Logic Debugging
-- Session 02: Lists, Loops & Monte Carlo Simulation
-- Session 03: Functions (`def` / `return`), Modular Design & Code Review
+## 內容架構（共 22 頁互動投影片 ＋ 3 份可列印 A4 學習單）
+
+- **導論（第 1–3 頁）**：課程路線與實作進度、CMU〈Are We Cooked?〉六大核心洞見、AI 協作分級守則（Level 0–3）、5 大跨領域 Python 即時展示。
+- **第 1 堂（第 4–9 頁）**：規格書與互動條件流程圖、6 大基礎積木、5 題 PRIMM 執行預測、Lab 1A 折扣收銀機隱性除錯（7 組測試＋自訂試算）、Lab 1B 雙方案商業決策比較（`2,050` 元 VIP 價差實驗）、第 1 堂學習單與成果報告匯出。
+- **第 2 堂（第 10–15 頁）**：`list` 與 `for` 迴圈逐格視覺化步進器、迴圈四大模式與 `dict` / `while` 判斷、Lab 2A 20 筆帳目清理統計（6 項驗收＋防除以零）、Lab 2B 線性 vs. 二分搜尋反作弊讀心機、Lab 2C 10,000 次蒙地卡羅機率模擬與 AI 理論公式交叉核對、第 2 堂實驗白皮書匯出。
+- **第 3 堂（第 16–20 頁）**：函式基礎（`def` / `return` vs. `print` / `try-except`）與預測測驗、Lab 3A 排程程式 4 處問題審查與當機實測、Lab 3B 問題定義・3 條裁判標準（Reward Function）・AI 分工界線與三函式藍圖、Lab 3C 三函式系統實作與規格化 AI 審查、課前 vs. 課後四問對照與完整 6 小時作品報告匯出。
+- **延伸實驗與卡組（第 21–22 頁）**：4 組視覺化 Python 趣味實驗室（SVG 幾何圖騰、密碼破解時間計算機、音樂座標推薦、資料條形圖）與 8 張邊界測試及 AI 審查卡組。
+- **可列印學生學習單**：`handouts.html`（3 份 A4 學習單，支援一鍵列印與紙本填寫）。

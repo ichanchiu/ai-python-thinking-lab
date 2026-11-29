@@ -634,6 +634,76 @@ body:not(.teacher-mode) .teacher-only { display: none !important; }
 .test-deck-card b { font-size: 13.2px; }
 .drawn-spotlight { background: var(--blue-soft); border: 1.5px solid var(--blue); border-radius: 13px; padding: 13px 16px; }
 
+/* ==================== AI POLICY CARDS (Level 0-3) & HANDOUT PANELS ==================== */
+.ai-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.ai-policy-card {
+  background: var(--paper-alt);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--blue);
+  border-radius: 13px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.6px;
+}
+.ai-policy-card.l0 { border-top-color: var(--accent); }
+.ai-policy-card.l1 { border-top-color: var(--blue); }
+.ai-policy-card.l2 { border-top-color: var(--purple); }
+.ai-policy-card.l3 { border-top-color: var(--danger); background: var(--danger-soft); }
+.ai-policy-card span { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: var(--muted); }
+.ai-policy-card h4 { font-size: 14px; }
+.ai-policy-card p { color: var(--muted); line-height: 1.5; }
+
+/* 6-card CMU grid */
+.reveal-grid.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Dual comparison & binary search visual */
+.dual-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dual-box {
+  background: var(--paper-alt);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dual-box.highlight-a { border-color: var(--blue); background: var(--blue-soft); }
+.dual-box.highlight-b { border-color: var(--accent); background: var(--accent-soft); }
+.dual-price { font-size: 28px; font-weight: 800; font-family: var(--font-mono); }
+
+.range-bar-wrap { padding: 6px 2px; }
+.range-track { height: 14px; background: var(--wash); border-radius: 999px; position: relative; overflow: hidden; border: 1px solid var(--line); }
+.range-fill { position: absolute; top: 0; bottom: 0; background: var(--blue); border-radius: 999px; transition: all 0.25s ease; }
+.range-dot { position: absolute; top: -2px; bottom: -2px; width: 4px; background: var(--danger); transform: translateX(-50%); transition: left 0.25s ease; }
+
+.handout-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.handout-field {
+  background: var(--paper-alt);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.handout-field.full { grid-column: 1 / -1; }
+.handout-field label { font-size: 13px; font-weight: 800; color: var(--ink); }
+.handout-field small { font-size: 12px; color: var(--muted); }
+
+.mini-table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+.mini-table th, .mini-table td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; }
+.mini-table th { background: var(--wash); font-weight: 800; }
+
 .toast {
   position: fixed; bottom: 70px; right: 24px; background: var(--ink); color: var(--paper);
   padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
@@ -643,9 +713,10 @@ body:not(.teacher-mode) .teacher-only { display: none !important; }
 
 @media (max-width: 960px) {
   .deck-slide { padding: 18px 16px; }
-  .mission-grid, .domain-layout, .reveal-grid, .reveal-grid.five, .compare-grid,
-  .primm-layout, .deck-code-grid, .stepper-visual-grid, .stepper-vars,
-  .reward-grid, .sticky-board, .soul-head, .soul-row, .cards-strip, .mult-sliders {
+  .mission-grid, .domain-layout, .reveal-grid, .reveal-grid.five, .reveal-grid.six,
+  .compare-grid, .primm-layout, .deck-code-grid, .stepper-visual-grid, .stepper-vars,
+  .reward-grid, .sticky-board, .soul-head, .soul-row, .cards-strip, .mult-sliders,
+  .ai-policy-grid, .dual-cards, .handout-form-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -653,6 +724,6 @@ body:not(.teacher-mode) .teacher-only { display: none !important; }
 @media print {
   .no-print, .deck-topline, .deck-steps-bar, .deck-control-room, .teacher-note { display: none !important; }
   .deck-slide { display: none !important; box-shadow: none !important; border: none !important; }
-  .deck-slide[data-slide="15"] { display: block !important; }
+  .deck-slide.active { display: block !important; }
   .cards-strip { grid-template-columns: repeat(2, 1fr) !important; }
 }

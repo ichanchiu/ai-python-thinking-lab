@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title>學生課堂學習單（Handouts）｜Python 基礎與 AI 協作實作</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #192c48;
+      --muted: #52647d;
+      --line: #cbd7e8;
+      --wash: #f4f7fc;
+      --blue: #244ca4;
+      --accent: #156857;
+      --amber: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e9eff8;
+      color: var(--ink);
+      font-family: "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+      line-height: 1.6;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+    }
+    .toolbar a, .toolbar button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .toolbar .primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .sheets { max-width: 860px; margin: 24px auto 60px; display: flex; flex-direction: column; gap: 28px; padding: 0 16px; }
+    .sheet {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 34px 38px;
+      box-shadow: 0 8px 24px rgba(25, 44, 72, 0.06);
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--blue); text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: 22px; }
+    .meta-fill { font-size: 13px; color: var(--muted); text-align: right; }
+    h2 { font-size: 15.5px; margin: 18px 0 8px; color: var(--blue); border-left: 4px solid var(--blue); padding-left: 9px; }
+    p, li { font-size: 13.5px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 13px; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--wash); font-weight: 800; }
+    .write-box {
+      border: 1px dashed #9cb0cc;
+      border-radius: 10px;
+      min-height: 62px;
+      padding: 8px 12px;
+      margin: 6px 0 10px;
+      background: #fbfdff;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .write-box.tall { min-height: 92px; }
+    .policy-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 12px; }
+    .policy-cell { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; background: var(--wash); }
+    .policy-cell b { display: block; margin-bottom: 2px; font-size: 12.5px; }
+    .check-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 13px; margin-top: 6px; }
+    code { font-family: "DM Mono", monospace; background: var(--wash); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .sheets { margin: 0; max-width: none; padding: 0; gap: 0; }
+      .sheet { border: none; border-radius: 0; box-shadow: none; padding: 16px 20px; page-break-after: always; }
+      .sheet:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="./index.html">← 回到互動投影片教材</a>
+    <div>
+      <button type="button" class="primary" onclick="window.print()">🖨️ 列印 / 另存 3 份 A4 學生學習單（PDF）</button>
+    </div>
+  </div>
+
+  <div class="sheets">
+    <!-- ==================== HANDOUT 1 ==================== -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow">HANDOUT 01 · SESSION 01（120 MIN）</div>
+          <h1>條件邏輯、隱性除錯與 AI 協作分工單</h1>
+        </div>
+        <div class="meta-fill">日期：12 / 12<br />課程階段：基礎與除錯</div>
+      </div>
+
+      <h2>一、本課程 AI 協作分級守則（什麼時候該自己做？什麼時候該用 AI？）</h2>
+      <div class="policy-row">
+        <div class="policy-cell"><b>Level 0｜純手寫核心</b>不靠 AI，先自己寫核心邏輯，確保完全看懂底層。</div>
+        <div class="policy-cell"><b>Level 1｜AI 當審查員</b>禁止 AI 給答案，請它用提問幫你找邊界漏洞。</div>
+        <div class="policy-cell"><b>Level 2｜規格化協作</b>先寫清楚規格與測試，由 AI 生成擴充草稿，人逐行驗證。</div>
+        <div class="policy-cell"><b>禁止｜直接轉貼</b>不理解、不測試就直接把 AI 輸出交差（人肉轉傳機）。</div>
+      </div>
+
+      <h2>二、CMU 教授座談思考暖身（課前先寫下真實想法）</h2>
+      <p>1. OpenAI 董事 Zico Kolter 說「以後沒人親自敲基礎程式碼，但每個人都應該學程式」。你認同嗎？為什麼？</p>
+      <div class="write-box">我的想法：</div>
+
+      <h2>三、手動追蹤表（Trace Table）：不靠電腦，先推演每一關的結果</h2>
+      <table>
+        <thead>
+          <tr><th>測試輸入 (amount, member)</th><th>錯誤順序版算出</th><th>正確規格應收</th><th>哪一條邏輯出錯？</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>(4000, "normal")</code></td><td></td><td></td><td></td></tr>
+          <tr><td><code>(1100, "  VIP  ")</code></td><td></td><td></td><td></td></tr>
+          <tr><td><code>(50, "vip")</code></td><td></td><td></td><td></td></tr>
+          <tr><td><code>(0, "normal")</code></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <h2>四、商業決策比較（為什麼 AI 不能替人類做價值判斷？）</h2>
+      <p>同一筆訂單：<strong>方案 A（先打滿額折，再減 VIP 100）</strong> vs. <strong>方案 B（先減 VIP 100，再打滿額折）</strong>。用 Python 實測 <code>2,050 元 VIP 訂單</code> 後，兩套方案相差多少元？如果你是店長，你選哪一案？為什麼？</p>
+      <div class="write-box">實測數字與我的決策理由：</div>
+
+      <h2>五、本堂小成果與 AI 使用紀錄（Deliverable Check）</h2>
+      <p>今天擴充新規則時，<strong>哪一步我使用了 AI？為什麼這步適合用 AI？我用哪一組極端輸入驗證了它沒有算錯？</strong></p>
+      <div class="write-box tall">AI 協助項目 / 使用理由 / 我的驗證案例：</div>
+    </article>
+
+    <!-- ==================== HANDOUT 2 ==================== -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow">HANDOUT 02 · SESSION 02（120 MIN）</div>
+          <h1>迴圈統計、二分搜尋演算法與萬次模擬實驗單</h1>
+        </div>
+        <div class="meta-fill">日期：12 / 19<br />課程階段：資料、策略與驗證</div>
+      </div>
+
+      <h2>一、迴圈變數追蹤練習（對照投影片第 10 頁「迴圈步進器」逐格填寫）</h2>
+      <table>
+        <thead>
+          <tr><th>輪次</th><th>讀取元素 <code>x</code></th><th>是否合法 (&gt;0)</th><th>累計 <code>total</code></th><th>大額 <code>big (&gt;=500)</code></th><th>目前 <code>max_cost</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>320</code></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>2</td><td><code>-150</code></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>3</td><td><code>680</code></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>4</td><td><code>120</code></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>5</td><td><code>950</code></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <h2>二、演算法效率與邏輯反證（Lab 2B：反作弊二分搜尋）</h2>
+      <p>1. 範圍 1～1,000,000 時，線性搜尋最壞需 <strong>1,000,000 步</strong>，二分搜尋最多只需 <strong>____ 步</strong>。關鍵差異是什麼？</p>
+      <div class="write-box">我的理解：</div>
+      <p>2. 為什麼在程式裡只要檢查 <code>low &gt; high</code>，就能 100% 證明玩家在說謊？</p>
+      <div class="write-box">邏輯推論：</div>
+
+      <h2>三、我的 10,000 次模擬實驗白皮書（Lab 2C）</h2>
+      <table>
+        <thead>
+          <tr><th>實驗主題</th><th>我的直覺預估</th><th>10,000 次實測結果</th><th>我修改了哪個參數？新規律是什麼？</th></tr>
+        </thead>
+        <tbody>
+          <tr><td style="height:54px;"></td><td>%</td><td>%</td><td></td></tr>
+          <tr><td style="height:54px;"></td><td>%</td><td>%</td><td></td></tr>
+        </tbody>
+      </table>
+
+      <h2>四、人機分工思辨：數據統計與機率驗證中，AI 與 Python 各自擅長什麼？</h2>
+      <div class="write-box tall">Python 負責（精準、可重現）：<br /><br />AI 適合協助（概念解釋、發想假設、語法查詢），但必須如何驗證：</div>
+    </article>
+
+    <!-- ==================== HANDOUT 3 ==================== -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow">HANDOUT 03 · SESSION 03（120 MIN）</div>
+          <h1>迷你系統架構設計書、程式碼審查與 AI 揭露表</h1>
+        </div>
+        <div class="meta-fill">日期：12 / 26<br />課程階段：專案整合與發表</div>
+      </div>
+
+      <h2>一、專案問題定義與 3 條裁判標準（Problem Finding &amp; Reward Function）</h2>
+      <p>呼應 CMU 教授 Po-Shen Loh 與 Zico Kolter：先定義值得解決的真實問題，再由「人」定下什麼才算合格。</p>
+      <div class="write-box"><strong>專案名稱與要解決的真實痛點：</strong></div>
+      <table>
+        <thead><tr><th style="width:90px;">標準編號</th><th>我的驗收標準（Reward Function）</th><th style="width:160px;">怎麼用測試資料驗證？</th></tr></thead>
+        <tbody>
+          <tr><td>標準 1</td><td style="height:36px;"></td><td></td></tr>
+          <tr><td>標準 2</td><td style="height:36px;"></td><td></td></tr>
+          <tr><td>標準 3</td><td style="height:36px;"></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <h2>二、三函式模組拆解（Architecture Blueprint）</h2>
+      <table>
+        <thead><tr><th>模組 1：<code>check_input</code>（輸入檢查）</th><th>模組 2：<code>solve_core</code>（核心邏輯）</th><th>模組 3：<code>format_result</code>（輸出與警示）</th></tr></thead>
+        <tbody><tr><td style="height:78px;"></td><td></td><td></td></tr></tbody>
+      </table>
+
+      <h2>三、AI 協作使用揭露與驗證表（為什麼要用 AI？我怎麼把關？）</h2>
+      <table>
+        <thead><tr><th>工作區塊</th><th>採用層級（L0 / L1 / L2）</th><th>為什麼選擇這樣做？（效率 vs. 掌控力）</th><th>我發現或修正了什麼問題？</th></tr></thead>
+        <tbody>
+          <tr><td>核心演算法邏輯</td><td style="height:40px;"></td><td></td><td></td></tr>
+          <tr><td>進階功能擴充</td><td style="height:40px;"></td><td></td><td></td></tr>
+          <tr><td>邊界壓力測試</td><td style="height:40px;"></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <h2>四、6 小時自我檢核與最終回答</h2>
+      <div class="check-row">
+        <div>☐ 能解釋變數、型態、條件、迴圈與函式的用途</div>
+        <div>☐ 能抓出語法無誤但結果錯誤的隱性 Bug</div>
+        <div>☐ 能獨立看懂自己專案裡的每一行程式碼</div>
+        <div>☐ 知道何時該自己動手、何時善用 AI 並負起驗收責任</div>
+      </div>
+      <div class="write-box" style="margin-top:10px;">如果同學問我「AI 都會寫程式了，為什麼還要學 Python？」，我現在的回答是：</div>
+    </article>
+  </div>
+</body>
+</html>
