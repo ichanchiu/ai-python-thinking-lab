@@ -791,3 +791,76 @@ body.present-mode .present-hud { display: flex; }
   body.present-mode { overflow: auto; }
   body.present-mode .slide-panel.active { height: auto; overflow: visible; }
 }
+
+/* ===== Real CodeMirror 5 Warm Studio Theme (100% Exact Caret Alignment) ===== */
+.CodeMirror {
+  font-family: "JetBrains Mono", "PingFang TC", "Noto Sans TC", ui-monospace, Menlo, monospace !important;
+  font-size: 13.5px;
+  line-height: 1.62;
+  background: var(--code-bg) !important;
+  color: var(--code-ink) !important;
+  border: 1.5px solid rgba(124, 58, 237, 0.25);
+  border-radius: 13px;
+  height: 100%;
+  min-height: 185px;
+  max-height: 365px;
+  flex: 1;
+}
+.CodeMirror-focused {
+  border-color: var(--coral) !important;
+  box-shadow: 0 0 0 3px var(--coral-soft);
+}
+.CodeMirror-gutters {
+  background: var(--code-gutter) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.CodeMirror-linenumber {
+  color: #8c88ab !important;
+  padding: 0 8px 0 6px !important;
+}
+.CodeMirror-cursor {
+  border-left: 2px solid #ffd57e !important;
+}
+.CodeMirror-selected {
+  background: rgba(255, 213, 126, 0.26) !important;
+}
+.CodeMirror-focused .CodeMirror-selected {
+  background: rgba(244, 93, 72, 0.32) !important;
+}
+.CodeMirror-matchingbracket {
+  color: #ffd57e !important;
+  background: rgba(255, 213, 126, 0.20);
+  text-decoration: underline;
+}
+/* Warm Pastel Rainbow Python Syntax Tokens */
+.cm-s-default .cm-keyword { color: #ff9ec7 !important; font-weight: 600; }
+.cm-s-default .cm-def { color: #ffd57e !important; font-weight: 600; }
+.cm-s-default .cm-builtin { color: #7de8d0 !important; }
+.cm-s-default .cm-variable { color: #f7f4ff !important; }
+.cm-s-default .cm-variable-2 { color: #9ed2ff !important; }
+.cm-s-default .cm-property { color: #9ed2ff !important; }
+.cm-s-default .cm-string, .cm-s-default .cm-string-2 { color: #b4f4a2 !important; }
+.cm-s-default .cm-number { color: #ffb38a !important; }
+.cm-s-default .cm-comment { color: #9a96b8 !important; font-style: italic; }
+.cm-s-default .cm-operator { color: #c7b0ff !important; }
+.cm-s-default .cm-atom { color: #ff9ec7 !important; }
+
+body.present-mode .CodeMirror { max-height: 100%; }
+
+/* Offline fallback if CDN is unavailable */
+.py-fallback-textarea {
+  width: 100%;
+  min-height: 185px;
+  flex: 1;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(124, 58, 237, 0.25);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  caret-color: #ffd57e;
+  font-family: "JetBrains Mono", "PingFang TC", "Noto Sans TC", monospace;
+  font-size: 13.5px;
+  line-height: 1.62;
+  resize: none;
+  outline: none;
+}

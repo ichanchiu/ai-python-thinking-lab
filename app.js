@@ -281,6 +281,13 @@ finally:
   }
 
   /* ===== Zero-Scroll Fullscreen Projection Mode ===== */
+  function refreshVisibleEditors() {
+    const activeEl = slides[currentSlide];
+    if (activeEl && HL && HL.refreshEditor) {
+      activeEl.querySelectorAll("textarea.code-input").forEach((ta) => HL.refreshEditor(ta));
+    }
+  }
+
   function setPresentMode(on) {
     document.body.classList.toggle("present-mode", on);
     document.getElementById("present-toggle-btn").classList.toggle("active", on);
@@ -292,7 +299,9 @@ finally:
     } else if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
+    setTimeout(refreshVisibleEditors, 120);
   }
+  window.addEventListener("resize", () => setTimeout(refreshVisibleEditors, 80));
   document.getElementById("present-toggle-btn").addEventListener("click", () => setPresentMode(!document.body.classList.contains("present-mode")));
   document.getElementById("hud-exit-btn").addEventListener("click", () => setPresentMode(false));
   document.getElementById("hud-prev-btn").addEventListener("click", () => goToSlide(currentSlide - 1));
@@ -311,8 +320,9 @@ finally:
     }
   });
   document.addEventListener("keydown", (e) => {
-    const tag = document.activeElement ? document.activeElement.tagName : "";
-    if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
+    const active = document.activeElement;
+    const tag = active ? active.tagName : "";
+    if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || (active && (active.isContentEditable || (active.closest && active.closest(".CodeMirror"))))) return;
     if (e.key === "ArrowRight") goToSlide(currentSlide + 1);
     else if (e.key === "ArrowLeft") goToSlide(currentSlide - 1);
     else if (e.key === "f" || e.key === "F") setPresentMode(!document.body.classList.contains("present-mode"));
