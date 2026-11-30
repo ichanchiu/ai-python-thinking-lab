@@ -84,7 +84,21 @@ code {
   border-radius: 6px;
   font-weight: 600;
 }
-pre code { background: none; color: inherit; padding: 0; font-weight: 400; }
+pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  letter-spacing: inherit;
+  display: block;
+}
 
 #confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 999; }
 
@@ -491,30 +505,78 @@ body.teacher-mode .teacher-note { display: block; }
 .py-static-code { margin: 0; padding: 10px 12px; overflow-x: auto; white-space: pre; }
 
 .py-editor-shell {
-  display: grid; grid-template-columns: 38px minmax(0, 1fr);
+  display: grid; grid-template-columns: 40px minmax(0, 1fr);
   background: var(--code-bg); border: 1.5px solid rgba(124, 58, 237, 0.25);
   border-radius: 13px; overflow: hidden;
-  min-height: 150px; max-height: 360px; position: relative; flex: 1;
+  min-height: 176px; max-height: 360px; position: relative; flex: 1;
 }
 .py-editor-shell:focus-within { border-color: var(--coral); box-shadow: 0 0 0 3px var(--coral-soft); }
-.py-editor-gutter { background: var(--code-gutter); color: #8c88ab; font-family: var(--font-mono); font-size: 12.5px; line-height: 21px; padding: 11px 0; text-align: right; user-select: none; overflow: hidden; }
-.py-editor-gutter span { display: block; padding-right: 9px; height: 21px; }
+.py-editor-gutter {
+  background: var(--code-gutter); color: #8c88ab;
+  font-family: "JetBrains Mono", "PingFang TC", "Noto Sans TC", ui-monospace, Menlo, monospace;
+  font-size: 13.5px; line-height: 22px; padding: 12px 0 56px;
+  text-align: right; user-select: none; overflow: hidden;
+}
+.py-editor-gutter span { display: block; padding-right: 9px; height: 22px; line-height: 22px; }
 .py-editor-stage { position: relative; overflow: hidden; }
 .py-editor-highlight, .py-editor-textarea {
-  margin: 0; padding: 11px 12px; font-family: var(--font-mono); font-size: 13px; line-height: 21px; tab-size: 4;
-  white-space: pre; word-wrap: normal; overflow: auto; position: absolute; inset: 0; width: 100%; height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  padding: 12px 24px 32px 12px;
+  font-family: "JetBrains Mono", "PingFang TC", "Noto Sans TC", ui-monospace, Menlo, monospace;
+  font-size: 13.5px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 22px;
+  letter-spacing: 0;
+  word-spacing: 0;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  white-space: pre;
+  word-wrap: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.py-editor-highlight { color: var(--code-ink); pointer-events: none; }
-.py-editor-textarea { background: transparent; color: transparent; caret-color: #ffd57e; border: none; outline: none; resize: none; -webkit-text-fill-color: transparent; }
+.py-editor-highlight {
+  color: var(--code-ink);
+  pointer-events: none;
+  overflow: hidden;
+  padding: 12px 48px 56px 12px;
+  z-index: 1;
+}
+.py-editor-textarea {
+  background: transparent;
+  color: transparent;
+  caret-color: #ffd57e;
+  outline: none;
+  resize: none;
+  overflow: auto;
+  z-index: 2;
+  -webkit-text-fill-color: transparent;
+}
+.py-editor-textarea::selection {
+  background: rgba(255, 213, 126, 0.32);
+  color: transparent;
+}
 
-.tok-kw { color: var(--tok-kw); font-weight: 600; }
-.tok-fn { color: var(--tok-fn); font-weight: 600; }
+.tok-kw { color: var(--tok-kw); }
+.tok-fn { color: var(--tok-fn); }
 .tok-bi { color: var(--tok-bi); }
 .tok-call { color: var(--tok-call); }
 .tok-str { color: var(--tok-str); }
 .tok-num { color: var(--tok-num); }
-.tok-com { color: var(--tok-com); font-style: italic; }
+.tok-com { color: var(--tok-com); }
 .tok-op { color: var(--tok-op); }
+.py-static-code .tok-kw, .py-static-code .tok-fn { font-weight: 600; }
+.py-static-code .tok-com { font-style: italic; }
 
 /* Console, Visual Output & Tests */
 .console-box {

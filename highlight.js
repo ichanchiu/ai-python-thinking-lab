@@ -1,4 +1,4 @@
-/* Zero-dependency Python Syntax Highlighter & Synchronized Line-Numbered Editor */
+/* Zero-dependency Python Syntax Highlighter & Pixel-Exact Synchronized Code Editor */
 (function (global) {
   "use strict";
 
@@ -26,7 +26,7 @@
   const TOKEN_RE = /(#[^\n]*)|([fFrRbBuU]{0,2}(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)|(==|!=|<=|>=|\+=|-=|\*=|\/=|\/\/|\*\*|[+\-*/%=<>])/g;
 
   function highlightPython(code) {
-    const src = String(code || "");
+    const src = String(code || "").replace(/\r\n/g, "\n");
     let out = "";
     let last = 0;
     let prevWord = "";
@@ -63,12 +63,13 @@
       last = TOKEN_RE.lastIndex;
     }
     if (last < src.length) out += esc(src.slice(last));
-    if (src.endsWith("\n")) out += " ";
+    // Ensure trailing newline takes the exact same visual line height as <textarea>
+    if (src.endsWith("\n")) out += "\u200b";
     return out;
   }
 
   function renderCodeWithLines(code) {
-    const lines = String(code || "").split("\n");
+    const lines = String(code || "").replace(/\r\n/g, "\n").split("\n");
     const nums = lines.map((_, i) => `<span>${i + 1}</span>`).join("");
     return `<div class="py-static-wrap"><div class="py-gutter" aria-hidden="true">${nums}</div><pre class="py-static-code"><code>${highlightPython(code)}</code></pre></div>`;
   }
@@ -104,23 +105,13 @@
     stage.appendChild(textarea);
 
     textarea.classList.add("py-editor-textarea");
+    textarea.setAttribute("wrap", "off");
     textarea.setAttribute("spellcheck", "false");
     textarea.setAttribute("autocapitalize", "off");
     textarea.setAttribute("autocomplete", "off");
     textarea.setAttribute("autocorrect", "off");
 
-    function sync() {
-      const val = textarea.value;
-      codeEl.innerHTML = highlightPython(val) || " ";
-      const lineCount = Math.max(1, val.split("\n").length);
-      let g = "";
-      for (let i = 1; i <= lineCount; i++) g += `<span>${i}</span>`;
-      gutter.innerHTML = g;
-      // Auto-grow smoothly up to reasonable max
-      const targetH = Math.max(160, lineCount * 22 + 34);
-      shell.style.minHeight = Math.min(targetH, 540) + "px";
-      syncScroll();
-    }
+    let lastLineCount = 0;
 
     function syncScroll() {
       pre.scrollTop = textarea.scrollTop;
@@ -128,17 +119,57 @@
       gutter.scrollTop = textarea.scrollTop;
     }
 
+    function sync() {
+      const val = textarea.value;
+      codeEl.innerHTML = highlightPython(val) || "\u200b";
+      const lineCount = Math.max(1, val.split("\n").length);
+      if (lineCount !== lastLineCount) {
+        lastLineCount = lineCount;
+        let g = "";
+        for (let i = 1; i <= lineCount; i++) g += `<span>${i}</span>`;
+        gutter.innerHTML = g;
+      }
+      syncScroll();
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(syncScroll);
+    }
+
     textarea.addEventListener("input", sync);
     textarea.addEventListener("scroll", syncScroll);
-    textarea.addEventListener("keydown", (e) => {
-      if (e.key === "Tab") {
-        e.preventDefault();
+    textarea.addEventListener("keyup", syncScroll);
+    textarea.addEventListener("click", syncScroll);
+    textarea.addEventListener("focus", syncScroll);
+
+    function insertAtCaret(str) {
+      let ok = false;
+      try {
+        ok = document.execCommand && document.execCommand("insertText", false, str);
+      } catch (err) { ok = false; }
+      if (!ok) {
         const start = textarea.selectionStart;
         const end = textarea.selectionEnd;
         const val = textarea.value;
-        textarea.value = val.slice(0, start) + "    " + val.slice(end);
-        textarea.selectionStart = textarea.selectionEnd = start + 4;
-        sync();
+        textarea.value = val.slice(0, start) + str + val.slice(end);
+        textarea.selectionStart = textarea.selectionEnd = start + str.length;
+        try { textarea.dispatchEvent(new Event("input", { bubbles: true })); } catch (err) {}
+      }
+      sync();
+    }
+
+    textarea.addEventListener("keydown", (e) => {
+      if (e.isComposing) return;
+      if (e.key === "Tab") {
+        e.preventDefault();
+        insertAtCaret("    ");
+      } else if (e.key === "Enter") {
+        const start = textarea.selectionStart;
+        const val = textarea.value;
+        const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+        const curLine = val.slice(lineStart, start);
+        const indentMatch = curLine.match(/^(\s*)/);
+        let indent = indentMatch ? indentMatch[1] : "";
+        if (curLine.trimEnd().endsWith(":")) indent += "    ";
+        e.preventDefault();
+        insertAtCaret("\n" + indent);
       }
     });
 
