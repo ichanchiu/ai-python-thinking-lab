@@ -70,7 +70,7 @@
     if (!textarea || textarea.dataset.pyEnhanced === "1") return;
     textarea.dataset.pyEnhanced = "1";
 
-    if (typeof global.CodeMirror === "function") {
+    if (global.CodeMirror && typeof global.CodeMirror.fromTextArea === "function") {
       const cm = global.CodeMirror.fromTextArea(textarea, {
         mode: { name: "python", version: 3, singleLineStringErrors: false },
         lineNumbers: true,

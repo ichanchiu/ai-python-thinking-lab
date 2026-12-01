@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
   <meta name="googlebot" content="noindex, nofollow" />
-  <title>學生創作手冊與架構手繪單（6 頁 A4）｜Python × AI 創作畫室</title>
+  <title>學生創作手冊與架構手繪單（6 頁 A4）｜Python × AI 陽光創作畫室</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -26,7 +26,7 @@
       background: #f5efe9;
       color: var(--ink);
       font-family: "Noto Sans TC", "PingFang TC", sans-serif;
-      line-height: 1.55;
+      line-height: 1.54;
     }
     .toolbar {
       position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line);
@@ -40,23 +40,23 @@
     .sheets { max-width: 860px; margin: 24px auto 60px; display: flex; flex-direction: column; gap: 26px; padding: 0 16px; }
     .sheet {
       background: #fff; border: 1px solid var(--line); border-radius: 16px;
-      padding: 30px 34px; box-shadow: 0 10px 28px rgba(100, 70, 60, 0.07);
+      padding: 28px 32px; box-shadow: 0 10px 28px rgba(100, 70, 60, 0.07);
     }
     .sheet-head {
       display: flex; justify-content: space-between; align-items: flex-end;
-      border-bottom: 2.5px solid var(--ink); padding-bottom: 10px; margin-bottom: 14px;
+      border-bottom: 2.5px solid var(--ink); padding-bottom: 10px; margin-bottom: 13px;
     }
     .eyebrow { font-family: "Plus Jakarta Sans", sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--coral); text-transform: uppercase; }
-    h1 { margin: 3px 0 0; font-size: 20px; }
-    .meta-fill { font-size: 12.2px; color: var(--muted); text-align: right; }
-    h2 { font-size: 14.5px; margin: 14px 0 6px; color: var(--violet); border-left: 4px solid var(--coral); padding-left: 9px; }
-    p, li { font-size: 12.8px; margin: 3px 0; }
-    code { font-family: "JetBrains Mono", monospace; font-size: 11.8px; background: #f4f0ff; color: var(--violet); padding: 1px 5px; border-radius: 4px; }
-    table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 12.4px; }
+    h1 { margin: 3px 0 0; font-size: 19.5px; }
+    .meta-fill { font-size: 12px; color: var(--muted); text-align: right; }
+    h2 { font-size: 14.2px; margin: 13px 0 6px; color: var(--violet); border-left: 4px solid var(--coral); padding-left: 9px; }
+    p, li { font-size: 12.6px; margin: 3px 0; }
+    code { font-family: "JetBrains Mono", monospace; font-size: 11.6px; background: #f4f0ff; color: var(--violet); padding: 1px 5px; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 12.2px; }
     th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: var(--warm); font-weight: 800; }
 
-    /* Dot-grid Hand-Drawing Canvas for Flowcharts, Wireframes & System Architecture! */
+    /* Dot-grid Hand-Drawing Canvas for Flowcharts, Wireframes & System Architecture */
     .draw-canvas {
       border: 1.5px dashed #b9aecf;
       border-radius: 12px;
@@ -64,43 +64,47 @@
       background-image: radial-gradient(#cfc5e2 1px, transparent 1px);
       background-size: 16px 16px;
       padding: 10px 13px;
-      margin: 6px 0 11px;
-      min-height: 175px;
+      margin: 6px 0 10px;
+      min-height: 165px;
       position: relative;
     }
-    .draw-canvas.tall { min-height: 225px; }
-    .draw-canvas.short { min-height: 115px; }
+    .draw-canvas.tall { min-height: 210px; }
+    .draw-canvas.short { min-height: 105px; }
     .draw-legend {
-      display: inline-flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; font-weight: 700;
+      display: inline-flex; flex-wrap: wrap; gap: 10px; font-size: 11.4px; font-weight: 700;
       color: var(--muted); background: rgba(255, 255, 255, 0.92); padding: 3px 9px; border-radius: 7px; border: 1px solid var(--line);
     }
     .write-box {
-      border: 1px dashed #c4bad8; border-radius: 10px; min-height: 48px;
-      padding: 7px 11px; margin: 5px 0 9px; background: #fffefd; font-size: 12.2px; color: var(--muted);
+      border: 1px dashed #c4bad8; border-radius: 10px; min-height: 46px;
+      padding: 7px 11px; margin: 5px 0 9px; background: #fffefd; font-size: 12px; color: var(--muted);
     }
-    .write-box.tall { min-height: 70px; }
+    .write-box.tall { min-height: 66px; }
 
-    /* Visual Box Slots (for List/Dict & 3-Module Architecture Sketching) */
-    .box-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 7px 0 10px; }
-    .slot-cell { border: 1.5px solid var(--ink); border-radius: 8px; height: 54px; padding: 4px 6px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); background: #fff; }
+    /* Visual Box Slots (for List/Dict, Nested Loop Grid & 3-Module Architecture) */
+    .box-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 9px; }
+    .slot-cell { border: 1.5px solid var(--ink); border-radius: 8px; height: 50px; padding: 4px 6px; font-family: "JetBrains Mono", monospace; font-size: 10.8px; color: var(--muted); background: #fff; }
+    .loop-grid-5 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 6px 0 10px; max-width: 390px; }
+    .lg-cell { border: 1.2px solid var(--line); border-radius: 6px; height: 28px; display: flex; align-items: center; justify-content: center; font-family: "JetBrains Mono", monospace; font-size: 11px; background: #fff; }
+    .lg-cell.hdr { background: var(--warm); font-weight: 800; color: var(--violet); }
+
     .arch-grid { display: grid; grid-template-columns: 1fr 22px 1fr 22px 1fr; align-items: center; gap: 4px; margin: 8px 0 10px; }
-    .arch-box { border: 2px solid var(--violet); border-radius: 12px; min-height: 155px; padding: 9px 10px; background: #fff; }
+    .arch-box { border: 2px solid var(--violet); border-radius: 12px; min-height: 150px; padding: 9px 10px; background: #fff; }
     .arch-box.m1 { border-color: var(--coral); }
     .arch-box.m2 { border-color: var(--sky); }
     .arch-box.m3 { border-color: var(--mint); }
-    .arch-title { font-size: 12px; font-weight: 800; border-bottom: 1px dashed var(--line); padding-bottom: 4px; margin-bottom: 6px; }
+    .arch-title { font-size: 11.8px; font-weight: 800; border-bottom: 1px dashed var(--line); padding-bottom: 4px; margin-bottom: 6px; }
     .arch-arrow { text-align: center; font-weight: 900; font-size: 16px; color: var(--muted); }
 
-    .number-line { border-top: 2px solid var(--ink); margin: 22px 10px 10px; display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 11.5px; padding-top: 4px; }
+    .number-line { border-top: 2px solid var(--ink); margin: 20px 10px 8px; display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 11.4px; padding-top: 4px; }
     .wireframe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 10px; }
-    .wf-card { border: 1.5px solid var(--line); border-radius: 12px; min-height: 150px; padding: 9px 12px; background: #fffdfa; }
-    .check-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; font-size: 12.5px; margin-top: 5px; }
+    .wf-card { border: 1.5px solid var(--line); border-radius: 12px; min-height: 148px; padding: 9px 12px; background: #fffdfa; }
+    .check-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; font-size: 12.2px; margin-top: 5px; }
 
     @media print {
       body { background: #fff; }
       .toolbar { display: none !important; }
       .sheets { margin: 0; max-width: none; padding: 0; gap: 0; }
-      .sheet { border: none; border-radius: 0; box-shadow: none; padding: 12mm 14mm; page-break-after: always; }
+      .sheet { border: none; border-radius: 0; box-shadow: none; padding: 11mm 13mm; page-break-after: always; }
       .sheet:last-child { page-break-after: auto; }
     }
   </style>
@@ -108,36 +112,36 @@
 <body>
   <div class="toolbar">
     <div>
-      <strong>Python × AI 創作畫室｜學生手繪架構與實作學習單（共 6 頁 A4，每堂 2 頁）</strong>
+      <strong>Python × AI 陽光創作畫室｜學生手繪架構與實作學習單（6 頁 A4 完整旅程版，依進度隨時銜接）</strong>
     </div>
     <div style="display:flex;gap:8px;">
-      <a href="./index.html">返回互動投影片工作台</a>
+      <a href="./index.html">返回 44 頁互動工作台</a>
       <button type="button" class="primary" onclick="window.print()">列印或另存 PDF</button>
     </div>
   </div>
 
   <div class="sheets">
-    <!-- ==================== SESSION 01 PAGE A ==================== -->
+    <!-- ==================== WORKBOOK SHEET 01 ==================== -->
     <article class="sheet">
       <div class="sheet-head">
         <div>
-          <div class="eyebrow">WORKBOOK 01-A · SESSION 01 (12/12)</div>
-          <h1>動機思辨、手繪條件流程圖與沉默 Bug 偵查</h1>
+          <div class="eyebrow">WORKBOOK 01 · 序幕、起點與決策</div>
+          <h1>學習動機思辨、手繪條件流程圖與沉默 Bug 偵查</h1>
         </div>
-        <div class="meta-fill">第 1 堂 · 第 1 / 2 頁<br />對應投影片 01 – 12</div>
+        <div class="meta-fill">頁次 1 / 6<br />對應投影片 01 – 18</div>
       </div>
 
-      <h2>一、像學英文與表達一樣學程式（課前暖身）</h2>
-      <p>翻譯軟體英文比我們都好，為什麼我們仍學語言？因為「親手說得出來＝真懂、為了更精準溝通、並把腦力拿去想更難的問題」。寫下你今天的真實想法：</p>
-      <div class="write-box">我的真實想法（第 3 堂課後會拿出來對照）：</div>
+      <h2>一、像學語言一樣學程式 × 楊立昆的傑文斯悖論（旅程起點紀錄）</h2>
+      <p>翻譯軟體英文比我們強、AI 寫基本語法比人快；但<strong>親手打得出來才真懂</strong>、<strong>傑文斯悖論</strong>告訴我們工具越省力，懂系統設計的人反而創造出更多新機會。寫下你現在的真實想法：</p>
+      <div class="write-box">我的出發點想法（旅程終點會拿出來前後對照）：</div>
 
       <h2>二、手繪區：畫出你的「條件決策流程圖（Flowchart）」</h2>
-      <p>在寫程式前，先用紙筆畫出你的 <code>if / elif / else</code> 分支樹！範例：消費金額判斷，或是你等一下要做的「飲品推薦／天賦測驗」邏輯。</p>
+      <p>在寫下 <code>if / elif / else</code> 之前，先用紙筆畫出「計算機 Pro 防除以零」或「消費折扣／互動推薦 App」的決策分支樹！</p>
       <div class="draw-canvas tall">
         <div class="draw-legend">
-          <span>[ 圓角框 ] 開始/結束</span>
+          <span>[ 圓角框 ] 開始 / 結束</span>
           <span>&lt; 菱形框 &gt; 條件判斷（是 / 否 兩條箭頭）</span>
-          <span>[ 矩形框 ] 動作或最終結果</span>
+          <span>[ 矩形框 ] 執行動作或最終結果</span>
         </div>
       </div>
 
@@ -155,36 +159,36 @@
       </table>
     </article>
 
-    <!-- ==================== SESSION 01 PAGE B ==================== -->
+    <!-- ==================== WORKBOOK SHEET 02 ==================== -->
     <article class="sheet">
       <div class="sheet-head">
         <div>
-          <div class="eyebrow">WORKBOOK 01-B · SESSION 01 (12/12)</div>
-          <h1>我的第 1 堂互動 App 介面草圖與 5 步驟 AI 驗證單</h1>
+          <div class="eyebrow">WORKBOOK 02 · 實作小成品 A</div>
+          <h1>我的互動決策 App 畫面草圖與 5 步驟 AI 驗證單</h1>
         </div>
-        <div class="meta-fill">第 1 堂 · 第 2 / 2 頁<br />對應投影片 13</div>
+        <div class="meta-fill">頁次 2 / 6<br />對應投影片 19</div>
       </div>
 
       <h2>四、手繪區：設計你的《互動決策 App》畫面草圖（Wireframe）</h2>
-      <p>左邊畫出你設計的 3 道題目與選項；右邊畫出你最滿意的一張「專屬結果卡片」長相（標題、評語、指數標籤）：</p>
+      <p>左邊畫出你設計的 3 道題目與選項；右邊畫出你最滿意的一張「專屬結果卡片」長相（徽章、標題、推薦語、標籤）：</p>
       <div class="wireframe-grid">
         <div class="wf-card">
-          <strong style="font-size:12.5px;color:var(--coral);">左側｜使用者的 3 個選擇題</strong>
-          <p style="font-size:11.5px;color:var(--muted);">（畫出下拉選單或按鈕選項）</p>
+          <strong style="font-size:12.4px;color:var(--coral);">左側｜使用者的 3 個選擇題</strong>
+          <p style="font-size:11.4px;color:var(--muted);">（畫出選項與你改寫的規則重點）</p>
         </div>
         <div class="wf-card">
-          <strong style="font-size:12.5px;color:var(--violet);">右側｜Python 產出的結果卡片草圖</strong>
-          <p style="font-size:11.5px;color:var(--muted);">（畫出徽章、大標題、推薦語與標籤）</p>
+          <strong style="font-size:12.4px;color:var(--violet);">右側｜Python 產出的結果卡片草圖</strong>
+          <p style="font-size:11.4px;color:var(--muted);">（畫出徽章、大標題、推薦語與標籤）</p>
         </div>
       </div>
 
-      <h2>五、我親手改寫的程式碼小筆記（Step 2：親手打出來才算真懂）</h2>
-      <div class="write-box tall">我自己在網頁上親手改動或新增了哪幾行 Python？按下執行後畫面／聲音產生了什麼改變？</div>
+      <h2>五、我親手打出來與改寫的程式筆記（Step 2：能親手打出來才算真懂）</h2>
+      <div class="write-box tall">從音符合成器、時差運算、input() 轉型到這支互動 App，我親手改寫了哪幾行 Python？按下執行後畫面或聲音發生了什麼變化？</div>
 
       <h2>六、5 步驟人機協作與全組合掃描驗證表（Step 3 – Step 4）</h2>
       <table>
         <thead>
-          <tr><th style="width:120px;">協作步驟</th><th>我做了什麼 / 請 AI 幫了什麼？</th><th style="width:200px;">為什麼這一步適合人做或用 AI？</th></tr>
+          <tr><th style="width:120px;">協作步驟</th><th>我做了什麼 / 請 AI 幫了什麼？</th><th style="width:205px;">為什麼這一步適合人做或用 AI？</th></tr>
         </thead>
         <tbody>
           <tr><td><strong>Step 2 純手寫</strong></td><td style="height:44px;"></td><td></td></tr>
@@ -194,18 +198,60 @@
       </table>
     </article>
 
-    <!-- ==================== SESSION 02 PAGE A ==================== -->
+    <!-- ==================== WORKBOOK SHEET 03 ==================== -->
     <article class="sheet">
       <div class="sheet-head">
         <div>
-          <div class="eyebrow">WORKBOOK 02-A · SESSION 02 (12/19)</div>
-          <h1>手繪資料容器圖、迴圈追蹤與二分搜尋數線切法</h1>
+          <div class="eyebrow">WORKBOOK 03 · 迴圈、雙重迴圈與演算法</div>
+          <h1>手寫 range()、畫出雙重迴圈矩陣與二分搜尋對半切數線</h1>
         </div>
-        <div class="meta-fill">第 2 堂 · 第 1 / 2 頁<br />對應投影片 14 – 19</div>
+        <div class="meta-fill">頁次 3 / 6<br />對應投影片 20 – 26</div>
       </div>
 
-      <h2>一、手繪區：畫出你的 <code>list</code> 清單盒子與 <code>dict</code> 字典檔案夾</h2>
-      <p>1. 把你最愛的 5 首歌填進清單盒子裡，並標上倒數索引（<code>[-5]</code> 到 <code>[-1]</code>）：</p>
+      <h2>一、迴圈核心快查表（<code>for</code> 與 <code>while</code> 何時該用誰？）</h2>
+      <table>
+        <thead>
+          <tr><th>問題情境</th><th>會產出的數字序列或停止條件</th><th>該用 <code>for</code> 還是 <code>while</code>？</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>range(1, 10, 2)</code></td><td style="height:28px;"></td><td></td></tr>
+          <tr><td><code>range(5, 0, -1)</code></td><td style="height:28px;"></td><td></td></tr>
+          <tr><td>每週存 350 元，直到存滿 2,000 元</td><td style="height:28px;"></td><td></td></tr>
+          <tr><td>寫 <code>while</code> 迴圈最怕忘記哪一行？</td><td colspan="2"></td></tr>
+        </tbody>
+      </table>
+
+      <h2>二、手繪區：用 <code>for r</code>（排）× <code>for c</code>（座）填出雙重迴圈星號與 4×4 乘法矩陣</h2>
+      <p>在下方格子中，左側試著把對角線（<code>r == c</code>）塗滿，或填入 <code>r * c</code> 乘法值，感受外層控制「第幾排」、內層控制「第幾欄」：</p>
+      <div class="loop-grid-5">
+        <div class="lg-cell hdr">r \ c</div><div class="lg-cell hdr">1</div><div class="lg-cell hdr">2</div><div class="lg-cell hdr">3</div><div class="lg-cell hdr">4</div><div class="lg-cell hdr">5</div>
+        <div class="lg-cell hdr">1</div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div>
+        <div class="lg-cell hdr">2</div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div>
+        <div class="lg-cell hdr">3</div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div>
+        <div class="lg-cell hdr">4</div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div><div class="lg-cell"></div>
+      </div>
+
+      <h2>三、手繪區：在數線上畫出「二分搜尋」前 4 刀如何鎖定 731！</h2>
+      <p>在下方 1～1000 數線上畫出每次對半切的位置（第 1 刀 500、第 2 刀 750...），並用斜線劃掉被淘汰的一半：</p>
+      <div class="draw-canvas short">
+        <div class="number-line"><span>1</span><span>250</span><span>500</span><span>750</span><span>1000</span></div>
+      </div>
+      <p>為什麼程式只要檢查 <code>low &gt; high</code>，就能 100% 證明對方中途偷改數字？</p>
+      <div class="write-box">我的邏輯證明：</div>
+    </article>
+
+    <!-- ==================== WORKBOOK SHEET 04 ==================== -->
+    <article class="sheet">
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow">WORKBOOK 04 · 資料貨架、萬次實驗與資安防呆</div>
+          <h1>手繪 list 切片貨架、dict 檔案卡與 10,000 次實驗對照圖</h1>
+        </div>
+        <div class="meta-fill">頁次 4 / 6<br />對應投影片 27 – 36</div>
+      </div>
+
+      <h2>四、手繪區：畫出你的 <code>list</code> 編號書架（含切片）與 <code>dict</code> 卡片</h2>
+      <p>1. 把你最愛的 5 首歌填進書架格子，並用括號圈出 <code>songs[1:4]</code> 切出來的是哪幾格：</p>
       <div class="box-slots">
         <div class="slot-cell">[0] / [-5]<br /></div>
         <div class="slot-cell">[1] / [-4]<br /></div>
@@ -213,79 +259,41 @@
         <div class="slot-cell">[3] / [-2]<br /></div>
         <div class="slot-cell">[4] / [-1]<br /></div>
       </div>
-      <p>2. 挑其中 1 首歌，畫出它的字典結構（Key → Value，例如 <code>"name"</code>、<code>"bpm"</code>、<code>"mood"</code>）：</p>
+      <p>2. 挑其中 1 首歌畫出 <code>dict</code> 結構（Key → Value），並寫下為什麼讀資料不用 <code>eval()</code> 而用 <code>map(int, ...)</code> ＋ <code>try/except</code>：</p>
       <div class="draw-canvas short">
-        <div class="draw-legend"><span>song = { "key": value, ... } — 畫出卡片與欄位箭頭</span></div>
+        <div class="draw-legend"><span>song = { "key": value, ... } — 畫出卡片欄位，右側寫一句防當機與資安心得</span></div>
       </div>
 
-      <h2>二、迴圈步進追蹤表（對照投影片 16 步進賽道，一輪一輪手寫）</h2>
+      <h2>五、我的 10,000 次蒙地卡羅實驗紀錄與「直覺 vs. 真相」長條手繪圖</h2>
       <table>
         <thead>
-          <tr><th>輪次</th><th>讀取 <code>x</code></th><th>是否合法 (&gt;0)</th><th>累計 <code>total</code></th><th>大額 <code>big (&gt;=500)</code></th><th>目前 <code>max_val</code></th></tr>
+          <tr><th>實驗主題</th><th>我的直覺押注</th><th>10,000 次實測</th><th>我改了什麼參數？AI 推導的數學公式跟模擬吻合嗎？</th></tr>
         </thead>
         <tbody>
-          <tr><td>1</td><td><code>320</code></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>2</td><td><code>-150</code></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>3</td><td><code>680</code></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>4</td><td><code>120</code></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>5</td><td><code>950</code></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td style="height:40px;">實驗 1：</td><td>%</td><td>%</td><td></td></tr>
+          <tr><td style="height:40px;">實驗 2：</td><td>%</td><td>%</td><td></td></tr>
         </tbody>
       </table>
-
-      <h2>三、手繪區：在數線上畫出「二分搜尋」前 4 刀如何切中 731！</h2>
-      <p>在下方 1～1000 數線上畫出每次對半切的位置（第 1 刀 500、第 2 刀 750...），並用斜線劃掉被淘汰的一半：</p>
-      <div class="draw-canvas short">
-        <div class="number-line"><span>1</span><span>250</span><span>500</span><span>750</span><span>1000</span></div>
-      </div>
-      <p>為什麼程式只要檢查 <code>low &gt; high</code>，就能 100% 證明對方中途偷改數字？</p>
-      <div class="write-box">我的邏輯解釋：</div>
-    </article>
-
-    <!-- ==================== SESSION 02 PAGE B ==================== -->
-    <article class="sheet">
-      <div class="sheet-head">
-        <div>
-          <div class="eyebrow">WORKBOOK 02-B · SESSION 02 (12/19)</div>
-          <h1>10,000 次機率實驗圖繪製與 AI 數學核對單</h1>
-        </div>
-        <div class="meta-fill">第 2 堂 · 第 2 / 2 頁<br />對應投影片 20 – 21</div>
-      </div>
-
-      <h2>四、我的 10,000 次蒙地卡羅實驗紀錄表</h2>
-      <table>
-        <thead>
-          <tr><th>實驗主題</th><th>我的直覺押注</th><th>10,000 次實測</th><th>我改動了哪個程式碼參數？發現什麼新規律？</th></tr>
-        </thead>
-        <tbody>
-          <tr><td style="height:56px;">實驗 1：</td><td>%</td><td>%</td><td></td></tr>
-          <tr><td style="height:56px;">實驗 2：</td><td>%</td><td>%</td><td></td></tr>
-        </tbody>
-      </table>
-
-      <h2>五、手繪長條對照圖：畫出「我的直覺 vs. 10,000 次真相」落差</h2>
       <div class="draw-canvas">
-        <div class="draw-legend"><span>橫軸：實驗 1（直覺 vs 實測）與 實驗 2（直覺 vs 實測）｜縱軸：0% ～ 100%</span></div>
+        <div class="draw-legend"><span>手繪長條圖｜橫軸：實驗 1（直覺 vs 實測）與 實驗 2（直覺 vs 實測）｜縱軸：0% ～ 100%</span></div>
       </div>
-
-      <h2>六、反查 AI 數學推導與人機分工思辨</h2>
-      <div class="write-box tall">1. 我把模擬結果拿去請 AI 推導數學公式後，AI 給的理論值跟我的 10,000 次實測吻合嗎？如果差很多怎麼查誰對？</div>
-      <div class="write-box tall">2. 經過今天實作，在處理大量資料或科學驗證時，Python 迴圈與 AI 各自適合負責什麼？</div>
     </article>
 
-    <!-- ==================== SESSION 03 PAGE A ==================== -->
+    <!-- ==================== WORKBOOK SHEET 05 ==================== -->
     <article class="sheet">
       <div class="sheet-head">
         <div>
-          <div class="eyebrow">WORKBOOK 03-A · SESSION 03 (12/26)</div>
+          <div class="eyebrow">WORKBOOK 05 · 函式工具箱與系統架構</div>
           <h1>Problem Finding、裁判標準與手繪「三模組系統架構圖」</h1>
         </div>
-        <div class="meta-fill">第 3 堂 · 第 1 / 2 頁<br />對應投影片 22 – 26</div>
+        <div class="meta-fill">頁次 5 / 6<br />對應投影片 37 – 42</div>
       </div>
 
-      <h2>一、定義真實問題與 3 條裁判標準（Problem Finding &amp; Reward Function）</h2>
-      <div class="write-box">我的壓軸專題名稱與想解決的真實痛點：</div>
+      <h2>一、函式 DRY 思維與壓軸專題定義（Problem Finding &amp; Reward Function）</h2>
+      <p>記得 Note 5 的黃金口訣：寫 <code>def</code> 像寫食譜，必須呼叫它才會開火；<code>return</code> 才是把成品交給下一個模組的傳送帶！</p>
+      <div class="write-box">我的壓軸專題名稱與想解決的真實生活痛點：</div>
       <table>
-        <thead><tr><th style="width:80px;">標準</th><th>我的驗收標準（Reward Function）</th><th style="width:185px;">我會用什麼極端資料來測？</th></tr></thead>
+        <thead><tr><th style="width:80px;">標準</th><th>我的驗收標準（Reward Function）</th><th style="width:190px;">我會用什麼極端資料來測？</th></tr></thead>
         <tbody>
           <tr><td>標準 1</td><td style="height:34px;"></td><td></td></tr>
           <tr><td>標準 2</td><td style="height:34px;"></td><td></td></tr>
@@ -294,7 +302,7 @@
       </table>
 
       <h2>二、手繪區：畫出你的「三模組系統架構與資料流向圖（Architecture Diagram）」</h2>
-      <p>在三個方框內畫出每個 <code>def</code> 函式接收什麼輸入參數、內部做哪 2～3 步處理、最後 <code>return</code> 什麼給下一個模組（以及紅線標出「輸入不合法時怎麼攔截」）：</p>
+      <p>在三個方框內畫出每個 <code>def</code> 函式接收什麼參數、內部做哪 2～3 步處理、最後 <code>return</code> 什麼給下一站（並標出非法輸入怎麼攔截）：</p>
       <div class="arch-grid">
         <div class="arch-box m1">
           <div class="arch-title" style="color:var(--coral);">01 · check_input( ... )</div>
@@ -303,32 +311,32 @@
         <div class="arch-arrow">→</div>
         <div class="arch-box m2">
           <div class="arch-title" style="color:var(--sky);">02 · solve_core( ... )</div>
-          <p style="font-size:11px;color:var(--muted);">核心計算／排序公式：</p>
+          <p style="font-size:11px;color:var(--muted);">核心計算／排序／分析公式：</p>
         </div>
         <div class="arch-arrow">→</div>
         <div class="arch-box m3">
           <div class="arch-title" style="color:var(--mint);">03 · render_card( ... )</div>
-          <p style="font-size:11px;color:var(--muted);">圖表、星圖與安全警示：</p>
+          <p style="font-size:11px;color:var(--muted);">視覺圖表、星圖與安全警示：</p>
         </div>
       </div>
 
-      <h2>三、我的 AI 分工界線（寫在開始動手前）</h2>
-      <div class="write-box">哪一塊我堅持 Level 0 自己寫（確保完全掌握）？哪一塊用 Level 2 請 AI 擴充？為什麼？</div>
+      <h2>三、我的 AI 分工界線（楊立昆：架構歸人、繁瑣實作交給工具）</h2>
+      <div class="write-box">哪一塊核心我堅持 Level 0 親手寫（確保完全掌握）？哪一塊用 Level 2 帶規格請 AI 擴充？為什麼？</div>
     </article>
 
-    <!-- ==================== SESSION 03 PAGE B ==================== -->
+    <!-- ==================== WORKBOOK SHEET 06 ==================== -->
     <article class="sheet">
       <div class="sheet-head">
         <div>
-          <div class="eyebrow">WORKBOOK 03-B · SESSION 03 (12/26)</div>
-          <h1>視覺迷你 App 草圖、魔鬼測試卡紀錄與結業反思</h1>
+          <div class="eyebrow">WORKBOOK 06 · 壓軸作品與旅程蛻變</div>
+          <h1>視覺迷你 App 草圖、魔鬼測試卡紀錄與旅程總反思</h1>
         </div>
-        <div class="meta-fill">第 3 堂 · 第 2 / 2 頁<br />對應投影片 27 – 28</div>
+        <div class="meta-fill">頁次 6 / 6<br />對應投影片 43 – 44</div>
       </div>
 
       <h2>四、手繪區：畫出你的視覺化迷你 App 展示畫面</h2>
       <div class="draw-canvas">
-        <div class="draw-legend"><span>畫出你的儀表板條形圖、2D 音樂星圖、詞彙雷達或安全分數卡片配置</span></div>
+        <div class="draw-legend"><span>畫出你的儀表板條形圖、2D 音樂星圖、詞彙雷達或密碼安全體檢卡片配置</span></div>
       </div>
 
       <h2>五、魔鬼邊界測試卡與 AI 程式碼逐行審查紀錄（Step 4）</h2>
@@ -343,14 +351,14 @@
         </tbody>
       </table>
 
-      <h2>六、6 小時能力檢核與結業回答（對照第 1 堂課前想法）</h2>
+      <h2>六、完整旅程能力檢核與蛻變回答（對照第 1 頁出發點想法）</h2>
       <div class="check-row">
-        <div>[ ] 能自己打出變數、if/elif、list/dict、for/while 與 def</div>
-        <div>[ ] 能用紙筆畫出流程圖與三模組系統架構</div>
-        <div>[ ] 能抓出 AI 程式中的沉默 Bug 並親手修補</div>
-        <div>[ ] 掌握 5 步驟人機協作法，能為自己的作品負責</div>
+        <div>[ ] 能親手打出變數、運算子、input() 轉型與字串清理</div>
+        <div>[ ] 能寫出 if/elif、for/while、雙重迴圈與二分搜尋</div>
+        <div>[ ] 能運用 list 切片、dict、map(int) 與明確 try/except</div>
+        <div>[ ] 能用 def 拆分三模組架構，抓出 AI 沉默 Bug 並負責</div>
       </div>
-      <div class="write-box tall" style="margin-top:8px;">如果同學問「AI 都會寫程式了，為什麼還要學程式與思考架構？」，完成 6 小時後的我會這樣回答：</div>
+      <div class="write-box tall" style="margin-top:8px;">如果同學問「AI 都會寫基本程式了，為什麼還要學程式與系統架構？」，走完這趟完整旅程後的我會這樣回答：</div>
     </article>
   </div>
 </body>
