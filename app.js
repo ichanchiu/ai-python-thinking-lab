@@ -475,44 +475,46 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
   document.querySelectorAll("#knuth-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showKnuth(Number(b.dataset.kn))));
   showKnuth(0);
 
-  /* ===== SLIDE 09: Interactive Flowchart Switcher ===== */
-  function showFlowchart(mode) {
-    document.querySelectorAll("#fc-demo-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.fc === mode));
-    const el = document.getElementById("fc-demo-svg");
-    if (mode === "bag") {
-      el.innerHTML = `<svg viewBox="0 0 400 220" style="width:100%;max-height:220px;">
-        <rect x="135" y="6" width="110" height="28" rx="14" fill="#fff0ed" stroke="#f45d48" stroke-width="2"/><text x="190" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#f45d48">開始</text>
-        <line x1="190" y1="34" x2="190" y2="52" stroke="#64748b" stroke-width="2"/>
-        <polygon points="190,52 268,82 190,112 112,82" fill="#f2ecfe" stroke="#7c3aed" stroke-width="2"/><text x="190" y="86" text-anchor="middle" font-size="11.5" font-weight="800" fill="#221f33">明天要上學？</text>
-        <line x1="268" y1="82" x2="306" y2="82" stroke="#f45d48" stroke-width="2"/><text x="285" y="76" font-size="10.5" font-weight="800" fill="#f45d48">否</text>
-        <rect x="306" y="68" width="84" height="28" rx="12" fill="#fff" stroke="#f45d48" stroke-width="1.8"/><text x="348" y="86" text-anchor="middle" font-size="11" font-weight="800">休息待機</text>
-        <line x1="190" y1="112" x2="190" y2="128" stroke="#059669" stroke-width="2"/><text x="200" y="124" font-size="10.5" font-weight="800" fill="#059669">是</text>
-        <polygon points="190,128 268,156 190,184 112,156" fill="#e8f6fe" stroke="#0284c7" stroke-width="2"/><text x="190" y="160" text-anchor="middle" font-size="11" font-weight="800" fill="#221f33">要帶便當？</text>
-        <line x1="268" y1="156" x2="306" y2="156" stroke="#0284c7" stroke-width="2"/><text x="285" y="150" font-size="10.5" font-weight="800" fill="#0284c7">否</text>
-        <rect x="306" y="142" width="84" height="28" rx="12" fill="#fff" stroke="#0284c7" stroke-width="1.8"/><text x="348" y="160" text-anchor="middle" font-size="11" font-weight="800">只收書包</text>
-        <line x1="190" y1="184" x2="190" y2="194" stroke="#059669" stroke-width="2"/>
-        <rect x="115" y="194" width="150" height="24" rx="12" fill="#e6f9f1" stroke="#059669" stroke-width="2"/><text x="190" y="210" text-anchor="middle" font-size="11" font-weight="800" fill="#059669">準備書包與便當</text>
-      </svg>`;
-    } else {
-      el.innerHTML = `<svg viewBox="0 0 400 220" style="width:100%;max-height:220px;">
-        <rect x="95" y="8" width="150" height="36" rx="14" fill="#fff0ed" stroke="#f45d48" stroke-width="2"/>
-        <text x="170" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#221f33">開始：次數 = 0</text>
-        <text x="170" y="39" text-anchor="middle" font-size="11" font-weight="800" fill="#221f33">總和 = 0</text>
-        <line x1="170" y1="44" x2="170" y2="66" stroke="#64748b" stroke-width="2"/>
-        <polygon points="170,66 245,98 170,130 95,98" fill="#f2ecfe" stroke="#7c3aed" stroke-width="2"/><text x="170" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="#221f33">次數 == 10？</text>
-        <line x1="245" y1="98" x2="290" y2="98" stroke="#059669" stroke-width="2"/><text x="266" y="92" font-size="11" font-weight="800" fill="#059669">是</text>
-        <rect x="290" y="80" width="98" height="36" rx="14" fill="#e6f9f1" stroke="#059669" stroke-width="2"/><text x="339" y="102" text-anchor="middle" font-size="11.5" font-weight="800" fill="#059669">答案 = 總和</text>
-        <line x1="170" y1="130" x2="170" y2="152" stroke="#f45d48" stroke-width="2"/><text x="180" y="145" font-size="11" font-weight="800" fill="#f45d48">否</text>
-        <rect x="86" y="152" width="168" height="46" rx="8" fill="#e8f6fe" stroke="#0284c7" stroke-width="2"/>
-        <text x="170" y="172" text-anchor="middle" font-size="11.5" font-weight="800" fill="#221f33">總和 = 總和 + 5</text>
-        <text x="170" y="189" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0284c7">次數 = 次數 + 1</text>
-        <path d="M 86 175 L 42 175 L 42 98 L 95 98" fill="none" stroke="#f45d48" stroke-width="2.2" stroke-dasharray="4 3"/>
-        <text x="34" y="140" font-size="10.5" font-weight="800" fill="#f45d48" transform="rotate(-90 34 140)">回到菱形再問</text>
-      </svg>`;
+  /* ===== SLIDE 09: Real-World App Algorithm Decomposer ===== */
+  const APP_DECOMP = {
+    maps: {
+      title: "Google Maps：幫你在尖峰時間找出最快到校路線",
+      inp: "起點與終點 GPS 座標 ＋ 即時路況車速 ＋ 單行道／施工限制",
+      algo: "1. 把城市道路轉成路口與連線圖 → 2. 估算每段通行時間 → 3. 用最短路徑演算法挑出總耗時最低的組合",
+      out: "導航路線、預估抵達時間（ETA）與塞車紅黃綠標示",
+      trap: "如果某條巷子突然封路但資料庫還沒更新，演算法就會把所有車導進死胡同！"
+    },
+    spotify: {
+      title: "Spotify：為什麼每日推薦的下一首歌總是剛好打中你？",
+      inp: "你聽完 vs 3 秒切掉的紀錄 ＋ 歌曲節奏 BPM／能量特徵 ＋ 相似聽眾群組",
+      algo: "1. 把每首歌轉成數值向量 → 2. 計算跟你常聽歌曲最接近的距離 → 3. 混入 20% 新歌手避免越聽越膩",
+      out: "個人化 30 首推薦清單與自動接播佇列",
+      trap: "如果你借朋友放了一晚兒歌，沒加權重防呆的演算法隔天就會全推薦兒歌！"
+    },
+    food: {
+      title: "外送平台：3 秒內決定把這筆訂單派給哪位外送員",
+      inp: "店家備餐預估時間 ＋ 周圍外送員即時座標 ＋ 順路併單距離",
+      algo: "1. 篩掉距離太遠或滿單的人 → 2. 計算「到店等待＋送達」總時間 → 3. 挑選延誤風險最低者派單",
+      out: "配對成功的外送員通知與預估送達倒數",
+      trap: "若店家備餐時間嚴重低估，外送員卡在現場就會引發後面一整串訂單全部延誤！"
     }
+  };
+  function showAppDecomp(key) {
+    document.querySelectorAll("#app-decomp-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.ad === key));
+    const d = APP_DECOMP[key];
+    document.getElementById("app-decomp-view").innerHTML = `
+      <div>
+        <div class="card-h" style="color:var(--violet);font-size:16px;">${d.title}</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+          <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--coral);"><strong>1. 輸入 (Input)：</strong>${d.inp}</div>
+          <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--sky);"><strong>2. 演算法 (Algorithm)：</strong>${d.algo}</div>
+          <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--mint);"><strong>3. 輸出 (Output)：</strong>${d.out}</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--amber-soft);font-size:12.5px;font-weight:800;color:var(--amber);">潛在漏洞思考：${d.trap}</div>`;
   }
-  document.querySelectorAll("#fc-demo-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showFlowchart(b.dataset.fc)));
-  showFlowchart("bag");
+  document.querySelectorAll("#app-decomp-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showAppDecomp(b.dataset.ad)));
+  showAppDecomp("maps");
 
   /* ===== SLIDE 13: Variable Assignment Overwrite Animator ===== */
   const ASSIGN_STEPS = [
@@ -572,7 +574,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
     if (mode === "or2" || mode === "and2") {
       const isOr = mode === "or2";
       const rows = [[true, true], [true, false], [false, true], [false, false]];
-      mount.innerHTML = `<table class="tt-table"><thead><tr><th>吃漢堡</th><th>吃水果</th><th>漢堡 ${isOr ? "OR" : "AND"} 水果</th></tr></thead><tbody>
+      mount.innerHTML = `<table class="tt-table"><thead><tr><th>已購票</th><th>為會員</th><th>${isOr ? "購票 OR 會員 (快速通道)" : "購票 AND 會員 (VIP 贈禮)"}</th></tr></thead><tbody>
         ${rows.map(([a, b]) => {
           const r = isOr ? (a || b) : (a && b);
           return `<tr><td class="${a ? "tt-true" : "tt-false"}">${a ? "真 True" : "假 False"}</td><td class="${b ? "tt-true" : "tt-false"}">${b ? "真 True" : "假 False"}</td><td class="${r ? "tt-true" : "tt-false"}">${r ? "真 True" : "假 False"}</td></tr>`;
@@ -582,7 +584,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
         : "AND（且）口訣：4 種情況裡只有在「兩個通通是真」時才是 True，只要有一個假就變 False！";
     } else {
       const isOr = mode === "or3";
-      const labels = isOr ? ["愛藍", "愛黃", "愛紅"] : ["高一", "女生", "愛上學"];
+      const labels = isOr ? ["VIP", "滿額", "限時"] : ["過初賽", "出席", "準時交"];
       const rows = [];
       for (let i = 0; i < 8; i++) rows.push([!(i & 4), !(i & 2), !(i & 1)]);
       mount.innerHTML = `<table class="tt-table"><thead><tr><th>#</th><th>${labels[0]}</th><th>${labels[1]}</th><th>${labels[2]}</th><th>整體 ${isOr ? "OR" : "AND"}</th></tr></thead><tbody>
@@ -706,7 +708,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
   idxStrip.querySelectorAll(".array-cell").forEach((cell) => cell.addEventListener("click", () => {
     const i = Number(cell.dataset.ii);
     idxStrip.querySelectorAll(".array-cell").forEach((c, idx) => c.classList.toggle("active", idx === i));
-    document.getElementById("index-readout").textContent = `songs[${i}] == songs[${i - SONGS.length}] == "${SONGS[i]}"（Scratch 第 ${i + 1} 項 ＝ Python 索引 ${i}！）`;
+    document.getElementById("index-readout").textContent = `songs[${i}] == songs[${i - SONGS.length}] == "${SONGS[i]}"（人類數的第 ${i + 1} 首 ＝ Python 索引 ${i}！）`;
   }));
 
   const SLICE_ARR = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -952,7 +954,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
   renderBugDetective("bug-detective-s40", C.BUG_DETECTIVES.s40);
 
   /* ===== Static Syntax-Highlighted Reference Code Blocks ===== */
-  document.getElementById("ref-print-code").innerHTML = HL.renderCodeWithLines(`# Note 1 經典 print() 與跳脫字元
+  document.getElementById("ref-print-code").innerHTML = HL.renderCodeWithLines(`# 經典 print() 與跳脫字元
 print("Hello Python!")
 print("Snail is \\"handsome.\\"")
 
@@ -977,25 +979,25 @@ if first_height > second_height:
     second_height = temp
 is_god = True   # 布林變數用 is_ 開頭！`);
 
-  document.getElementById("ref-nested-if-code").innerHTML = HL.renderCodeWithLines(`# 洋蔥式巢狀結構（資訊騎士上 Ch3）
-if tomorrow_school:
-    print("幫主人收書包")
-    if need_lunchbox:
-        print("明早還要準備便當")
+  document.getElementById("ref-nested-if-code").innerHTML = HL.renderCodeWithLines(`# 巢狀決策結構（先過大門，再進細部判斷！）
+if has_ticket:
+    print("驗證通過，允許入場")
+    if is_vip:
+        print("引導至 VIP 快速通道並發放贈禮")
     else:
-        print("不用準備便當")
+        print("引導至一般觀眾席")
 else:
-    print("明天放假，休息待機！")`);
+    print("尚未購票，請先前往售票頁！")`);
 
-  document.getElementById("ref-list-iter-code").innerHTML = HL.renderCodeWithLines(`fruits = ["芒果", "蘋果", "鳳梨"]
+  document.getElementById("ref-list-iter-code").innerHTML = HL.renderCodeWithLines(`songs = ["七里香", "Super Shy", "Idol"]
 
 # 方法 1：直接取值（最簡潔！）
-for f in fruits:
-    print("切好裝盤：", f)
+for s in songs:
+    print("正在分析：", s)
 
-# 方法 2：用索引（需要編號或修改清單時）
-for i in range(len(fruits)):
-    print(f"第 {i} 格：{fruits[i]}")`);
+# 方法 2：用索引（需要排名編號或修改清單時）
+for i in range(len(songs)):
+    print(f"索引 {i}（第 {i+1} 名）：{songs[i]}")`);
 
   document.getElementById("ref-func-code").innerHTML = HL.renderCodeWithLines(`# 1. 無參數函式
 def draw_square():

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
@@ -64,7 +64,7 @@
           <div class="photo-hero" style="flex:1;min-height:225px;">
             <img src="./assets/hero-studio.jpg" alt="陽光溫馨的幾何光學創作工作台" />
             <div class="photo-hero-body">
-              <div style="font-family:var(--font-display);font-size:11.5px;font-weight:800;letter-spacing:0.08em;color:#ffd57e;text-transform:uppercase;">TELEARN 得能教育 · 資訊騎士 × PYTHON × BEBRAS × AI 思維學院</div>
+              <div style="font-family:var(--font-display);font-size:11.5px;font-weight:800;letter-spacing:0.08em;color:#ffd57e;text-transform:uppercase;">TELEARN 得能教育 · 運算思維 × PYTHON × BEBRAS × AI 學院</div>
               <h1>先懂觀念與程式碼識讀，<br />再親手寫程式並駕馭 AI！</h1>
               <p>本頁為<strong>講師投影與觀念示範台（54 頁）</strong>；每位同學請在筆電開啟獨立的<strong>「學生練習與紀錄站」</strong>，完成 32 題識讀、7 題 Bebras、31 關實作並一鍵帶回家複習。</p>
             </div>
@@ -211,10 +211,10 @@
         </div>
       </section>
 
-      <!-- ==================== 07 第 1 章：演算法與電腦本質（資訊騎士上 Ch1） ==================== -->
+      <!-- ==================== 07 第 1 章：演算法與電腦本質 ==================== -->
       <section class="slide-panel" data-slide="6" data-group="ch1" data-role="concept" data-title="07 演算法：電腦很快但其實很笨？">
         <div class="slide-top">
-          <div><div class="slide-kicker">第一章 · 運算思維與演算法（資訊騎士 Ch1）</div><h2 class="slide-title">什麼是演算法？為什麼電腦<span class="grad-text">算很快、沒指令卻很笨？</span></h2></div>
+          <div><div class="slide-kicker">第一章 · 運算思維與演算法</div><h2 class="slide-title">什麼是演算法？為什麼電腦<span class="grad-text">算很快、沒指令卻很笨？</span></h2></div>
           <span class="role-chip teach">觀念深講</span>
         </div>
         <div class="slide-body">
@@ -238,7 +238,7 @@
       <!-- ==================== 08 第 1 章：高德納演算法五大特性 ==================== -->
       <section class="slide-panel" data-slide="7" data-group="ch1" data-role="concept" data-title="08 高德納 (Knuth) 演算法五大特性">
         <div class="slide-top">
-          <div><div class="slide-kicker">第一章 · 演算法的黃金標準（資訊騎士 Ch1）</div><h2 class="slide-title">高德納《電腦程式設計藝術》：<span class="grad-text">演算法五大特性</span></h2></div>
+          <div><div class="slide-kicker">第一章 · 演算法的黃金標準</div><h2 class="slide-title">高德納《電腦程式設計藝術》：<span class="grad-text">演算法五大特性</span></h2></div>
           <span class="role-chip quiz">互動檢核板</span>
         </div>
         <div class="slide-body">
@@ -261,29 +261,23 @@
         </div>
       </section>
 
-      <!-- ==================== 09 第 1 章：流程圖四大標準符號（資訊騎士上 Ch5） ==================== -->
-      <section class="slide-panel" data-slide="8" data-group="ch1" data-role="concept" data-title="09 流程圖：用圖畫拆解複雜邏輯">
+      <!-- ==================== 09 第 1 章：拆解真實世界軟體背後的演算法 ==================== -->
+      <section class="slide-panel" data-slide="8" data-group="ch1" data-role="concept" data-title="09 拆解真實世界 App：地圖、串流與外送">
         <div class="slide-top">
-          <div><div class="slide-kicker">第一章 · 視覺化思考工具（資訊騎士 Ch5）</div><h2 class="slide-title">比純文字清楚十倍：<span class="grad-text">流程圖四大標準符號</span></h2></div>
-          <span class="role-chip quiz">互動流程圖示範</span>
+          <div><div class="slide-kicker">第一章 · 像工程師一樣拆解世界</div><h2 class="slide-title">你每天都在用的 App，背後都是<span class="grad-text">「輸入 → 演算法 → 輸出」</span></h2></div>
+          <span class="role-chip quiz">互動系統拆解台</span>
         </div>
         <div class="slide-body">
+          <div class="pill-bar" id="app-decomp-tabs">
+            <button type="button" class="pill-btn active" data-ad="maps">Google Maps 最快路線</button>
+            <button type="button" class="pill-btn" data-ad="spotify">Spotify 每日推薦歌單</button>
+            <button type="button" class="pill-btn" data-ad="food">外送平台智慧派單</button>
+          </div>
           <div class="split-2">
-            <div style="display:flex;flex-direction:column;gap:9px;">
-              <div class="w-card peach"><div class="card-h">1. 圓角長方形 →「開始」與「結束」</div><p>清楚標示流程從哪裡起跑、在哪裡完工休息。</p></div>
-              <div class="w-card sky"><div class="card-h">2. 長方形 →「一般處理步驟」</div><p>要執行的具體動作（如拿出聯絡簿、<code>total = total + 5</code>），每件事一格。</p></div>
-              <div class="w-card mint"><div class="card-h">3. 箭頭 →「執行順序與流向」</div><p>把步驟連起來；若箭頭指回上方菱形，就能畫出「迴圈」！</p></div>
-              <div class="w-card violet"><div class="card-h">4. 菱形 →「條件判斷（是 / 否 岔路）」</div><p>寫上是非題（如「明天要上學嗎？」「次數 == 10？」），一定分出「是」與「否」兩條箭頭。</p></div>
-            </div>
-            <div class="w-card" style="justify-content:space-between;">
-              <div>
-                <div class="card-h">切換觀察：《資訊騎士》兩張經典流程圖</div>
-                <div class="pill-bar" id="fc-demo-tabs" style="margin-top:6px;">
-                  <button type="button" class="pill-btn active" data-fc="bag">機器人收書包（巢狀分支）</button>
-                  <button type="button" class="pill-btn" data-fc="loop">5 連續加 10 次（迴圈流程圖）</button>
-                </div>
-              </div>
-              <div class="visual-stage" id="fc-demo-svg" style="flex:1;min-height:210px;"></div>
+            <div class="w-card violet" id="app-decomp-view" style="justify-content:space-between;"></div>
+            <div style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
+              <div class="w-card peach"><div class="num-pill">拆解核心 01</div><div class="card-h">先定義「輸入」與「輸出」，再想步驟</div><p>高階工程師拿到大問題，不會立刻埋頭打字，而是先把「手上有什麼資料（Input）」和「要交出什麼結果（Output）」列清楚。</p></div>
+              <div class="w-card sky"><div class="num-pill sky">拆解核心 02</div><div class="card-h">每個真實演算法都有「邊界漏洞」</div><p>地圖會把人導進施工小巷、推薦演算法會讓人陷入同溫層——這正是我們後面要學條件防呆與 AI 審查的原因！</p></div>
             </div>
           </div>
         </div>
@@ -312,7 +306,7 @@
       <!-- ==================== 11 第 1 章：Python 第一行 print() 與跳脫字元 ==================== -->
       <section class="slide-panel" data-slide="10" data-group="ch1" data-role="demo" data-title="11 語法起點：print() 與跳脫字元示範">
         <div class="slide-top">
-          <div><div class="slide-kicker">第一章 · 寫下第一行 Python（Note 1）</div><h2 class="slide-title">讓電腦開口說話：<span class="grad-text">print()、\" 跳脫字元與星號圖</span></h2></div>
+          <div><div class="slide-kicker">第一章 · 寫下第一行 Python</div><h2 class="slide-title">讓電腦開口說話：<span class="grad-text">print()、\" 跳脫字元與星號圖</span></h2></div>
           <span class="role-chip project">講師現場演示</span>
         </div>
         <div class="slide-body">
@@ -350,10 +344,10 @@
         </div>
       </section>
 
-      <!-- ==================== 13 第 2 章：變數與「設值 =」動畫（資訊騎士上 Ch2） ==================== -->
+      <!-- ==================== 13 第 2 章：變數與「設值 =」動畫 ==================== -->
       <section class="slide-panel" data-slide="12" data-group="ch2" data-role="concept" data-title="13 變數核心：設值 = ≠ 數學等於！">
         <div class="slide-top">
-          <div><div class="slide-kicker">第二章 · 變數與設值邏輯（資訊騎士 Ch2）</div><h2 class="slide-title">進入程式世界必懂第一關：<span class="grad-text">「=」讀作設為，不是等於！</span></h2></div>
+          <div><div class="slide-kicker">第二章 · 變數與設值邏輯</div><h2 class="slide-title">進入程式世界必懂第一關：<span class="grad-text">「=」讀作設為，不是等於！</span></h2></div>
           <span class="role-chip quiz">互動記憶箱</span>
         </div>
         <div class="slide-body">
@@ -384,7 +378,7 @@
       <!-- ==================== 14 第 2 章：4 大資料型態與碰撞機 ==================== -->
       <section class="slide-panel" data-slide="13" data-group="ch2" data-role="concept" data-title="14 四大資料型態 × 互動碰撞機">
         <div class="slide-top">
-          <div><div class="slide-kicker">第二章 · 資料型態觀念（資訊騎士下 Ch1 ＋ Note 1）</div><h2 class="slide-title">別被長相騙了！<code>"20"</code> 不是數字：<span class="grad-text">型態碰撞實驗</span></h2></div>
+          <div><div class="slide-kicker">第二章 · 資料型態觀念</div><h2 class="slide-title">別被長相騙了！<code>"20"</code> 不是數字：<span class="grad-text">型態碰撞實驗</span></h2></div>
           <span class="role-chip quiz">互動實驗＋快答</span>
         </div>
         <div class="slide-body">
@@ -413,7 +407,7 @@
       <!-- ==================== 15 第 2 章：7 大運算子、input() 轉型與字串清理 ==================== -->
       <section class="slide-panel" data-slide="14" data-group="ch2" data-role="concept" data-title="15 運算子全攻略、input() 轉型與清理">
         <div class="slide-top">
-          <div><div class="slide-kicker">第二章 · 運算與真實輸入處理（Note 1）</div><h2 class="slide-title"><code>//</code> 整除、<code>%</code> 餘數、<code>**</code> 次方 ＋ <span class="grad-text"><code>input()</code> 永遠給你字串！</span></h2></div>
+          <div><div class="slide-kicker">第二章 · 運算與真實輸入處理</div><h2 class="slide-title"><code>//</code> 整除、<code>%</code> 餘數、<code>**</code> 次方 ＋ <span class="grad-text"><code>input()</code> 永遠給你字串！</span></h2></div>
           <span class="role-chip quiz">觀念＋快答</span>
         </div>
         <div class="slide-body">
@@ -428,10 +422,10 @@
         </div>
       </section>
 
-      <!-- ==================== 16 第 2 章：Clean Code 變數命名的藝術（資訊騎士下 Ch1） ==================== -->
+      <!-- ==================== 16 第 2 章：Clean Code 變數命名的藝術 ==================== -->
       <section class="slide-panel" data-slide="15" data-group="ch2" data-role="concept" data-title="16 Clean Code：好命名讓程式秒懂">
         <div class="slide-top">
-          <div><div class="slide-kicker">第二章 · 工程師專業素養（資訊騎士下 Ch1）</div><h2 class="slide-title">電腦不在乎變數叫 <code>a, b, k</code>，<span class="grad-text">但人類除錯全靠好命名！</span></h2></div>
+          <div><div class="slide-kicker">第二章 · 工程師專業素養</div><h2 class="slide-title">電腦不在乎變數叫 <code>a, b, k</code>，<span class="grad-text">但人類除錯全靠好命名！</span></h2></div>
           <span class="role-chip teach">識讀對比</span>
         </div>
         <div class="slide-body">
@@ -481,7 +475,7 @@
             <div>
               <div style="font-size:12px;font-weight:800;color:var(--violet);">CHAPTER 02 PRACTICE MISSION</div>
               <h3 style="margin:4px 0 6px;font-size:21px;">第二章實戰清單（全部自動批改並收入個人作品庫）</h3>
-              <p style="margin:0;color:var(--ink-secondary);font-size:14px;">1. 完成<strong>程式碼識讀 #07–#11</strong>（覆蓋設值、<code>hp=hp-1</code>、型態陷阱、漏寫 <code>temp</code>）<br />2. 實作道場 5 關：角色名片、24h 時差運算、民國年與 85 折、<code>.strip().lower()</code> 清理、<strong>《資訊騎士》<code>temp</code> 交換身高</strong>！</p>
+              <p style="margin:0;color:var(--ink-secondary);font-size:14px;">1. 完成<strong>程式碼識讀 #07–#11</strong>（覆蓋設值、<code>hp=hp-1</code>、型態陷阱、漏寫 <code>temp</code>）<br />2. 實作道場 5 關：角色名片、24h 時差運算、民國年與 85 折、<code>.strip().lower()</code> 清理、<strong><code>temp</code> 交換身高實戰</strong>！</p>
             </div>
             <a class="btn btn-primary" href="./student.html#ch2" target="_blank" rel="noopener" style="padding:13px 22px;font-size:14.5px;text-decoration:none;">開啟學生站 · 第 2 章</a>
           </div>
@@ -491,7 +485,7 @@
       <!-- ==================== 20 第 3 章：布林與邏輯開關 ==================== -->
       <section class="slide-panel" data-slide="19" data-group="ch3" data-role="concept" data-title="20 布林與 6 大比較 ＋ 邏輯開關">
         <div class="slide-top">
-          <div><div class="slide-kicker">第三章 · 布林與條件（資訊騎士上 Ch3 ＋ Note 2）</div><h2 class="slide-title">喬治布爾的是非世界：<span class="grad-text"><code>and / or / not</code> 互動邏輯閘</span></h2></div>
+          <div><div class="slide-kicker">第三章 · 布林與條件</div><h2 class="slide-title">喬治布爾的是非世界：<span class="grad-text"><code>and / or / not</code> 互動邏輯閘</span></h2></div>
           <span class="role-chip quiz">互動開關</span>
         </div>
         <div class="slide-body">
@@ -516,24 +510,24 @@
                   <div class="switch-lamp off" id="lamp-not"><span><strong>not</strong> sunny（真假大反轉！）</span><span>False</span></div>
                 </div>
               </div>
-              <p style="font-size:12.5px;color:var(--muted);">就像機器人每天判斷「明天要上學嗎？」與「外面有下雨嗎？」決定要不要收書包和遞雨傘。</p>
+              <p style="font-size:12.5px;color:var(--muted);">就像線上售票與電商系統每天用布林開關判斷「是否已購票」與「是否為會員」，決定要不要放行或給折扣！</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== 21 第 3 章：互動真值表實驗室（資訊騎士上 Ch3） ==================== -->
+      <!-- ==================== 21 第 3 章：互動真值表實驗室 ==================== -->
       <section class="slide-panel" data-slide="20" data-group="ch3" data-role="concept" data-title="21 真值表實驗室：4 格與 8 格一眼秒懂">
         <div class="slide-top">
-          <div><div class="slide-kicker">第三章 · 邏輯不眼花神器（資訊騎士 Ch3）</div><h2 class="slide-title">好多條件接在一起怎麼辦？<span class="grad-text">用「真值表」一次窮舉所有真相！</span></h2></div>
+          <div><div class="slide-kicker">第三章 · 邏輯不眼花神器</div><h2 class="slide-title">好多條件接在一起怎麼辦？<span class="grad-text">用「真值表」一次窮舉所有真相！</span></h2></div>
           <span class="role-chip quiz">互動真值表</span>
         </div>
         <div class="slide-body">
           <div class="pill-bar" id="tt-mode-tabs">
-            <button type="button" class="pill-btn active" data-tt="or2">2 條件 OR：吃漢堡「或」吃水果 (4 種)</button>
-            <button type="button" class="pill-btn" data-tt="and2">2 條件 AND：吃漢堡「且」吃水果 (4 種)</button>
-            <button type="button" class="pill-btn" data-tt="or3">3 條件 OR：喜歡藍「或」黃「或」紅 (8 種)</button>
-            <button type="button" class="pill-btn" data-tt="and3">3 條件 AND：高一「且」女生「且」愛上學 (8 種)</button>
+            <button type="button" class="pill-btn active" data-tt="or2">2 條件 OR：已購票「或」為會員 → 快速通道 (4 種)</button>
+            <button type="button" class="pill-btn" data-tt="and2">2 條件 AND：已購票「且」為會員 → VIP 贈禮 (4 種)</button>
+            <button type="button" class="pill-btn" data-tt="or3">3 條件 OR：VIP / 滿額 / 限時 → 發送推播 (8 種)</button>
+            <button type="button" class="pill-btn" data-tt="and3">3 條件 AND：過初賽「且」出席「且」準時交件 (8 種)</button>
           </div>
           <div class="split-2">
             <div class="w-card" id="tt-table-mount" style="overflow-y:auto;"></div>
@@ -542,7 +536,7 @@
               <p id="tt-insight" style="font-size:14px;font-weight:700;color:var(--ink);"></p>
               <div class="w-card" style="margin-top:10px;background:#fff;">
                 <div class="card-h">逆否命題思辨（超級必考！）</div>
-                <p>「若晴天就去公園；若下雨就在家看書。」現在小明在家看書，天氣一定是下雨嗎？<br /><strong style="color:var(--coral);">不一定！除了晴天以外（如下雨、多雲、颱風）都有可能！</strong></p>
+                <p>「若晴天就開放戶外球場；若下雨就改室內體育館。」現在改室內上課，天氣一定是下雨嗎？<br /><strong style="color:var(--coral);">不一定！除了晴天以外（如下雨、空品紫爆、高溫）都有可能！</strong></p>
               </div>
             </div>
           </div>
@@ -550,9 +544,9 @@
       </section>
 
       <!-- ==================== 22 第 3 章：if/elif 先中先贏 ＋ 洋蔥巢狀結構 ==================== -->
-      <section class="slide-panel" data-slide="21" data-group="ch3" data-role="concept" data-title="22 條件順序地雷 × 洋蔥式巢狀結構">
+      <section class="slide-panel" data-slide="21" data-group="ch3" data-role="concept" data-title="22 條件順序地雷 × 決策流程圖與巢狀結構">
         <div class="slide-top">
-          <div><div class="slide-kicker">第三章 · 決策岔路與巢狀結構（資訊騎士 Ch3 ＋ Note 2）</div><h2 class="slide-title">由上往下「先中先贏」陷阱 × <span class="grad-text">像洋蔥一樣一層層檢查！</span></h2></div>
+          <div><div class="slide-kicker">第三章 · 決策岔路與巢狀結構</div><h2 class="slide-title">由上往下「先中先贏」陷阱 × <span class="grad-text">像洋蔥一樣一層層檢查！</span></h2></div>
           <span class="role-chip quiz">互動光路模擬</span>
         </div>
         <div class="slide-body">
@@ -570,9 +564,9 @@
               <p id="flow-result-note" style="margin-top:8px;font-weight:800;"></p>
             </div>
             <div class="w-card violet">
-              <div class="card-h">巢狀結構（Nested if）：先過大門，再檢查小門！</div>
+              <div class="card-h">視覺化決策流程圖（圓角起訖 / 菱形是非 / 矩形結果）＋ 巢狀結構</div>
               <div id="ref-nested-if-code"></div>
-              <p style="margin-top:8px;">只有當「明天要上學」成立時，機器人才需要進一步檢查「要不要帶便當」。把大條件包在外面，程式就能省下許多重複判斷！</p>
+              <p style="margin-top:8px;">當邏輯變複雜時，先畫出「圓角起訖 → 菱形是非判斷 → 矩形結果」流程圖，再翻譯成巢狀 <code>if</code>，就能一眼檢查有沒有漏掉分支！</p>
             </div>
           </div>
         </div>
@@ -659,10 +653,10 @@
         </div>
       </section>
 
-      <!-- ==================== 27 第 4 章：迴圈三大情境（資訊騎士上 Ch4） ==================== -->
-      <section class="slide-panel" data-slide="26" data-group="ch4" data-role="concept" data-title="27 迴圈三大情境：做一萬份吐司的魔法">
+      <!-- ==================== 27 第 4 章：迴圈三大情境 ==================== -->
+      <section class="slide-panel" data-slide="26" data-group="ch4" data-role="concept" data-title="27 迴圈三大情境：一秒處理一萬筆任務">
         <div class="slide-top">
-          <div><div class="slide-kicker">第四章 · 自動化的魔法（資訊騎士 Ch4 ＋ Note 3）</div><h2 class="slide-title">不用講一萬次「做吐司」：<span class="grad-text">電腦迴圈的三大情境！</span></h2></div>
+          <div><div class="slide-kicker">第四章 · 自動化的魔法</div><h2 class="slide-title">不用手動重複一萬次：<span class="grad-text">電腦迴圈的三大情境！</span></h2></div>
           <span class="role-chip teach">觀念深講</span>
         </div>
         <div class="slide-body">
@@ -671,7 +665,7 @@
               <div>
                 <div class="num-pill">情境 01</div>
                 <div class="card-h">執行「特定次數」</div>
-                <p>事先知道要重複幾次（例：加 6 加 500 次、做一萬份吐司夾心）。</p>
+                <p>事先知道要重複幾次（例：批次寄出 500 封活動通知、連續計算 10,000 次模擬）。</p>
               </div>
               <div class="py-static-wrap" style="margin-top:8px;"><div class="py-gutter"><span>1</span><span>2</span><span>3</span></div><pre class="py-static-code"><code>total = 0
 for _ in range(500):
@@ -691,7 +685,7 @@ while total &lt;= 1000:
               <div>
                 <div class="num-pill mint">情境 03</div>
                 <div class="card-h">針對「集合中每一項」都做一次</div>
-                <p>準備水果拼盤：把芒果、蘋果、鳳梨、西瓜、香蕉「每一個都去皮、切塊、裝盤」！</p>
+                <p>自動化處理整份歌單：對清單裡的每首歌「逐一讀取、計算節奏、加入推薦清單」！</p>
               </div>
               <div class="py-static-wrap" style="margin-top:8px;"><div class="py-gutter"><span>1</span><span>2</span><span>3</span></div><pre class="py-static-code"><code>fruits = ["芒果","蘋果","鳳梨"]
 for f in fruits:
@@ -705,7 +699,7 @@ for f in fruits:
       <!-- ==================== 28 第 4 章：range() 互動泡泡機 ＋ break / continue ==================== -->
       <section class="slide-panel" data-slide="27" data-group="ch4" data-role="concept" data-title="28 range() 泡泡機 ＋ break vs continue">
         <div class="slide-top">
-          <div><div class="slide-kicker">第四章 · 迴圈控制開關（Note 3）</div><h2 class="slide-title">徹底搞懂 <code>range(起點, 終點, 間隔)</code> 與 <span class="grad-text"><code>break</code> / <code>continue</code></span></h2></div>
+          <div><div class="slide-kicker">第四章 · 迴圈控制開關</div><h2 class="slide-title">徹底搞懂 <code>range(起點, 終點, 間隔)</code> 與 <span class="grad-text"><code>break</code> / <code>continue</code></span></h2></div>
           <span class="role-chip quiz">互動泡泡機</span>
         </div>
         <div class="slide-body">
@@ -740,7 +734,7 @@ for f in fruits:
       <!-- ==================== 30 第 4 章：雙重迴圈畫板 ＋ 平面座標與重力物理引擎 ==================== -->
       <section class="slide-panel" data-slide="29" data-group="ch4" data-role="concept" data-title="30 雙重迴圈畫板 × 座標與重力物理模擬">
         <div class="slide-top">
-          <div><div class="slide-kicker">第四章 · 雙重迴圈 × 資訊騎士座標物理（資訊騎士下 Ch2）</div><h2 class="slide-title">迴圈畫矩陣 × <span class="grad-text">用 <code>(x, y)</code>、<code>Vx/Vy</code> 與重力模擬拋物線！</span></h2></div>
+          <div><div class="slide-kicker">第四章 · 雙重迴圈 × 2D 座標與重力物理</div><h2 class="slide-title">迴圈畫矩陣 × <span class="grad-text">用 <code>(x, y)</code>、<code>Vx/Vy</code> 與重力模擬拋物線！</span></h2></div>
           <span class="role-chip quiz">雙重互動模擬</span>
         </div>
         <div class="slide-body">
@@ -756,7 +750,7 @@ for f in fruits:
             </div>
             <div class="w-card sky">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div class="card-h" style="margin:0;">資訊騎士物理引擎：<code>x += vx</code>, <code>vy -= g</code></div>
+                <div class="card-h" style="margin:0;">2D 遊戲物理引擎：<code>x += vx</code>, <code>vy -= g</code></div>
                 <img src="./assets/knight-physics-coord.jpg" alt="拋物線座標台" style="width:74px;height:42px;object-fit:cover;border-radius:8px;" />
               </div>
               <div class="grid-3" style="margin:6px 0;">
@@ -765,7 +759,7 @@ for f in fruits:
                 <div><label style="font-size:11.5px;font-weight:800;">重力 Ay: <strong id="phys-g-val">2.0</strong></label><input type="range" id="phys-g" min="1" max="4" step="0.5" value="2" style="width:100%;" /></div>
               </div>
               <div class="visual-stage" id="phys-svg" style="flex:1;min-height:145px;"></div>
-              <p style="font-size:11.8px;color:var(--muted);margin:4px 0 0;">提醒：Scratch 的 Y 軸向上為正，MakeCode Arcade 的 Y 軸向下為正，設重力正負號前一定要先看座標方向！</p>
+              <p style="font-size:11.8px;color:var(--muted);margin:4px 0 0;">工程提醒：數學座標系的 Y 軸「向上為正」，螢幕像素座標的 Y 軸通常「向下為正」——寫遊戲重力前必先確認座標軸方向！</p>
             </div>
           </div>
         </div>
@@ -841,17 +835,17 @@ for f in fruits:
         </div>
       </section>
 
-      <!-- ==================== 34 第 5 章：陣列大收納箱（資訊騎士上 Ch6 ＋ Note 4） ==================== -->
-      <section class="slide-panel" data-slide="33" data-group="ch5" data-role="concept" data-title="34 陣列收納箱：座號表、排行榜與 0-based">
+      <!-- ==================== 34 第 5 章：陣列大收納箱 ==================== -->
+      <section class="slide-panel" data-slide="33" data-group="ch5" data-role="concept" data-title="34 陣列收納箱：排行榜與 0-based 索引">
         <div class="slide-top">
-          <div><div class="slide-kicker">第五章 · 資料的貨架（資訊騎士 Ch6 ＋ Note 4）</div><h2 class="slide-title">裝一百筆資料不用開一百個變數：<span class="grad-text">有編號的陣列書架 <code>list</code></span></h2></div>
+          <div><div class="slide-kicker">第五章 · 資料的貨架</div><h2 class="slide-title">裝一百筆資料不用開一百個變數：<span class="grad-text">有編號的陣列書架 <code>list</code></span></h2></div>
           <span class="role-chip quiz">互動索引條</span>
         </div>
         <div class="slide-body">
           <div class="split-2">
             <div class="w-card">
               <div class="card-h">生活中的陣列：班級座號表 ＆ 歌曲排行榜</div>
-              <p>Scratch 叫「清單」（從 1 號開始），<strong>Python 叫「列表 list」（索引從 0 開始！）</strong>。點擊下方任何一格體驗正負索引：</p>
+              <p>人類習慣從「第 1 名」數起，但電腦記憶體位移<strong>從 0 開始（0-based indexing）</strong>！點擊下方任何一格體驗正負索引：</p>
               <div class="array-strip" id="index-strip"></div>
               <div style="font-family:var(--font-mono);font-size:13.5px;font-weight:800;color:var(--coral);margin-top:8px;" id="index-readout">點擊上方任一首歌查看正向與倒數索引！</div>
             </div>
@@ -867,7 +861,7 @@ for f in fruits:
       <!-- ==================== 35 第 5 章：列表工具箱 ＋ 互動切片刀 ==================== -->
       <section class="slide-panel" data-slide="34" data-group="ch5" data-role="concept" data-title="35 列表工具箱 × 切片刀 [start:stop:step]">
         <div class="slide-top">
-          <div><div class="slide-kicker">第五章 · 列表操作與切片絕技（Note 4）</div><h2 class="slide-title">查詢修改一把罩 ＋ <span class="grad-text">超帥切片 <code>s[2:4]</code> 與反轉 <code>[::-1]</code></span></h2></div>
+          <div><div class="slide-kicker">第五章 · 列表操作與切片絕技</div><h2 class="slide-title">查詢修改一把罩 ＋ <span class="grad-text">超帥切片 <code>s[2:4]</code> 與反轉 <code>[::-1]</code></span></h2></div>
           <span class="role-chip quiz">切片刀 ＋ 快答</span>
         </div>
         <div class="slide-body">
@@ -893,7 +887,7 @@ for f in fruits:
       <!-- ==================== 36 第 5 章：二維陣列互動盤 ＋ 字典 dict ==================== -->
       <section class="slide-panel" data-slide="35" data-group="ch5" data-role="concept" data-title="36 二維陣列 matrix[r][c] × 字典 dict">
         <div class="slide-top">
-          <div><div class="slide-kicker">第五章 · 二維資料與鍵值對（Note 4）</div><h2 class="slide-title">一秒秒懂 <code>arr[1][2]</code> 與 <span class="grad-text">用名字找資料的字典 <code>dict</code></span></h2></div>
+          <div><div class="slide-kicker">第五章 · 二維資料與鍵值對</div><h2 class="slide-title">一秒秒懂 <code>arr[1][2]</code> 與 <span class="grad-text">用名字找資料的字典 <code>dict</code></span></h2></div>
           <span class="role-chip quiz">2D 座標盤＋快答</span>
         </div>
         <div class="slide-body">
@@ -951,7 +945,7 @@ for f in fruits:
       <!-- ==================== 39 第 5 章：資安紅線 eval() ＋ 明確 try/except ＋ 派發任務 ==================== -->
       <section class="slide-panel" data-slide="38" data-group="ch5" data-role="concept" data-title="39 資安紅線 eval()、try/except 與任務">
         <div class="slide-top">
-          <div><div class="slide-kicker">第五章 · 專業工程防呆（Note 4）</div><h2 class="slide-title">禁用 <code>eval()</code> 資安紅線 ＋ <span class="grad-text">明確 <code>try / except</code> 防當機氣囊</span></h2></div>
+          <div><div class="slide-kicker">第五章 · 專業工程防呆</div><h2 class="slide-title">禁用 <code>eval()</code> 資安紅線 ＋ <span class="grad-text">明確 <code>try / except</code> 防當機氣囊</span></h2></div>
           <span class="role-chip quiz">快答 ＋ 派發</span>
         </div>
         <div class="slide-body">
@@ -966,10 +960,10 @@ for f in fruits:
         </div>
       </section>
 
-      <!-- ==================== 40 第 6 章：Grace Hopper 飛蛾與除錯五步驟（資訊騎士上 Ch7） ==================== -->
+      <!-- ==================== 40 第 6 章：Grace Hopper 飛蛾與除錯五步驟 ==================== -->
       <section class="slide-panel" data-slide="39" data-group="ch6" data-role="concept" data-title="40 除錯的誕生：1947 馬克二號飛蛾與五步驟">
         <div class="slide-top">
-          <div><div class="slide-kicker">第六章 · 除錯思維（資訊騎士上 Ch7）</div><h2 class="slide-title">1947 年第一隻真實飛蛾：<span class="grad-text">工程師必學的除錯五大步驟！</span></h2></div>
+          <div><div class="slide-kicker">第六章 · 除錯思維</div><h2 class="slide-title">1947 年第一隻真實飛蛾：<span class="grad-text">工程師必學的除錯五大步驟！</span></h2></div>
           <span class="role-chip teach">故事與方法論</span>
         </div>
         <div class="slide-body">
@@ -995,16 +989,16 @@ for f in fruits:
       <!-- ==================== 41 第 6 章：程式碼識讀 #5（-1 條命無限不死 Bug！） ==================== -->
       <section class="slide-panel" data-slide="40" data-group="ch6" data-role="concept" data-title="41 程式碼識讀 #5：「-1 條命無限不死」除錯">
         <div class="slide-top">
-          <div><div class="slide-kicker">第六章 · 程式碼識讀示範 #5（資訊騎士 Ch7 經典漏洞）</div><h2 class="slide-title">剩 1 命一次扣 2 命變 <code>-1</code>：<span class="grad-text">為什麼遊戲永遠不 Game Over？</span></h2></div>
+          <div><div class="slide-kicker">第六章 · 程式碼識讀示範 #5（經典邊界漏洞）</div><h2 class="slide-title">剩 1 命一次扣 2 命變 <code>-1</code>：<span class="grad-text">為什麼遊戲永遠不 Game Over？</span></h2></div>
           <span class="role-chip quiz">互動除錯追蹤</span>
         </div>
         <div class="slide-body" id="trace-mount-ch6_debug"></div>
       </section>
 
-      <!-- ==================== 42 第 6 章：選擇排序法互動擂台動畫（資訊騎士下 Ch5） ==================== -->
+      <!-- ==================== 42 第 6 章：選擇排序法互動擂台動畫 ==================== -->
       <section class="slide-panel" data-slide="41" data-group="ch6" data-role="concept" data-title="42 排序演算法：選擇排序法互動擂台賽">
         <div class="slide-top">
-          <div><div class="slide-kicker">第六章 · 簡單排序演算法（資訊騎士下 Ch5）</div><h2 class="slide-title">從擂台賽找最矮開始：<span class="grad-text">親眼看懂「選擇排序法」每一輪！</span></h2></div>
+          <div><div class="slide-kicker">第六章 · 簡單排序演算法</div><h2 class="slide-title">從擂台賽找最矮開始：<span class="grad-text">親眼看懂「選擇排序法」每一輪！</span></h2></div>
           <span class="role-chip quiz">互動排序動畫</span>
         </div>
         <div class="slide-body">
@@ -1034,7 +1028,7 @@ for f in fruits:
       <!-- ==================== 43 第 6 章：為什麼要排序？查字典與二分搜尋切西瓜 ==================== -->
       <section class="slide-panel" data-slide="42" data-group="ch6" data-role="concept" data-title="43 搜尋演算法：查字典與切西瓜二分搜尋">
         <div class="slide-top">
-          <div><div class="slide-kicker">第六章 · 簡單搜尋演算法（資訊騎士下 Ch6）</div><h2 class="slide-title">排序是為了超級加速搜尋：<span class="grad-text">切西瓜「二分搜尋法」威力！</span></h2></div>
+          <div><div class="slide-kicker">第六章 · 簡單搜尋演算法</div><h2 class="slide-title">排序是為了超級加速搜尋：<span class="grad-text">切西瓜「二分搜尋法」威力！</span></h2></div>
           <span class="role-chip teach">演算法思維</span>
         </div>
         <div class="slide-body">
@@ -1113,10 +1107,10 @@ for f in fruits:
         </div>
       </section>
 
-      <!-- ==================== 47 第 7 章：函式的本質（資訊騎士下 Ch3） ==================== -->
+      <!-- ==================== 47 第 7 章：函式的本質 ==================== -->
       <section class="slide-panel" data-slide="46" data-group="ch7" data-role="concept" data-title="47 函式本質：自變數 → 應變數單一對應">
         <div class="slide-top">
-          <div><div class="slide-kicker">第七章 · 函式基本觀念（資訊騎士下 Ch3 ＋ Note 5）</div><h2 class="slide-title">超商結帳與販賣機的秘密：<span class="grad-text">輸入（自變數）→ 輸出（應變數）</span></h2></div>
+          <div><div class="slide-kicker">第七章 · 函式基本觀念</div><h2 class="slide-title">超商結帳與販賣機的秘密：<span class="grad-text">輸入（自變數）→ 輸出（應變數）</span></h2></div>
           <span class="role-chip teach">觀念深講</span>
         </div>
         <div class="slide-body">
@@ -1134,7 +1128,7 @@ for f in fruits:
       <!-- ==================== 48 第 7 章：函式生活應用（高鐵時刻表與物理） ==================== -->
       <section class="slide-panel" data-slide="47" data-group="ch7" data-role="concept" data-title="48 函式應用：高鐵時刻表、速度與 return">
         <div class="slide-top">
-          <div><div class="slide-kicker">第七章 · 函式在程式中的應用（資訊騎士下 Ch4 ＋ Note 5）</div><h2 class="slide-title">從表格查站名到物理公式：<span class="grad-text"><code>def</code> 食譜與 <code>return</code> 傳送帶</span></h2></div>
+          <div><div class="slide-kicker">第七章 · 函式在程式中的應用</div><h2 class="slide-title">從表格查站名到物理公式：<span class="grad-text"><code>def</code> 食譜與 <code>return</code> 傳送帶</span></h2></div>
           <span class="role-chip teach">真實應用</span>
         </div>
         <div class="slide-body">
@@ -1164,7 +1158,7 @@ for f in fruits:
       <!-- ==================== 50 第 7 章：重構與三模組系統架構 ==================== -->
       <section class="slide-panel" data-slide="49" data-group="ch7" data-role="concept" data-title="50 系統架構師：重構與三模組設計">
         <div class="slide-top">
-          <div><div class="slide-kicker">第七章 · 楊立昆系統設計視野 × Note 5 重構</div><h2 class="slide-title">把大問題切成三塊樂高：<span class="grad-text"><code>check_input → solve_core → render_card</code></span></h2></div>
+          <div><div class="slide-kicker">第七章 · 楊立昆系統設計視野 × 模組重構</div><h2 class="slide-title">把大問題切成三塊樂高：<span class="grad-text"><code>check_input → solve_core → render_card</code></span></h2></div>
           <span class="role-chip teach">系統架構設計</span>
         </div>
         <div class="slide-body">
@@ -1321,9 +1315,9 @@ for f in fruits:
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js" defer></script>
-  <script src="./highlight.js?v=10" defer></script>
-  <script src="./curriculum.js?v=10" defer></script>
-  <script src="./practice_bank.js?v=10" defer></script>
-  <script src="./app.js?v=11" defer></script>
+  <script src="./highlight.js?v=12" defer></script>
+  <script src="./curriculum.js?v=12" defer></script>
+  <script src="./practice_bank.js?v=12" defer></script>
+  <script src="./app.js?v=12" defer></script>
 </body>
 </html>

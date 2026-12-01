@@ -1,5 +1,5 @@
 /* Comprehensive Continuous Python x AI Mastery Curriculum
- * Integrates: Note 1-5 (2025 Python Foundations) + Language Analogy + Yann LeCun (Jevons Paradox) + CMU Panel + 5-Step AI SOP
+ * Integrates: Comprehensive Python Foundations + Language Analogy + Yann LeCun (Jevons Paradox) + CMU Panel + 5-Step AI SOP
  * Strictly Zero Emojis, Zero Session Limits, Zero Brand Names
  */
 (function (global) {
@@ -231,12 +231,12 @@ print("__DEMO_PWD__" + json.dumps({"pwd": PASSWORD, "len": len(PASSWORD), "pool"
     }
   };
 
-  /* ===== 26 Progressive Student Coding Challenges (Covering ALL of Note 1-5 + AI Review!) ===== */
+  /* ===== 26 Progressive Student Coding Challenges (Covering ALL of + AI Review!) ===== */
   const DRILLS = {
-    /* Slide 07 — Note 1: print(), Escape chars & ASCII Pyramid (NO def!) */
+    /* Slide 07 —  print(), Escape chars & ASCII Pyramid (NO def!) */
     d07a: {
       slide: 7, label: "任務 1｜print 與跳脫字元",
-      title: "讓電腦開口說出帶雙引號的句子！（對應 Note 1 經典題）",
+      title: "讓電腦開口說出帶雙引號的句子！（對應 經典題）",
       desc: "練習用 <code>print()</code> 搭配跳脫字元 <code>\\\"</code> 或單引號包雙引號，把 <code>quote</code> 設成完全一致的字串：<code>Snail is \"handsome.\"</code> 並印出來！",
       hint: "可以寫 quote = 'Snail is \"handsome.\"' 或 quote = \"Snail is \\\"handsome.\\\"\"，再 print(quote)！",
       starter: `# 請把 quote 設成：Snail is "handsome."（注意裡面的雙引號與句點！）
@@ -272,7 +272,7 @@ print(layer3)`,
       ]
     },
 
-    /* Slide 10 — Note 1: Variables, f-string & 6 Math Operators (NO def!) */
+    /* Slide 10 —  Variables, f-string & 6 Math Operators (NO def!) */
     d10a: {
       slide: 10, label: "任務 1｜角色變數與 f-string",
       title: "宣告 3 個不同型態變數，用 f-string 印出你的角色名片（免寫 def）",
@@ -297,7 +297,7 @@ print(card)`,
       ]
     },
     d10b: {
-      slide: 10, label: "任務 2｜7 大數學運算與時差（Note 1）",
+      slide: 10, label: "任務 2｜7 大數學運算與時差",
       title: "一次練熟 // 整除、% 餘數、** 次方與 24 小時時差換算！",
       desc: "已知 <code>a = 17</code>、<code>b = 5</code>、台灣時間 <code>tw_hour = 10</code>（美西慢 15 小時）。請算出整除商 <code>quot</code>、餘數 <code>rem</code>、<code>2**10</code> 的 <code>pow10</code>、以及美西時間 <code>us_hour</code>（用 <code>% 24</code>）！",
       hint: "quot = a // b；rem = a % b；pow10 = 2 ** 10；us_hour = (tw_hour - 15) % 24。",
@@ -329,7 +329,7 @@ print(quot, rem, pow10, us_hour)`,
       ]
     },
 
-    /* Slide 11 — Note 1: Type Conversion & ROC Year (NO def!) */
+    /* Slide 11 —  Type Conversion & ROC Year (NO def!) */
     d11a: {
       slide: 11, label: "任務 1｜西元轉民國與折扣計算",
       title: "模擬 input() 讀到的字串：轉 int 算民國年與 85 折總價！",
@@ -377,9 +377,9 @@ print("清理後：", repr(clean_tag), "| VIP:", is_vip)`,
       ]
     },
 
-    /* Slide 16 — Note 2: Odd/Even, SGN, Grade Level */
+    /* Slide 16 —  Odd/Even, SGN, Grade Level */
     d16a: {
-      slide: 16, label: "任務 1｜奇偶數與正負零（Note 2）",
+      slide: 16, label: "任務 1｜奇偶數與正負零",
       title: "用 % 2 判斷奇偶數，並寫出 SGN 正負零判斷器！",
       desc: "完成兩個小判斷：<code>odd_or_even(n)</code> 偶數回傳 <code>\"EVEN\"</code>、奇數回傳 <code>\"ODD\"</code>；<code>sgn(x)</code> 正數回傳 <code>1</code>、負數回傳 <code>-1</code>、零回傳 <code>0</code>。",
       hint: "if n % 2 == 0: return \"EVEN\" else: return \"ODD\"；sgn 用 if x > 0 / elif x < 0 / else。",
@@ -410,7 +410,7 @@ def sgn(x):
       ]
     },
     d16b: {
-      slide: 16, label: "任務 2｜成績等第與防呆（Note 2）",
+      slide: 16, label: "任務 2｜成績等第與防呆",
       title: "由高到低寫出 A/B/C/D/F 分級，並攔截不合理分數！",
       desc: "<code>&lt;0</code> 或 <code>&gt;100</code> 回傳 <code>\"INVALID\"</code>；90↑ A、80↑ B、70↑ C、60↑ D，其餘 F。",
       hint: "先判斷 if score < 0 or score > 100: return \"INVALID\"，接著由大到小用 elif score >= 90 / 80 / 70 / 60！",
@@ -438,9 +438,9 @@ def sgn(x):
       ]
     },
 
-    /* Slide 17 — Note 2: Calculator Pro & Theme Park Compound Logic */
+    /* Slide 17 —  Calculator Pro & Theme Park Compound Logic */
     d17a: {
-      slide: 17, label: "任務 1｜簡易計算機 Pro（Note 2）",
+      slide: 17, label: "任務 1｜簡易計算機 Pro",
       title: "依符號 + - * / 計算，並安全攔截除以零與無效符號！",
       desc: "完成 <code>calc_pro(a, symbol, b)</code>：支援 <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>（除法若 <code>b == 0</code> 回傳 <code>\"除數不可為0\"</code>），其餘符號回傳 <code>\"無效符號\"</code>。",
       hint: "先依 if symbol == '+' ... elif symbol == '/' 分支，在 '/' 裡面多寫一層 if b == 0: return '除數不可為0'！",
@@ -534,9 +534,9 @@ def sgn(x):
       ]
     },
 
-    /* Slide 22 — Note 3: Odd Sum (range), while Save Goal, math.pi Geometry */
+    /* Slide 22 —  Odd Sum (range), while Save Goal, math.pi Geometry */
     d22a: {
-      slide: 22, label: "任務 1｜range 範圍奇數和（Note 3）",
+      slide: 22, label: "任務 1｜range 範圍奇數和",
       title: "用 for + range 算出從 a 到 b（含頭尾）之間所有奇數的總和！",
       desc: "經典 ZeroJudge c022 題型：給整數 <code>a</code>、<code>b</code>，用 <code>for x in range(a, b + 1)</code> 把所有 <code>x % 2 == 1</code> 加總回傳！",
       hint: "total = 0; for x in range(a, b + 1): if x % 2 == 1: total += x; return total",
@@ -582,9 +582,9 @@ def sgn(x):
       ]
     },
     d22c: {
-      slide: 22, label: "任務 3｜幾何面積計算（匯入 math.pi · Note 3）",
+      slide: 22, label: "任務 3｜幾何面積計算（匯入 math.pi）",
       title: "匯入 math 模組，依形狀計算正方形／圓形／正方體！",
-      desc: "對應 Note 3 面積計算機：<code>shape == \"square\"</code> 回傳 <code>val ** 2</code>；<code>\"circle\"</code> 回傳 <code>round(math.pi * val ** 2, 2)</code>；<code>\"cube\"</code> 回傳 <code>val ** 3</code>；其餘回傳 <code>None</code>。",
+      desc: "對應 面積計算機：<code>shape == \"square\"</code> 回傳 <code>val ** 2</code>；<code>\"circle\"</code> 回傳 <code>round(math.pi * val ** 2, 2)</code>；<code>\"cube\"</code> 回傳 <code>val ** 3</code>；其餘回傳 <code>None</code>。",
       hint: "記得 import math！圓面積是 round(math.pi * val ** 2, 2)。",
       starter: `import math
 
@@ -611,7 +611,7 @@ def calc_shape(shape, val):
       ]
     },
 
-    /* Slide 24 — Note 3: Nested Loops (Star Triangle & Multiplication Table) */
+    /* Slide 24 —  Nested Loops (Star Triangle & Multiplication Table) */
     d24a: {
       slide: 24, label: "任務 1｜雙重迴圈星號階梯",
       title: "用迴圈產出 n 層星號直角三角形（如 n=3 → ['*', '**', '***']）",
@@ -632,7 +632,7 @@ def calc_shape(shape, val):
       ]
     },
     d24b: {
-      slide: 24, label: "任務 2｜雙重迴圈乘法表矩陣（Note 3）",
+      slide: 24, label: "任務 2｜雙重迴圈乘法表矩陣",
       title: "用雙層 for 迴圈造出 n×n 乘法表二維清單！",
       desc: "外層 <code>i</code> 從 1 到 <code>n</code>、內層 <code>j</code> 從 1 到 <code>n</code>，每列放 <code>i * j</code>，例如 <code>n=3</code> 回傳 <code>[[1,2,3],[2,4,6],[3,6,9]]</code>！",
       hint: "for i in range(1, n + 1): row = []; for j in range(1, n + 1): row.append(i * j); table.append(row)",
@@ -689,7 +689,7 @@ def is_lying(low, high):
       ]
     },
 
-    /* Slide 31 — Note 4: List ops, Slicing [::-1], split + map(int) */
+    /* Slide 31 —  List ops, Slicing [::-1], split + map(int) */
     d31a: {
       slide: 31, label: "任務 1｜歌單操作與排序",
       title: "把新歌加進清單並回傳首尾與總數",
@@ -708,7 +708,7 @@ def is_lying(low, high):
       ]
     },
     d31b: {
-      slide: 31, label: "任務 2｜切片反轉與迴文偵探（Note 4）",
+      slide: 31, label: "任務 2｜切片反轉與迴文偵探",
       title: "用超帥切片 [::-1] 反轉清單與檢查英文迴文（如 level）！",
       desc: "<code>reverse_list(arr)</code> 用切片回傳反轉後的新清單；<code>is_palindrome(word)</code> 忽略大小寫判斷正唸反唸是否一樣！",
       hint: "reverse_list 寫 return arr[::-1]；is_palindrome 先 w = word.lower()，回傳 w == w[::-1]！",
@@ -730,7 +730,7 @@ def is_palindrome(word):
       ]
     },
     d31c: {
-      slide: 31, label: "任務 3｜split + map(int) 切一行數字（Note 4）",
+      slide: 31, label: "任務 3｜split + map(int) 切一行數字",
       title: "將空白隔開的數字字串 \"10 45 20 88\" 一行轉整數並找最大與總和！",
       desc: "模擬 ZeroJudge 輸入！用 <code>list(map(int, line.split()))</code> 轉成整數清單，回傳 <code>(總和, 最大值)</code>！",
       hint: "nums = list(map(int, line.split())); return (sum(nums), max(nums))",
@@ -746,7 +746,7 @@ def is_palindrome(word):
       ]
     },
 
-    /* Slide 34 — Note 4 + Loop Mastery: 20 Expense Auditor & Word Frequency Dict */
+    /* Slide 34 — + Loop Mastery: 20 Expense Auditor & Word Frequency Dict */
     d34a: {
       slide: 34, label: "任務 1｜20 筆帳目清理防除以零（6 項）",
       title: "整合迴圈四大套路：過濾異常、加總、大額篩選、極值與防除以零平均！",
@@ -802,7 +802,7 @@ def is_palindrome(word):
       ]
     },
 
-    /* Slide 36 — Note 4: Specific try/except (Safe Divide & Safe Batch Parser) */
+    /* Slide 36 —  Specific try/except (Safe Divide & Safe Batch Parser) */
     d36a: {
       slide: 36, label: "任務 1｜打不死的 safe_divide",
       title: "用明確的 except ValueError 與 ZeroDivisionError 打造防當機除法！",
@@ -824,7 +824,7 @@ def is_palindrome(word):
       ]
     },
     d36b: {
-      slide: 36, label: "任務 2｜安全批次分數解析器（Note 4）",
+      slide: 36, label: "任務 2｜安全批次分數解析器",
       title: "從混雜壞文字的清單 [\"90\", \"oops\", \"85\"] 裡安全抽取出合法整數！",
       desc: "走訪字串清單 <code>items</code>，用 <code>try / except ValueError</code> 把能成功轉 <code>int()</code> 的收進 <code>valid</code>，壞掉的跳過不當機！",
       hint: "for s in items: try: valid.append(int(s)) except ValueError: continue",
@@ -846,9 +846,9 @@ def is_palindrome(word):
       ]
     },
 
-    /* Slide 38 — Note 5: Leap Year & 2-Function BMI Toolbox */
+    /* Slide 38 —  Leap Year & 2-Function BMI Toolbox */
     d38a: {
-      slide: 38, label: "任務 1｜閏年判斷工具（Note 5 經典）",
+      slide: 38, label: "任務 1｜閏年判斷工具（經典）",
       title: "把「四年一閏、百年不閏、四百年再閏」包成工具函式！",
       desc: "完成 <code>check_leap_year(year)</code>：能被 400 整除、或「能被 4 整除且不能被 100 整除」回傳 <code>True</code>，否則 <code>False</code>！",
       hint: "return (year % 400 == 0) or (year % 100 != 0 and year % 4 == 0)",
@@ -865,7 +865,7 @@ def is_palindrome(word):
       ]
     },
     d38b: {
-      slide: 38, label: "任務 2｜BMI 雙函式工具箱（Note 5 經典）",
+      slide: 38, label: "任務 2｜BMI 雙函式工具箱（經典）",
       title: "寫兩個分工函式：bmi_calculator 算數值 → bmi_report 產出文字報告！",
       desc: "<code>bmi_calculator(height_cm, weight_kg)</code> 回傳四捨五入小數 1 位的 BMI（<=0 回傳 None）；<code>bmi_report(bmi)</code> 回傳 <code>f\"BMI 計算結果：{bmi}\"</code>！",
       hint: "height_m = height_cm / 100；bmi_report 回傳 f'BMI 計算結果：{bmi}'。",
@@ -923,8 +923,8 @@ def bmi_report(bmi):
 
     /* Knight 1 — Clean Code Variable Swap */
     d10c: {
-      slide: 10, ch: 2, label: "騎士任務：temp 交換身高（Clean Naming）",
-      title: "實作《資訊騎士》經典兩數交換：確保矮的站前面！",
+      slide: 10, ch: 2, label: "經典演算法：temp 交換身高（Clean Naming）",
+      title: "實作經典兩數交換：確保矮的站前面！",
       desc: "完成 <code>sort_two_heights(first_h, second_h)</code>：若 <code>first_h &gt; second_h</code>，用暫存變數 <code>temp</code> 交換兩者，最後回傳 <code>(first_h, second_h)</code>。",
       hint: "if first_h > second_h: temp = first_h; first_h = second_h; second_h = temp，最後 return (first_h, second_h)。",
       starter: `def sort_two_heights(first_h, second_h):
@@ -945,8 +945,8 @@ def bmi_report(bmi):
 
     /* Knight 2 — Fix the "-1 Life Infinite Immortality" Game Bug */
     d36c: {
-      slide: 36, ch: 6, label: "騎士除錯：修復「-1 條命無限不死」Bug",
-      title: "用除錯五步驟修好《資訊騎士》冒險遊戲的致命邊界漏洞！",
+      slide: 36, ch: 6, label: "經典除錯：修復「-1 條命無限不死」Bug",
+      title: "用除錯五步驟修好冒險遊戲的致命邊界漏洞！",
       desc: "主角原本剩 <code>lives</code> 條命，受到 <code>damage</code> 傷害。修補邏輯讓血量歸零或變負數時都正確回傳 <code>(0, \"Game Over\")</code>，存活則回傳 <code>(剩餘命, \"Alive\")</code>！",
       hint: "先扣命 lives = lives - damage，再用 if lives <= 0: return (0, 'Game Over')。",
       starter: `def apply_damage(lives, damage):
@@ -967,10 +967,10 @@ def bmi_report(bmi):
       ]
     },
 
-    /* Knight 3 — Selection Sort from Scratch */
+    /* Knight 3 — Selection Sort from first principles */
     d39a: {
-      slide: 26, ch: 6, label: "騎士演算法：親手實作選擇排序法",
-      title: "不靠內建 sort()，親手寫出《資訊騎士》擂台賽選擇排序！",
+      slide: 26, ch: 6, label: "經典排序：親手實作選擇排序法",
+      title: "不靠內建 sort()，親手寫出擂台賽選擇排序！",
       desc: "完成 <code>selection_sort(nums)</code>：複製一份清單，每輪從未排好的區間用擂台賽找出「最小值」並移到結果清單（或與最前面交換），回傳由小到大的新清單！",
       hint: "可用 pool = list(nums)，result = []，重複 len(nums) 次：找 pool 裡最小元素 best 並 append 到 result、再 pool.remove(best)！",
       starter: `def selection_sort(nums):
@@ -997,7 +997,7 @@ def bmi_report(bmi):
 
     /* Knight 4 — HSR Timetable & Freefall Physics Functions */
     d38c: {
-      slide: 38, ch: 7, label: "騎士函式：高鐵時刻表與自由落體物理",
+      slide: 38, ch: 7, label: "生活應用函式：高鐵時刻表與自由落體物理",
       title: "把生活對應關係寫成函式：高鐵查站名 ＋ 蘋果落體速度",
       desc: "完成兩個函式：① <code>hsr_arrival(station)</code> 依時刻表字典查站名（查無回傳 <code>\"查無此站\"</code>）；② <code>freefall_speed(t)</code> 回傳 <code>round(9.8 * t, 1)</code>（<code>t &lt; 0</code> 回傳 <code>None</code>）。",
       hint: "timetable.get(station, '查無此站')；freefall_speed 先判斷 if t < 0: return None。",
