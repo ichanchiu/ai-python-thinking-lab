@@ -919,6 +919,116 @@ def bmi_report(bmi):
         { label: "權重正確：最難 Math(5) 比 History(1) 多", expr: 'make_safe_plan([("Math", 5), ("History", 1)], 2, 12)["plan"]["Math"] > make_safe_plan([("Math", 5), ("History", 1)], 2, 12)["plan"]["History"]', expected: "True" },
         { label: "正常 2 天 12hr → daily=6.0, overload=False", expr: 'make_safe_plan([("Math", 4), ("Bio", 2)], 2, 12)["daily"] == 6.0 and not make_safe_plan([("Math", 4), ("Bio", 2)], 2, 12)["overload"]', expected: "True" }
       ]
+    },
+
+    /* Knight 1 — Clean Code Variable Swap */
+    d10c: {
+      slide: 10, ch: 2, label: "騎士任務：temp 交換身高（Clean Naming）",
+      title: "實作《資訊騎士》經典兩數交換：確保矮的站前面！",
+      desc: "完成 <code>sort_two_heights(first_h, second_h)</code>：若 <code>first_h &gt; second_h</code>，用暫存變數 <code>temp</code> 交換兩者，最後回傳 <code>(first_h, second_h)</code>。",
+      hint: "if first_h > second_h: temp = first_h; first_h = second_h; second_h = temp，最後 return (first_h, second_h)。",
+      starter: `def sort_two_heights(first_h, second_h):
+    # 若前面比後面高，請用 temp 交換兩者！
+    return (first_h, second_h)`,
+      solution: `def sort_two_heights(first_h, second_h):
+    if first_h > second_h:
+        temp = first_h
+        first_h = second_h
+        second_h = temp
+    return (first_h, second_h)`,
+      tests: [
+        { label: "172 與 160 → 交換成 (160, 172)", expr: "sort_two_heights(172, 160)", expected: "(160, 172)" },
+        { label: "155 與 168 → 維持 (155, 168)", expr: "sort_two_heights(155, 168)", expected: "(155, 168)" },
+        { label: "一樣高 (165, 165)", expr: "sort_two_heights(165, 165)", expected: "(165, 165)" }
+      ]
+    },
+
+    /* Knight 2 — Fix the "-1 Life Infinite Immortality" Game Bug */
+    d36c: {
+      slide: 36, ch: 6, label: "騎士除錯：修復「-1 條命無限不死」Bug",
+      title: "用除錯五步驟修好《資訊騎士》冒險遊戲的致命邊界漏洞！",
+      desc: "主角原本剩 <code>lives</code> 條命，受到 <code>damage</code> 傷害。修補邏輯讓血量歸零或變負數時都正確回傳 <code>(0, \"Game Over\")</code>，存活則回傳 <code>(剩餘命, \"Alive\")</code>！",
+      hint: "先扣命 lives = lives - damage，再用 if lives <= 0: return (0, 'Game Over')。",
+      starter: `def apply_damage(lives, damage):
+    lives = lives - damage
+    if lives == 0:
+        return (0, "Game Over")
+    return (lives, "Alive")`,
+      solution: `def apply_damage(lives, damage):
+    lives = lives - damage
+    if lives <= 0:
+        return (0, "Game Over")
+    return (lives, "Alive")`,
+      tests: [
+        { label: "3 命扣 1 → (2, 'Alive')", expr: "apply_damage(3, 1)", expected: '(2, "Alive")' },
+        { label: "1 命剛好扣 1 → (0, 'Game Over')", expr: "apply_damage(1, 1)", expected: '(0, "Game Over")' },
+        { label: "關鍵漏洞：1 命一次扣 2（-1 命）→ 必須 Game Over！", expr: "apply_damage(1, 2)", expected: '(0, "Game Over")' },
+        { label: "連扣 5 命 → 仍回 (0, 'Game Over')", expr: "apply_damage(2, 5)", expected: '(0, "Game Over")' }
+      ]
+    },
+
+    /* Knight 3 — Selection Sort from Scratch */
+    d39a: {
+      slide: 26, ch: 6, label: "騎士演算法：親手實作選擇排序法",
+      title: "不靠內建 sort()，親手寫出《資訊騎士》擂台賽選擇排序！",
+      desc: "完成 <code>selection_sort(nums)</code>：複製一份清單，每輪從未排好的區間用擂台賽找出「最小值」並移到結果清單（或與最前面交換），回傳由小到大的新清單！",
+      hint: "可用 pool = list(nums)，result = []，重複 len(nums) 次：找 pool 裡最小元素 best 並 append 到 result、再 pool.remove(best)！",
+      starter: `def selection_sort(nums):
+    # 請勿使用 sorted() 或 .sort()，用迴圈擂台賽找最小來排序！
+    return list(nums)`,
+      solution: `def selection_sort(nums):
+    pool = list(nums)
+    result = []
+    while pool:
+        best = pool[0]
+        for x in pool:
+            if x < best:
+                best = x
+        result.append(best)
+        pool.remove(best)
+    return result`,
+      tests: [
+        { label: "[7, 3, 5, 9] → [3, 5, 7, 9]", expr: "selection_sort([7, 3, 5, 9])", expected: "[3, 5, 7, 9]" },
+        { label: "含重複與負數 [5, -2, 5, 0, 1]", expr: "selection_sort([5, -2, 5, 0, 1])", expected: "[-2, 0, 1, 5, 5]" },
+        { label: "身高排隊 [172, 158, 165, 160]", expr: "selection_sort([172, 158, 165, 160])", expected: "[158, 160, 165, 172]" },
+        { label: "空清單防呆 [] → []", expr: "selection_sort([])", expected: "[]" }
+      ]
+    },
+
+    /* Knight 4 — HSR Timetable & Freefall Physics Functions */
+    d38c: {
+      slide: 38, ch: 7, label: "騎士函式：高鐵時刻表與自由落體物理",
+      title: "把生活對應關係寫成函式：高鐵查站名 ＋ 蘋果落體速度",
+      desc: "完成兩個函式：① <code>hsr_arrival(station)</code> 依時刻表字典查站名（查無回傳 <code>\"查無此站\"</code>）；② <code>freefall_speed(t)</code> 回傳 <code>round(9.8 * t, 1)</code>（<code>t &lt; 0</code> 回傳 <code>None</code>）。",
+      hint: "timetable.get(station, '查無此站')；freefall_speed 先判斷 if t < 0: return None。",
+      starter: `TIMETABLE = {
+    "台北": "13:11", "桃園": "13:34", "新竹": "13:47",
+    "台中": "14:17", "嘉義": "14:55", "台南": "15:13", "高雄": "15:25"
+}
+
+def hsr_arrival(station):
+    return ""
+
+def freefall_speed(t):
+    return 0`,
+      solution: `TIMETABLE = {
+    "台北": "13:11", "桃園": "13:34", "新竹": "13:47",
+    "台中": "14:17", "嘉義": "14:55", "台南": "15:13", "高雄": "15:25"
+}
+
+def hsr_arrival(station):
+    return TIMETABLE.get(station, "查無此站")
+
+def freefall_speed(t):
+    if t < 0:
+        return None
+    return round(9.8 * t, 1)`,
+      tests: [
+        { label: "查台中到站時間 → 14:17", expr: 'hsr_arrival("台中")', expected: '"14:17"' },
+        { label: "查不存在站名 → 查無此站", expr: 'hsr_arrival("花蓮")', expected: '"查無此站"' },
+        { label: "自由落體 5 秒速度 → 49.0 m/s", expr: "freefall_speed(5)", expected: "49.0" },
+        { label: "負秒數防呆 → None", expr: "freefall_speed(-1)", expected: "None" }
+      ]
     }
   };
 
