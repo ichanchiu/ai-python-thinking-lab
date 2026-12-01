@@ -87,14 +87,22 @@
 
   /* ===== Web Audio Synthesizer (Slide 02) ===== */
   const NOTE_FREQ = {
-    "C4": 261.63, "D4": 293.66, "E4": 329.63, "F4": 349.23, "G4": 392.00, "A4": 440.00, "B4": 493.88,
-    "C5": 523.25, "D5": 587.33, "E5": 659.25, "F5": 698.46, "G5": 783.99, "A5": 880.00, "R": 0
+    "C4": 261.63, "C#4": 277.18, "D4": 293.66, "D#4": 311.13, "E4": 329.63, "F4": 349.23, "F#4": 369.99,
+    "G4": 392.00, "G#4": 415.30, "A4": 440.00, "A#4": 466.16, "B4": 493.88,
+    "C5": 523.25, "C#5": 554.37, "D5": 587.33, "D#5": 622.25, "E5": 659.25, "F5": 698.46, "F#5": 739.99,
+    "G5": 783.99, "G#5": 830.61, "A5": 880.00, "A#5": 932.33, "B5": 987.77, "C6": 1046.50,
+    "R": 0, "-": 0
   };
   let audioCtx = null;
+  function parseNoteEntry(n) {
+    if (Array.isArray(n)) return { note: String(n[0] || "-").trim(), beats: Number(n[1]) || 1 };
+    if (n && typeof n === "object") return { note: String(n.note || "-").trim(), beats: Number(n.beats) || 1 };
+    return { note: String(n || "-").trim(), beats: 1 };
+  }
   function playSynthNotes(data, visualEl) {
     const bpm = Math.max(50, Math.min(260, Number(data.bpm) || 138));
     const wave = ["sine", "triangle", "square", "sawtooth"].includes(data.wave) ? data.wave : "triangle";
-    const notes = Array.isArray(data.notes) ? data.notes : [];
+    const notes = (Array.isArray(data.notes) ? data.notes : []).map(parseNoteEntry);
     const beatSec = 60 / bpm;
 
     visualEl.innerHTML = `<div style="width:100%;">
@@ -102,10 +110,10 @@
         <span style="font-size:12px;font-weight:800;color:var(--coral);">BPM ${bpm} · ${wave} · ${notes.length} 音符</span>
         <button type="button" class="btn btn-sm btn-primary" id="replay-synth-btn">重播旋律</button>
       </div>
-      <div class="eq-stage">${notes.map((n, idx) => {
-        const f = NOTE_FREQ[String(n[0]).toUpperCase()] || 0;
-        const h = f ? Math.max(22, Math.min(108, Math.round((f - 200) / 6.2))) : 14;
-        return `<div class="eq-bar" data-ni="${idx}" style="height:${h}px;">${escapeHtml(n[0])}</div>`;
+      <div class="eq-stage">${notes.map((item, idx) => {
+        const f = NOTE_FREQ[item.note.toUpperCase()] || 0;
+        const h = f ? Math.max(24, Math.min(110, Math.round((f - 210) / 8.0 + 22))) : 16;
+        return `<div class="eq-bar" data-ni="${idx}" style="height:${h}px;">${escapeHtml(item.note)}</div>`;
       }).join("")}</div>
     </div>`;
 
@@ -115,10 +123,9 @@
       if (audioCtx.state === "suspended") audioCtx.resume();
       const now = audioCtx.currentTime + 0.05;
       let offset = 0;
-      notes.forEach((n, idx) => {
-        const noteName = String(n[0]).toUpperCase();
-        const dur = Math.max(0.15, Number(n[1]) || 0.5) * beatSec;
-        const freq = NOTE_FREQ[noteName] || 0;
+      notes.forEach((item, idx) => {
+        const dur = Math.max(0.15, item.beats) * beatSec * 0.5;
+        const freq = NOTE_FREQ[item.note.toUpperCase()] || 0;
         const startAt = now + offset;
         if (freq > 0) {
           const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
@@ -331,20 +338,28 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
     </div>`;
   }
 
-  function renderScatterSVG(points) {
-    const w = 360, h = 205, pad = 26;
-    const cols = ["#f45d48", "#8b5cf6", "#0ea5e9", "#10b981", "#f59e0b", "#e11d74"];
-    const dots = points.map((p, i) => {
-      const cx = pad + (Math.max(0, Math.min(100, p.x)) / 100) * (w - pad * 2);
-      const cy = h - pad - (Math.max(0, Math.min(100, p.y)) / 100) * (h - pad * 2);
-      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="${cols[i % cols.length]}" opacity="0.88"/><text x="${(cx + 9).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#221f33" font-size="10.5" font-weight="700">${escapeHtml(p.label)}</text>`;
+  function renderStarmapSVG(me, songs) {
+    const w = 360, h = 210, pad = 28;
+    const cols = ["#059669", "#8b5cf6", "#0ea5e9", "#f59e0b", "#e11d74", "#64748b"];
+    const toXY = (x, y) => [pad + (Math.max(0, Math.min(10, Number(x) || 0)) / 10) * (w - pad * 2), h - pad - (Math.max(0, Math.min(10, Number(y) || 0)) / 10) * (h - pad * 2)];
+    const [mx, my] = toXY(me ? me[0] : 5, me ? me[1] : 5);
+    const list = Array.isArray(songs) ? songs : [];
+    const topLine = list.length ? (() => {
+      const [tx, ty] = toXY(list[0].x, list[0].y);
+      return `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#f45d48" stroke-width="2" stroke-dasharray="4 3"/>`;
+    })() : "";
+    const dots = list.map((s, i) => {
+      const [cx, cy] = toXY(s.x, s.y);
+      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${i === 0 ? 7.5 : 5.5}" fill="${cols[i % cols.length]}" opacity="0.9"/><text x="${(cx + 9).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#221f33" font-size="10.5" font-weight="800">${escapeHtml(s.name)}</text>`;
     }).join("");
     return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;background:#fffaf5;border-radius:11px;border:1px solid var(--line);">
       <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#94a3b8" stroke-width="1.2"/>
       <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}" stroke="#94a3b8" stroke-width="1.2"/>
-      <text x="${w / 2}" y="${h - 6}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700">節奏速度 BPM →</text>
-      <text x="12" y="${h / 2}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700" transform="rotate(-90 12 ${h / 2})">能量指數 →</text>
-      ${dots}
+      <text x="${w / 2}" y="${h - 6}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700">節奏速度 (0–10) →</text>
+      <text x="12" y="${h / 2}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700" transform="rotate(-90 12 ${h / 2})">能量指數 (0–10) →</text>
+      ${topLine}${dots}
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8" fill="#f45d48" stroke="#fff" stroke-width="2.5"/>
+      <text x="${(mx + 10).toFixed(1)}" y="${(my - 6).toFixed(1)}" fill="#f45d48" font-size="11" font-weight="900">我的心情</text>
     </svg>`;
   }
 
@@ -370,12 +385,13 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
   });
 
   /* ===== SLIDE 03: 3 Visual Magic Toys ===== */
+  const PIXEL_PALETTE = ["#2d2a42", "#38bdf8", "#fbbf24", "#fb7185", "#a78bfa", "#34d399"];
   let curMagic = "art";
   function loadMagic(key) {
     curMagic = key;
     document.querySelectorAll("#magic-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.magic === key));
     setEditorValue("magic-code", C.MAGIC_DEMOS[key].code);
-    document.getElementById("magic-visual").innerHTML = `<span style="color:var(--muted);text-align:center;">按下左側「執行看即時畫面」看 ${escapeHtml(C.MAGIC_DEMOS[key].label)}！</span>`;
+    document.getElementById("magic-visual").innerHTML = `<span style="color:var(--muted);text-align:center;">按下左側「執行看即時畫面」看 ${escapeHtml(C.MAGIC_DEMOS[key].title)}！</span>`;
   }
   document.querySelectorAll("#magic-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => loadMagic(b.dataset.magic)));
   document.getElementById("magic-reset-btn").addEventListener("click", () => loadMagic(curMagic));
@@ -389,13 +405,13 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
         const clean = [];
         res.stdout.trim().split("\n").forEach((l) => {
           if (l.startsWith("__DEMO_ART__")) {
-            const d = JSON.parse(l.slice("__DEMO_ART__".length));
-            const shapes = d.rings.map((r) => `<polygon points="${r.pts}" fill="none" stroke="${r.color}" stroke-width="1.8" opacity="0.88"/>`).join("");
-            vis.innerHTML = `<svg viewBox="0 0 260 260" style="width:235px;height:235px;margin:0 auto;background:#201e30;border-radius:14px;">${shapes}</svg>`;
+            const segs = JSON.parse(l.slice("__DEMO_ART__".length));
+            const lines = (Array.isArray(segs) ? segs : []).map((s) => `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${escapeHtml(s.color || "#f45d48")}" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>`).join("");
+            vis.innerHTML = `<svg viewBox="0 0 320 240" style="width:100%;max-width:340px;height:240px;margin:0 auto;background:#201e30;border-radius:14px;">${lines}</svg>`;
           } else if (l.startsWith("__DEMO_PIXEL__")) {
-            const d = JSON.parse(l.slice("__DEMO_PIXEL__".length));
-            const cols = d.grid[0] ? d.grid[0].length : 9;
-            vis.innerHTML = `<div class="pixel-grid" style="grid-template-columns:repeat(${cols},22px);">${d.grid.map((row) => row.split("").map((ch) => `<div class="pixel-cell" style="background:${d.palette[ch] || "#2d2a42"};"></div>`).join("")).join("")}</div>`;
+            const grid = JSON.parse(l.slice("__DEMO_PIXEL__".length));
+            const cols = grid[0] ? grid[0].length : 9;
+            vis.innerHTML = `<div class="pixel-grid" style="grid-template-columns:repeat(${cols},22px);">${grid.map((row) => row.map((v) => `<div class="pixel-cell" style="background:${PIXEL_PALETTE[Number(v) % PIXEL_PALETTE.length] || "#2d2a42"};"></div>`).join("")).join("")}</div>`;
           } else if (l.startsWith("__DEMO_PWD__")) {
             const d = JSON.parse(l.slice("__DEMO_PWD__".length));
             const col = d.score >= 80 ? "#059669" : d.score >= 50 ? "#d97706" : "#e11d74";
@@ -1126,7 +1142,7 @@ def freefall_speed(t):
         res.stdout.trim().split("\n").forEach((l) => {
           if (l.startsWith("__APP_CARD__")) {
             const c = JSON.parse(l.slice("__APP_CARD__".length));
-            const viz = c.kind === "scatter" ? renderScatterSVG(c.points || []) : renderBarsHTML(c.title, c.items || []);
+            const viz = c.kind === "starmap" ? renderStarmapSVG(c.me, c.songs) : renderBarsHTML(c.title, c.items || []);
             stage.innerHTML = `<span class="preview-badge">${escapeHtml(c.badge)}</span><h3 style="margin:3px 0 8px;font-size:17px;">${escapeHtml(c.title)}</h3>${viz}<div style="margin-top:8px;padding:8px 10px;border-radius:9px;font-size:12.5px;font-weight:800;background:${c.overload ? "var(--coral-soft)" : "var(--mint-soft)"};color:${c.overload ? "var(--coral)" : "var(--mint)"};">${escapeHtml(c.alert)}</div>`;
           } else clean.push(l);
         });
