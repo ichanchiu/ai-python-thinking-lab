@@ -58,6 +58,8 @@ function parseStateSafe(raw) {
 function summarizeStudentState(state) {
   const s = state && typeof state === "object" ? state : {};
   const checks = s.checks && typeof s.checks === "object" ? s.checks : (s.reading && typeof s.reading === "object" ? s.reading : {});
+  const fills = s.fills && typeof s.fills === "object" ? s.fills : {};
+  const qa = s.qa && typeof s.qa === "object" ? s.qa : {};
   const bebras = s.bebras && typeof s.bebras === "object" ? s.bebras : {};
   const labs = s.labs && typeof s.labs === "object" ? s.labs : (s.drills && typeof s.drills === "object" ? s.drills : {});
   const wrongBook = Array.isArray(s.wrongBook) ? s.wrongBook : [];
@@ -71,6 +73,16 @@ function summarizeStudentState(state) {
       if (val.answered !== undefined || val.selected !== undefined || val.pick !== undefined) readingDone += 1;
       if (val.correct === true || val.ok === true) readingCorrect += 1;
     }
+  }
+
+  let fillsPassed = 0;
+  for (const val of Object.values(fills)) {
+    if (val && typeof val === "object" && val.passed === true) fillsPassed += 1;
+  }
+
+  let qaAnswered = 0;
+  for (const val of Object.values(qa)) {
+    if (val && typeof val === "object" && String(val.text || "").trim().length >= 4) qaAnswered += 1;
   }
 
   let bebrasDone = 0;
@@ -100,11 +112,13 @@ function summarizeStudentState(state) {
       ? Math.max(0, Math.min(100, Math.round(Number(s.overallPct))))
       : unitPcts.length
         ? Math.round(unitPcts.reduce((a, b) => a + b, 0) / unitPcts.length)
-        : Math.min(100, Math.round(((readingCorrect + bebrasCorrect + drillsPassed) / totalItems) * 100));
+        : Math.min(100, Math.round(((readingCorrect + fillsPassed + qaAnswered + bebrasCorrect + drillsPassed) / totalItems) * 100));
 
   return {
     readingDone,
     readingCorrect,
+    fillsPassed,
+    qaAnswered,
     bebrasDone,
     bebrasCorrect,
     drillsAttempted,

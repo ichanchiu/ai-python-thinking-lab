@@ -1,0 +1,3045 @@
+// Unified Sunlit Interactive Slide & Practice Platform Engine for learn-python.telearn.best
+// Integrates all interactive studios, Code Reading MCQs, Bebras puzzles, Computer Fill-ins,
+// Open Q&A reflections, and Pyodide auto-graded Coding Dojos into ONE continuous extensible deck.
+(function (global) {
+  "use strict";
+
+  const C = global.CURRICULUM || {};
+  const PB = global.PRACTICE_BANK || {};
+  const HL = global.PyHighlight || null;
+  const DIAG = global.LP_DIAGRAMS || { render: () => "" };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) =>
+    String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  // ===== Extra Music Synth Melody Presets (One-click fun!) =====
+  const SYNTH_PRESETS = {
+    twinkle: {
+      label: "小星星變奏",
+      code:
+        (C.MAGIC_DEMOS && C.MAGIC_DEMOS.synth && C.MAGIC_DEMOS.synth.code) ||
+        `import json\nBPM = 138\nWAVE = "triangle"\nMELODY = ["C4","C4","G4","G4","A4","A4","G4","R","F4","F4","E4","E4","D4","D4","C4"]\nprint("__DEMO_SYNTH__" + json.dumps({"bpm": BPM, "wave": WAVE, "notes": MELODY}))`,
+    },
+    ode: {
+      label: "歡樂頌",
+      code: `import json
+BPM = 148
+WAVE = "triangle"   # 可換成 "sine" / "square" / "sawtooth"
+MELODY = [
+    ("E4", 1), ("E4", 1), ("F4", 1), ("G4", 1),
+    ("G4", 1), ("F4", 1), ("E4", 1), ("D4", 1),
+    ("C4", 1), ("C4", 1), ("D4", 1), ("E4", 1),
+    ("E4", 1.5), ("D4", 0.5), ("D4", 2),
+]
+print(f"正在以 {BPM} BPM 演奏貝多芬《歡樂頌》({len(MELODY)} 個音符)！")
+print("__DEMO_SYNTH__" + json.dumps({"bpm": BPM, "wave": WAVE, "notes": MELODY}))`,
+    },
+    levelup: {
+      label: "電玩升級音效",
+      code: `import json
+BPM = 196
+WAVE = "square"     # 8-bit 復古方波！
+MELODY = [
+    ("C4", 0.5), ("E4", 0.5), ("G4", 0.5), ("C5", 0.5),
+    ("E5", 0.5), ("G5", 1), ("E5", 0.5), ("G5", 1.5),
+    ("A5", 0.5), ("G5", 0.5), ("E5", 0.5), ("C5", 1.5),
+]
+print("LEVEL UP! 8-bit 遊戲音效啟動！")
+print("__DEMO_SYNTH__" + json.dumps({"bpm": BPM, "wave": WAVE, "notes": MELODY}))`,
+    },
+    jazz: {
+      label: "陽光爬音",
+      code: `import json
+BPM = 156
+WAVE = "sine"
+scale = ["C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5"]
+MELODY = [(n, 0.7) for n in scale] + [(n, 0.7) for n in reversed(scale)]
+print("用 Python 清單反轉 reversed() 一秒寫出上下行五聲音階！")
+print("__DEMO_SYNTH__" + json.dumps({"bpm": BPM, "wave": WAVE, "notes": MELODY}))`,
+    },
+  };
+
+  // ===== Runtime State =====
+  let allSlides = [];
+  let currentIdx = 0;
+  let activeFilter = "all";
+  let cloudUser = null;
+  let isInstructor = false;
+  let teacherMode = false;
+  let pyodide = null;
+  let pyPromise = null;
+  let syncTimer = null;
+  let activeEditors = [];
+  let activeIntervals = [];
+  let audioCtx = null;
+
+  let state = {
+    version: 3,
+    xp: 0,
+    lastSlide: 0,
+    checks: {},
+    fills: {},
+    qa: {},
+    bebras: {},
+    labs: {},
+    assignments: {},
+    wrongBook: [],
+  };
+
+  function storeKey() {
+    return cloudUser ? `telearn_lp_v3_${cloudUser.userId}` : "telearn_lp_v3_guest";
+  }
+
+  function showToast(msg) {
+    if (global.LPShell && global.LPShell.toast) {
+      global.LPShell.toast(msg);
+      return;
+    }
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function fireConfetti() {
+    const canvas = $("confetti-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = global.innerWidth;
+    canvas.height = global.innerHeight;
+    const colors = ["#ff7a59", "#f43f8e", "#8b5cf6", "#0ea5e9", "#10b981", "#f59e0b"];
+    const parts = Array.from({ length: 56 }, () => ({
+      x: canvas.width * (0.25 + Math.random() * 0.5),
+      y: canvas.height * 0.32,
+      vx: (Math.random() - 0.5) * 12,
+      vy: -5 - Math.random() * 9,
+      size: 5 + Math.random() * 6,
+      rot: Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 56 + Math.random() * 24,
+    }));
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      for (const p of parts) {
+        if (p.life > 0) {
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.26;
+          p.life -= 1;
+          p.rot += 0.14;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        }
+      }
+      if (alive) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ===== Pyodide Engine =====
+  function setPyStatus(mode, text) {
+    const pill = $("pyodide-status");
+    const txt = $("pyodide-status-text");
+    if (!pill || !txt) return;
+    pill.classList.remove("ready", "error");
+    if (mode) pill.classList.add(mode);
+    txt.textContent = text;
+  }
+
+  function setSyncPill(cls, text) {
+    const el = $("deck-sync-pill");
+    if (!el) return;
+    el.className = `sync-pill${cls ? " " + cls : ""}`;
+    el.textContent = text;
+  }
+
+  async function ensurePyodide() {
+    if (pyodide) return pyodide;
+    if (pyPromise) return pyPromise;
+    setPyStatus("", "載入 Python 中…");
+    pyPromise = (async () => {
+      if (typeof global.loadPyodide !== "function") {
+        throw new Error("Python 引擎載入中，請稍候兩秒再試一次。");
+      }
+      const py = await global.loadPyodide({
+        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.25.1/full/",
+      });
+      pyodide = py;
+      setPyStatus("ready", "Python 引擎就緒");
+      return py;
+    })().catch((err) => {
+      pyPromise = null;
+      setPyStatus("error", "載入失敗");
+      throw err;
+    });
+    return pyPromise;
+  }
+
+  async function runPythonScript(code) {
+    const py = await ensurePyodide();
+    py.globals.set("__USER_CODE__", code);
+    const jsonOut = await py.runPythonAsync(`
+import sys, io, json, traceback
+_buf = io.StringIO()
+_old = sys.stdout
+sys.stdout = _buf
+_err = ""
+_ns = {"__name__": "__main__"}
+try:
+    exec(__USER_CODE__, _ns)
+except Exception:
+    _err = traceback.format_exc()
+finally:
+    sys.stdout = _old
+json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
+`);
+    return JSON.parse(jsonOut);
+  }
+
+  async function runDrillGrader(code, tests) {
+    const py = await ensurePyodide();
+    py.globals.set("__USER_CODE__", code);
+    py.globals.set("__TESTS_JSON__", JSON.stringify(tests || []));
+    const jsonOut = await py.runPythonAsync(`
+import sys, io, json, traceback
+_buf = io.StringIO()
+_old = sys.stdout
+sys.stdout = _buf
+_err = ""
+_ns = {"__name__": "__main__"}
+_results = []
+try:
+    exec(__USER_CODE__, _ns)
+    for t in json.loads(__TESTS_JSON__):
+        try:
+            _g = eval(t["expr"], _ns)
+            try:
+                _e = eval(str(t["expected"]), _ns)
+                if isinstance(_g, float) and isinstance(_e, (int, float)):
+                    ok = abs(_g - _e) < 1e-6
+                else:
+                    ok = (_g == _e)
+            except Exception:
+                ok = (repr(_g) == str(t["expected"])) or (str(_g) == str(t["expected"]))
+            _results.append({"label": t["label"], "ok": bool(ok), "got": repr(_g), "expected": str(t["expected"])})
+        except Exception as te:
+            _results.append({"label": t["label"], "ok": False, "got": f"錯誤: {te}", "expected": str(t["expected"])})
+except Exception:
+    _err = traceback.format_exc()
+finally:
+    sys.stdout = _old
+json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensure_ascii=False)
+`);
+    return JSON.parse(jsonOut);
+  }
+
+  function friendlyPyError(errText) {
+    const s = String(errText || "");
+    if (s.includes("SyntaxError")) return `${s}\n提示：檢查看看冒號 :、引號成對、或是括號有沒有漏掉喔！`;
+    if (s.includes("IndentationError")) return `${s}\n提示：Python 靠 4 個空白縮排區分區塊，檢查每一行開頭對齊！`;
+    if (s.includes("NameError")) return `${s}\n提示：變數或函式名稱拼錯字了（大小寫也要完全相同）。`;
+    if (s.includes("TypeError")) return `${s}\n提示：不同資料型態不能直接混算，檢查是不是少了 int() 或 str()！`;
+    if (s.includes("ZeroDivisionError")) return `${s}\n提示：除數不能是 0，記得先用 if 擋住喔！`;
+    return s;
+  }
+
+  // ===== Cloud Sync & Persistence =====
+  function buildSyncPayload() {
+    const overall = global.LP_COURSE.computeOverallProgress(state);
+    return {
+      ...state,
+      version: 3,
+      overallPct: overall.overallPct,
+      totalCatalogItems: overall.total,
+      units: overall.units,
+      unitMeta: overall.unitMeta,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  function persistState(immediate = false) {
+    const payload = buildSyncPayload();
+    try {
+      localStorage.setItem(storeKey(), JSON.stringify(payload));
+    } catch {}
+    updateProgressUI();
+
+    if (!cloudUser || !global.LPShell || !global.LPShell.getCapabilities().available) {
+      setSyncPill("", "本機已保存");
+      return;
+    }
+    setSyncPill("syncing", "同步雲端中…");
+    clearTimeout(syncTimer);
+    const doSave = async () => {
+      try {
+        const res = await global.LPShell.saveCloudState(payload);
+        if (res && res.synced) setSyncPill("", `雲端已同步 (v${res.revision})`);
+      } catch {
+        setSyncPill("error", "同步稍後重試");
+      }
+    };
+    if (immediate) doSave();
+    else syncTimer = setTimeout(doSave, 900);
+  }
+
+  function mergeIncomingState(localS, cloudS) {
+    const merged = {
+      version: 3,
+      xp: Math.max(Number(localS?.xp || 0), Number(cloudS?.xp || 0)),
+      lastSlide: Number(cloudS?.lastSlide ?? localS?.lastSlide ?? 0),
+      checks: { ...(localS?.checks || {}), ...(cloudS?.checks || {}) },
+      fills: { ...(localS?.fills || {}), ...(cloudS?.fills || {}) },
+      qa: { ...(localS?.qa || {}), ...(cloudS?.qa || {}) },
+      bebras: { ...(localS?.bebras || {}), ...(cloudS?.bebras || {}) },
+      labs: { ...(localS?.labs || {}), ...(cloudS?.labs || {}) },
+      assignments: { ...(localS?.assignments || {}), ...(cloudS?.assignments || {}) },
+      wrongBook: Array.from(new Set([...(localS?.wrongBook || []), ...(cloudS?.wrongBook || [])])),
+    };
+    // Remove solved checks from wrongBook
+    merged.wrongBook = merged.wrongBook.filter((id) => !merged.checks[id]?.correct);
+    return merged;
+  }
+
+  function recordCheck(checkId, unitId, title, pickedIdx, correct) {
+    const prev = state.checks[checkId];
+    state.checks[checkId] = {
+      unitId,
+      title,
+      selected: pickedIdx,
+      correct: Boolean(correct),
+      answeredAt: Date.now(),
+    };
+    if (correct) {
+      state.wrongBook = state.wrongBook.filter((x) => x !== checkId);
+      if (!prev?.correct) {
+        state.xp += 25;
+        fireConfetti();
+      }
+    } else if (!state.wrongBook.includes(checkId)) {
+      state.wrongBook.push(checkId);
+    }
+    persistState(false);
+  }
+
+  function recordFill(fillId, unitId, title, answers, passed, scoreText) {
+    const prev = state.fills[fillId];
+    state.fills[fillId] = {
+      unitId,
+      title,
+      answers,
+      passed: Boolean(passed),
+      scoreText,
+      updatedAt: Date.now(),
+    };
+    if (passed && !prev?.passed) {
+      state.xp += 35;
+      fireConfetti();
+    }
+    persistState(false);
+  }
+
+  function recordQA(qaId, unitId, title, text) {
+    const prevLen = String(state.qa[qaId]?.text || "").trim().length;
+    const clean = String(text || "");
+    state.qa[qaId] = {
+      unitId,
+      title,
+      text: clean,
+      updatedAt: Date.now(),
+    };
+    if (clean.trim().length >= 8 && prevLen < 8) {
+      state.xp += 20;
+    }
+    persistState(false);
+  }
+
+  function recordBebras(bebrasId, unitId, title, patch) {
+    const prev = state.bebras[bebrasId] || {};
+    const next = { ...prev, unitId, title, ...patch, updatedAt: Date.now() };
+    state.bebras[bebrasId] = next;
+    if (patch.correct && !prev.correct) {
+      state.xp += 40;
+      fireConfetti();
+    }
+    persistState(false);
+  }
+
+  function recordLab(labId, unitId, title, code, passed) {
+    const prev = state.labs[labId] || {};
+    state.labs[labId] = {
+      unitId,
+      title,
+      code,
+      passed: Boolean(passed || prev.passed),
+      attempts: Number(prev.attempts || 0) + 1,
+      updatedAt: Date.now(),
+    };
+    if (passed && !prev.passed) {
+      state.xp += 50;
+      fireConfetti();
+    }
+    persistState(false);
+  }
+
+  // ===== CodeMirror Helper =====
+  function cleanupSlideResources() {
+    for (const id of activeIntervals) clearInterval(id);
+    activeIntervals = [];
+    for (const cm of activeEditors) {
+      try {
+        cm.toTextArea();
+      } catch {}
+    }
+    activeEditors = [];
+  }
+
+  function mountCodeMirror(textareaEl, initialCode, onChange) {
+    textareaEl.value = initialCode || "";
+    if (global.CodeMirror) {
+      const cm = global.CodeMirror.fromTextArea(textareaEl, {
+        mode: "python",
+        lineNumbers: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        matchBrackets: true,
+        autoCloseBrackets: true,
+        viewportMargin: Infinity,
+        extraKeys: {
+          Tab: (ed) => ed.replaceSelection("    ", "end"),
+        },
+      });
+      cm.on("change", () => {
+        textareaEl.value = cm.getValue();
+        if (onChange) onChange(cm.getValue());
+      });
+      activeEditors.push(cm);
+      setTimeout(() => cm.refresh(), 40);
+      return {
+        get: () => cm.getValue(),
+        set: (v) => {
+          cm.setValue(v || "");
+          textareaEl.value = v || "";
+          setTimeout(() => cm.refresh(), 20);
+        },
+      };
+    }
+    textareaEl.classList.add("py-fallback-textarea");
+    textareaEl.addEventListener("input", () => {
+      if (onChange) onChange(textareaEl.value);
+    });
+    return {
+      get: () => textareaEl.value,
+      set: (v) => {
+        textareaEl.value = v || "";
+      },
+    };
+  }
+
+  function renderCodeStatic(code) {
+    if (HL && HL.renderCodeWithLines) return HL.renderCodeWithLines(code);
+    return `<pre class="py-static-code"><code>${esc(code)}</code></pre>`;
+  }
+
+  // ===== Shared Visual Helpers =====
+  function renderBarsHTML(title, items) {
+    const grads = [
+      "linear-gradient(90deg,#ff7a59,#f43f8e)",
+      "linear-gradient(90deg,#0ea5e9,#10b981)",
+      "linear-gradient(90deg,#8b5cf6,#ec4899)",
+      "linear-gradient(90deg,#f59e0b,#f97316)",
+      "linear-gradient(90deg,#06b6d4,#6366f1)",
+    ];
+    return `<div style="width:100%;">
+      <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">${esc(title)}</div>
+      ${items
+        .map(
+          (it, idx) => `<div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:3px;">
+          <span>${esc(it.label)}</span>
+          <span style="font-family:var(--font-mono);color:var(--violet);">${esc(it.val)}${esc(it.unit || "")}</span>
+        </div>
+        <div style="height:10px;border-radius:999px;background:rgba(114,98,148,0.14);overflow:hidden;">
+          <div style="height:100%;width:${Math.max(4, Math.min(100, Number(it.pct) || 0))}%;background:${grads[idx % grads.length]};border-radius:999px;"></div>
+        </div>
+      </div>`,
+        )
+        .join("")}
+    </div>`;
+  }
+
+  function renderStarmapSVG(me, songs) {
+    const w = 360,
+      h = 210,
+      pad = 28;
+    const cols = ["#059669", "#8b5cf6", "#0ea5e9", "#f59e0b", "#e11d74", "#64748b"];
+    const toXY = (x, y) => [
+      pad + (Math.max(0, Math.min(10, Number(x) || 0)) / 10) * (w - pad * 2),
+      h - pad - (Math.max(0, Math.min(10, Number(y) || 0)) / 10) * (h - pad * 2),
+    ];
+    const [mx, my] = toXY(me ? me[0] : 5, me ? me[1] : 5);
+    const list = Array.isArray(songs) ? songs : [];
+    const topLine = list.length
+      ? (() => {
+          const [tx, ty] = toXY(list[0].x, list[0].y);
+          return `<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#f45d48" stroke-width="2" stroke-dasharray="4 3"/>`;
+        })()
+      : "";
+    const dots = list
+      .map((s, i) => {
+        const [cx, cy] = toXY(s.x, s.y);
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${i === 0 ? 7.5 : 5.5}" fill="${cols[i % cols.length]}" opacity="0.9"/><text x="${(cx + 9).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#221f33" font-size="10.5" font-weight="800">${esc(s.name)}</text>`;
+      })
+      .join("");
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;background:#fffaf5;border-radius:11px;border:1px solid var(--line);">
+      <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#94a3b8" stroke-width="1.2"/>
+      <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="${w / 2}" y="${h - 6}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700">節奏速度 (0–10) →</text>
+      <text x="12" y="${h / 2}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700" transform="rotate(-90 12 ${h / 2})">能量指數 (0–10) →</text>
+      ${topLine}${dots}
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8" fill="#f45d48" stroke="#fff" stroke-width="2.5"/>
+      <text x="${(mx + 10).toFixed(1)}" y="${(my - 6).toFixed(1)}" fill="#f45d48" font-size="11" font-weight="900">我的心情</text>
+    </svg>`;
+  }
+
+  // ===== Web Audio Music Synth =====
+  const NOTE_FREQ = {
+    C4: 261.63, "C#4": 277.18, D4: 293.66, "D#4": 311.13, E4: 329.63, F4: 349.23, "F#4": 369.99,
+    G4: 392.0, "G#4": 415.3, A4: 440.0, "A#4": 466.16, B4: 493.88,
+    C5: 523.25, "C#5": 554.37, D5: 587.33, "D#5": 622.25, E5: 659.25, F5: 698.46, "F#5": 739.99,
+    G5: 783.99, "G#5": 830.61, A5: 880.0, "A#5": 932.33, B5: 987.77, C6: 1046.5,
+    R: 0, "-": 0,
+  };
+  function parseNoteEntry(n) {
+    if (Array.isArray(n)) return { note: String(n[0] || "-").trim(), beats: Number(n[1]) || 1 };
+    if (n && typeof n === "object") return { note: String(n.note || "-").trim(), beats: Number(n.beats) || 1 };
+    return { note: String(n || "-").trim(), beats: 1 };
+  }
+  function playSynthNotes(data, visualEl) {
+    const bpm = Math.max(50, Math.min(260, Number(data.bpm) || 138));
+    const wave = ["sine", "triangle", "square", "sawtooth"].includes(data.wave) ? data.wave : "triangle";
+    const notes = (Array.isArray(data.notes) ? data.notes : []).map(parseNoteEntry);
+    const beatSec = 60 / bpm;
+
+    visualEl.innerHTML = `<div style="width:100%;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:800;color:var(--coral);">BPM ${bpm} · ${wave} · ${notes.length} 音符</span>
+        <button type="button" class="btn btn-sm btn-primary" data-replay="1">重播旋律</button>
+      </div>
+      <div class="eq-stage">${notes
+        .map((item, idx) => {
+          const f = NOTE_FREQ[item.note.toUpperCase()] || 0;
+          const h = f ? Math.max(24, Math.min(110, Math.round((f - 210) / 8.0 + 22))) : 16;
+          return `<div class="eq-bar" data-ni="${idx}" style="height:${h}px;">${esc(item.note)}</div>`;
+        })
+        .join("")}</div>
+    </div>`;
+
+    const AC = global.AudioContext || global.webkitAudioContext;
+    if (AC) {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime + 0.05;
+      let offset = 0;
+      notes.forEach((item, idx) => {
+        const dur = Math.max(0.15, item.beats) * beatSec * 0.5;
+        const freq = NOTE_FREQ[item.note.toUpperCase()] || 0;
+        const startAt = now + offset;
+        if (freq > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, startAt);
+          gain.gain.setValueAtTime(0.001, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + dur * 0.92);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + dur);
+        }
+        const bar = visualEl.querySelector(`.eq-bar[data-ni="${idx}"]`);
+        setTimeout(() => { if (bar) bar.classList.add("playing"); }, Math.round(offset * 1000));
+        setTimeout(() => { if (bar) bar.classList.remove("playing"); }, Math.round((offset + dur * 0.9) * 1000));
+        offset += dur;
+      });
+    }
+    const rb = visualEl.querySelector('[data-replay="1"]');
+    if (rb) rb.addEventListener("click", () => playSynthNotes(data, visualEl));
+  }
+
+  // ===== Reusable Interactive Blocks (Inline Quiz, Fill, QA, Bug Detective, Trace) =====
+  function mountInlineQuiz(host, quizKey, unitId) {
+    const qObj = C.QUIZZES && C.QUIZZES[quizKey];
+    if (!host || !qObj) return;
+    const cid = `q_${quizKey}`;
+    const saved = state.checks[cid];
+    const solved = Boolean(saved?.correct);
+
+    host.className = "quiz-box";
+    host.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="quiz-tag">${esc(qObj.tag || "隨堂選擇題")}</span>
+        <span style="font-size:11.5px;font-weight:800;color:${solved ? "var(--mint)" : "var(--muted)"};">${solved ? "已答對並存雲端" : "點選答案自動批改"}</span>
+      </div>
+      <div class="quiz-q">${esc(qObj.q)}</div>
+      <div class="quiz-opts">${qObj.options
+        .map((opt, idx) => {
+          let cls = "";
+          if (saved && saved.selected === idx) cls = saved.correct ? "correct" : "wrong";
+          else if (solved && idx === qObj.correct) cls = "correct";
+          return `<button type="button" class="quiz-opt ${cls}" data-qidx="${idx}">${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>`;
+        })
+        .join("")}</div>
+      <div class="quiz-fb ${saved ? (solved ? "show ok" : "show bad") : ""}">${saved ? (solved ? esc(qObj.explain) : "再想想看喔！答案線索就在旁邊的觀念圖解裡。") : ""}</div>`;
+
+    host.querySelectorAll(".quiz-opt").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const pick = Number(btn.dataset.qidx);
+        const ok = pick === qObj.correct;
+        recordCheck(cid, unitId, qObj.tag || qObj.q.slice(0, 24), pick, ok);
+        mountInlineQuiz(host, quizKey, unitId);
+      }),
+    );
+  }
+
+  function mountBugDetective(host, bugKey, unitId) {
+    const bugObj = C.BUG_DETECTIVES && C.BUG_DETECTIVES[bugKey];
+    if (!host || !bugObj) return;
+    const cid = `bug_${bugKey}`;
+    const solved = Boolean(state.checks[cid]?.correct);
+
+    host.className = "quiz-box";
+    host.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="quiz-tag">${esc(bugObj.tag)}</span>
+        <span style="font-size:11.5px;font-weight:800;color:${solved ? "var(--mint)" : "var(--coral)"};">${solved ? "抓包成功" : "點擊有 Bug 的那一行"}</span>
+      </div>
+      <div class="quiz-q">${esc(bugObj.prompt)}</div>
+      <div class="bug-line-list">${bugObj.lines
+        .map(
+          (line, i) =>
+            `<button type="button" class="bug-line-btn ${solved && bugObj.bugLines.includes(i) ? "caught" : ""}" data-line="${i}"><span class="ln">${i + 1}</span><span>${HL ? HL.highlightPython(line) : esc(line)}</span></button>`,
+        )
+        .join("")}</div>
+      <div class="quiz-fb ${solved ? "show ok" : ""}">${solved ? esc(bugObj.explain) : ""}</div>`;
+
+    host.querySelectorAll(".bug-line-btn").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const ln = Number(btn.dataset.line);
+        const fb = host.querySelector(".quiz-fb");
+        if (bugObj.bugLines.includes(ln)) {
+          btn.classList.add("caught");
+          fb.className = "quiz-fb show ok";
+          fb.textContent = bugObj.explain;
+          recordCheck(cid, unitId, bugObj.tag, ln, true);
+        } else {
+          btn.classList.add("miss");
+          setTimeout(() => btn.classList.remove("miss"), 650);
+          fb.className = "quiz-fb show bad";
+          fb.textContent = `第 ${ln + 1} 行沒有造成這個漏洞喔，再仔細讀條件順序或公式！`;
+        }
+      }),
+    );
+  }
+
+  function normFillVal(v, caseSensitive) {
+    const s = String(v ?? "").trim().replace(/\s+/g, " ");
+    return caseSensitive ? s : s.toLowerCase();
+  }
+
+  function checkBlankVal(val, acceptList, caseSensitive) {
+    const nv = normFillVal(val, caseSensitive);
+    if (!nv) return false;
+    return acceptList.some((a) => normFillVal(a, caseSensitive) === nv);
+  }
+
+  function mountFillBlock(host, fillSpec, unitId) {
+    if (!host || !fillSpec) return;
+    const saved = state.fills[fillSpec.id] || { answers: {}, passed: false };
+
+    let bodyHtml = "";
+    if (fillSpec.mode === "table") {
+      bodyHtml = `<div class="fill-table-wrap"><table class="fill-table">
+        <thead><tr>${fillSpec.headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${fillSpec.rows
+          .map(
+            (row, ri) =>
+              `<tr>${row
+                .map((cell, ci) => {
+                  if (typeof cell === "string") return `<td class="${ci === 0 ? "left-cell" : ""}">${cell}</td>`;
+                  const val = saved.answers?.[cell.key] ?? "";
+                  return `<td><input type="text" class="fill-blank" data-fkey="${esc(cell.key)}" value="${esc(val)}" placeholder="${esc(cell.placeholder || "填答")}" autocomplete="off" /></td>`;
+                })
+                .join("")}</tr>`,
+          )
+          .join("")}</tbody>
+      </table></div>`;
+    } else {
+      bodyHtml = `<div style="display:flex;flex-direction:column;gap:8px;">${(fillSpec.items || [])
+        .map((it) => {
+          const val = saved.answers?.[it.key] ?? "";
+          return `<div class="fill-item-row">
+            <span>${it.before || ""}</span>
+            <input type="text" class="fill-blank" data-fkey="${esc(it.key)}" value="${esc(val)}" placeholder="${esc(it.placeholder || "填寫答案")}" style="width:${it.width || 110}px;" autocomplete="off" />
+            <span>${it.after || ""}</span>
+          </div>`;
+        })
+        .join("")}</div>`;
+    }
+
+    // Build flat lookup map of blanks
+    const blankSpecs = [];
+    if (fillSpec.mode === "table") {
+      for (const row of fillSpec.rows || []) {
+        for (const cell of row) {
+          if (cell && typeof cell === "object" && cell.key) blankSpecs.push(cell);
+        }
+      }
+    } else {
+      for (const it of fillSpec.items || []) blankSpecs.push(it);
+    }
+
+    host.className = "fill-card";
+    host.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="role-chip quiz">互動電腦填空</span>
+        <strong style="font-size:14.5px;flex:1;">${esc(fillSpec.title)}</strong>
+        <span class="fill-status-tag" style="font-size:12px;font-weight:800;color:${saved.passed ? "var(--mint)" : "var(--amber)"};">${saved.passed ? "全部答對 (已存雲端)" : "作答後按檢查答案"}</span>
+      </div>
+      ${fillSpec.desc ? `<p style="margin:0;font-size:13px;color:var(--ink-secondary);">${fillSpec.desc}</p>` : ""}
+      ${bodyHtml}
+      <div class="btn-row" style="margin-top:2px;">
+        <button type="button" class="btn btn-sm btn-primary" data-fill-check="1">檢查答案並存雲端</button>
+        ${fillSpec.hint ? `<button type="button" class="btn btn-sm" data-fill-hint="1">查看提示</button>` : ""}
+        <button type="button" class="btn btn-sm" data-fill-reveal="1" style="${teacherMode ? "" : "display:none;"}">講師顯示參考答案</button>
+      </div>
+      ${fillSpec.hint ? `<div class="drill-hint-box" data-fill-hint-box="1" hidden><strong>提示：</strong>${fillSpec.hint}</div>` : ""}
+      <div class="quiz-fb" data-fill-fb="1"></div>`;
+
+    const inputs = Array.from(host.querySelectorAll("input.fill-blank"));
+    const fb = host.querySelector('[data-fill-fb="1"]');
+    const statusTag = host.querySelector(".fill-status-tag");
+
+    // Pre-mark if already passed
+    if (saved.passed) {
+      inputs.forEach((inp) => inp.classList.add("is-ok"));
+      if (fillSpec.explain) {
+        fb.className = "quiz-fb show ok";
+        fb.textContent = fillSpec.explain;
+      }
+    }
+
+    const collectAnswers = () => {
+      const ans = {};
+      inputs.forEach((inp) => {
+        ans[inp.dataset.fkey] = inp.value;
+      });
+      return ans;
+    };
+
+    inputs.forEach((inp) => {
+      inp.addEventListener("input", () => {
+        inp.classList.remove("is-ok", "is-bad");
+        const cur = collectAnswers();
+        state.fills[fillSpec.id] = {
+          ...(state.fills[fillSpec.id] || {}),
+          unitId,
+          title: fillSpec.title,
+          answers: cur,
+          updatedAt: Date.now(),
+        };
+        persistState(false);
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          host.querySelector('[data-fill-check="1"]').click();
+        }
+      });
+    });
+
+    host.querySelector('[data-fill-check="1"]').addEventListener("click", () => {
+      let okCount = 0;
+      const ans = collectAnswers();
+      inputs.forEach((inp) => {
+        const spec = blankSpecs.find((b) => b.key === inp.dataset.fkey);
+        const ok = spec ? checkBlankVal(inp.value, spec.accept || [], spec.caseSensitive) : false;
+        inp.classList.toggle("is-ok", ok);
+        inp.classList.toggle("is-bad", !ok);
+        if (ok) okCount += 1;
+      });
+      const allOk = okCount === blankSpecs.length && blankSpecs.length > 0;
+      recordFill(fillSpec.id, unitId, fillSpec.title, ans, allOk, `${okCount}/${blankSpecs.length}`);
+      statusTag.style.color = allOk ? "var(--mint)" : "var(--coral)";
+      statusTag.textContent = allOk ? `全對 ${okCount}/${blankSpecs.length}（已存雲端）` : `目前答對 ${okCount}/${blankSpecs.length} 格`;
+      fb.className = `quiz-fb show ${allOk ? "ok" : "bad"}`;
+      fb.textContent = allOk
+        ? fillSpec.explain || "太棒了！全部填答正確，紀錄已自動同步至雲端！"
+        : `目前答對 ${okCount} / ${blankSpecs.length} 格，標示紅框的格子再檢查看看（或點「查看提示」）！`;
+    });
+
+    const hintBtn = host.querySelector('[data-fill-hint="1"]');
+    if (hintBtn) {
+      hintBtn.addEventListener("click", () => {
+        const b = host.querySelector('[data-fill-hint-box="1"]');
+        if (b) b.hidden = !b.hidden;
+      });
+    }
+
+    const revBtn = host.querySelector('[data-fill-reveal="1"]');
+    if (revBtn) {
+      revBtn.addEventListener("click", () => {
+        inputs.forEach((inp) => {
+          const spec = blankSpecs.find((b) => b.key === inp.dataset.fkey);
+          if (spec && spec.accept && spec.accept[0] !== undefined) {
+            inp.value = spec.accept[0];
+            inp.classList.add("is-ok");
+            inp.classList.remove("is-bad");
+          }
+        });
+        fb.className = "quiz-fb show ok";
+        fb.textContent = fillSpec.explain || "已填入參考解答供課堂講解。";
+      });
+    }
+  }
+
+  function mountQABlock(host, qaSpec, unitId) {
+    if (!host || !qaSpec) return;
+    const savedText = state.qa[qaSpec.id]?.text || "";
+    const countWords = (t) => String(t || "").trim().length;
+
+    host.className = "qa-card";
+    host.innerHTML = `
+      <div class="qa-head">
+        <span class="role-chip teach">${esc(qaSpec.badge || "電腦思考問答")}</span>
+        <span data-qa-stat="1" style="font-size:11.8px;font-weight:800;color:${countWords(savedText) >= 4 ? "var(--mint)" : "var(--muted)"};">${countWords(savedText) >= 4 ? "已填答並存雲端" : "直接在此輸入想法"}</span>
+      </div>
+      <p class="qa-prompt">${esc(qaSpec.prompt)}</p>
+      <textarea class="qa-textarea" data-qa-input="1" placeholder="${esc(qaSpec.placeholder || "在這裡寫下你的觀察與理由，系統會自動存入雲端紀錄...")}">${esc(savedText)}</textarea>
+      <div class="qa-foot">
+        <span data-qa-len="1">目前字數：${countWords(savedText)} 字</span>
+        <span>${qaSpec.hint ? esc(qaSpec.hint) : "輸入後自動同步，不需紙本學習單"}</span>
+      </div>`;
+
+    const ta = host.querySelector('[data-qa-input="1"]');
+    const stat = host.querySelector('[data-qa-stat="1"]');
+    const lenEl = host.querySelector('[data-qa-len="1"]');
+
+    ta.addEventListener("input", () => {
+      const len = countWords(ta.value);
+      lenEl.textContent = `目前字數：${len} 字`;
+      stat.style.color = len >= 4 ? "var(--mint)" : "var(--muted)";
+      stat.textContent = len >= 4 ? "已記錄，同步雲端中…" : "直接在此輸入想法";
+      recordQA(qaSpec.id, unitId, qaSpec.title || qaSpec.prompt.slice(0, 28), ta.value);
+    });
+  }
+
+  function mountTraceWidget(host, traceKey) {
+    const data = PB.TRACE_WALKTHROUGHS && PB.TRACE_WALKTHROUGHS[traceKey];
+    if (!host || !data) return;
+    let stepIdx = 0;
+    function draw() {
+      const st = data.steps[stepIdx];
+      host.innerHTML = `<div class="trace-panel">
+        <div class="trace-code">
+          ${data.lines
+            .map(
+              (ln, i) =>
+                `<div class="trace-line ${i === st.line ? "active" : ""}"><span class="ln">${i + 1}</span><span>${HL ? HL.highlightPython(ln) : esc(ln)}</span></div>`,
+            )
+            .join("")}
+        </div>
+        <div class="w-card violet" style="justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="role-chip quiz">追蹤步驟 ${stepIdx + 1} / ${data.steps.length}</span>
+              <span style="font-size:11.5px;font-weight:800;color:var(--muted);">目前停在第 ${st.line + 1} 行</span>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:var(--violet);margin-top:10px;">此刻電腦記憶體裡的值：</div>
+            <div class="trace-vars">${Object.entries(st.vars)
+              .map(([k, v]) => `<div class="var-chip"><span>${esc(k)} =</span>${esc(v)}</div>`)
+              .join("")}</div>
+            <p style="margin-top:8px;font-size:13.8px;font-weight:800;color:var(--ink);">${esc(st.note)}</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" data-tr-prev="1" ${stepIdx === 0 ? "disabled" : ""}>← 上一步</button>
+            <button type="button" class="btn btn-sm btn-primary" data-tr-next="1">${stepIdx === data.steps.length - 1 ? "重頭再看一次" : "下一步追蹤 →"}</button>
+          </div>
+        </div>
+      </div>`;
+      host.querySelector('[data-tr-prev="1"]').addEventListener("click", () => {
+        if (stepIdx > 0) {
+          stepIdx -= 1;
+          draw();
+        }
+      });
+      host.querySelector('[data-tr-next="1"]').addEventListener("click", () => {
+        stepIdx = (stepIdx + 1) % data.steps.length;
+        draw();
+      });
+    }
+    draw();
+  }
+
+  function mountBebrasBox(host, puzzleId, unitId) {
+    const p = (PB.BEBRAS_PUZZLES || []).find((x) => x.id === puzzleId);
+    if (!host || !p) return;
+    const rec = state.bebras[p.id] || {};
+    const solved = Boolean(rec.correct);
+
+    host.className = "bebras-card";
+    host.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="role-chip quiz">${esc(p.ctConcept)}</span>
+        <span style="font-size:11.8px;font-weight:800;color:${solved ? "var(--mint)" : "var(--coral)"};">${solved ? "已解開（存於雲端）" : "難度：" + esc(p.difficulty)}</span>
+      </div>
+      <p style="margin:0;font-size:13.3px;color:var(--ink);font-weight:700;">${esc(p.story)}</p>
+      <div style="background:#fff;border-radius:12px;padding:6px;border:1px solid var(--line);">${p.svg}</div>
+      <div style="font-size:13.6px;font-weight:900;color:var(--violet);">${esc(p.question)}</div>
+      <div class="quiz-opts" style="grid-template-columns:repeat(2,minmax(0,1fr));">${p.options
+        .map((o, idx) => {
+          let cls = "";
+          if (rec.selected === idx) cls = solved ? "correct" : "wrong";
+          else if (solved && idx === p.correct) cls = "correct";
+          return `<button type="button" class="quiz-opt ${cls}" data-bi="${idx}">${esc(o)}</button>`;
+        })
+        .join("")}</div>
+      <div class="btn-row" style="margin-top:2px;">
+        <button type="button" class="btn btn-sm" data-b-hint="1">顯示思考提示</button>
+        <button type="button" class="btn btn-sm btn-amber" data-b-disc="1">延伸思考問題</button>
+      </div>
+      <div class="drill-hint-box" data-box="hint" hidden><strong>提示：</strong>${esc(p.hint)}</div>
+      <div class="drill-hint-box" data-box="disc" hidden style="background:var(--sky-soft);border-color:var(--sky);"><strong>延伸討論：</strong><ul style="margin:4px 0 0 18px;padding:0;">${p.discussion.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></div>
+      <div class="quiz-fb ${rec.selected !== undefined ? (solved ? "show ok" : "show bad") : ""}">${rec.selected !== undefined ? (solved ? esc(p.explain) : "這題藏有運算思維陷阱喔！點「顯示思考提示」再推演一次！") : ""}</div>
+      <div class="form-field" style="margin:4px 0 0;">
+        <label>我的電腦解題思路筆記（自動同步雲端）：</label>
+        <textarea class="text-area" data-b-note="1" style="min-height:52px;" placeholder="寫下你是怎麼一步步推論出答案的...">${esc(rec.note || "")}</textarea>
+      </div>`;
+
+    host.querySelector('[data-b-hint="1"]').addEventListener("click", () => {
+      const b = host.querySelector('[data-box="hint"]');
+      b.hidden = !b.hidden;
+    });
+    host.querySelector('[data-b-disc="1"]').addEventListener("click", () => {
+      const b = host.querySelector('[data-box="disc"]');
+      b.hidden = !b.hidden;
+    });
+    host.querySelectorAll(".quiz-opt").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const pick = Number(btn.dataset.bi);
+        const ok = pick === p.correct;
+        recordBebras(p.id, unitId, p.title, { selected: pick, correct: ok });
+        mountBebrasBox(host, puzzleId, unitId);
+      }),
+    );
+    host.querySelector('[data-b-note="1"]').addEventListener("input", (e) => {
+      recordBebras(p.id, unitId, p.title, { note: e.target.value });
+    });
+  }
+
+  // ===== Integrated MCQ Deck (All 32 Code Reading Questions right inside slides!) =====
+  function mountMCQDeck(container, slide) {
+    const ids = slide.readingIds || [];
+    const qs = ids.map((id) => (PB.READING_QUESTIONS || []).find((x) => x.id === id)).filter(Boolean);
+    if (!qs.length) return;
+    let activePos = 0;
+
+    function draw() {
+      const q = qs[activePos];
+      const rec = state.checks[q.id];
+      const solved = Boolean(rec?.correct);
+
+      container.innerHTML = `
+        <div class="practice-tabs">
+          ${qs
+            .map((item, i) => {
+              const r = state.checks[item.id];
+              const cls = r?.correct ? "is-done" : r && !r.correct ? "is-wrong" : "";
+              return `<button type="button" class="practice-tab ${i === activePos ? "active" : ""} ${cls}" data-mpos="${i}">
+                <span>${r?.correct ? "[通關]" : `第 ${i + 1} 題`}</span>
+                <span>${esc(item.title)}</span>
+              </button>`;
+            })
+            .join("")}
+        </div>
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="role-chip teach">${esc(q.tag || "程式碼識讀")}</span>
+                <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">${activePos + 1} / ${qs.length}</span>
+              </div>
+              <div class="card-h" style="font-size:16.5px;">${esc(q.title)}</div>
+              ${q.code ? `<div style="margin-top:8px;">${renderCodeStatic(q.code)}</div>` : `<div class="w-card peach" style="margin-top:8px;"><p style="margin:0;font-weight:700;">這是一道觀念邏輯推演題，請仔細閱讀右側題幹與條件！</p></div>`}
+            </div>
+            ${slide.image ? `<div class="photo-card" style="margin-top:6px;"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:115px;" /></div>` : ""}
+          </div>
+          <div class="quiz-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="quiz-q" style="font-size:16px;">${esc(q.question)}</div>
+              <div class="quiz-opts">${q.options
+                .map((opt, idx) => {
+                  let cls = "";
+                  if (rec && rec.selected === idx) cls = rec.correct ? "correct" : "wrong";
+                  else if (solved && idx === q.correct) cls = "correct";
+                  return `<button type="button" class="quiz-opt ${cls}" data-opt="${idx}">${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>`;
+                })
+                .join("")}</div>
+              <div class="quiz-fb ${rec ? (solved ? "show ok" : "show bad") : ""}">${rec ? (solved ? esc(q.explain) : "還差一點！試著在腦中逐行追蹤每個變數的值，再選一次！") : ""}</div>
+            </div>
+            <div class="btn-row" style="justify-content:space-between;margin-top:12px;">
+              <button type="button" class="btn btn-sm" data-mnav="-1" ${activePos === 0 ? "disabled" : ""}>← 上一題</button>
+              <span style="font-size:12px;font-weight:800;color:var(--mint);">本組已通關 ${qs.filter((x) => state.checks[x.id]?.correct).length} / ${qs.length} 題</span>
+              <button type="button" class="btn btn-sm btn-primary" data-mnav="1" ${activePos === qs.length - 1 ? "disabled" : ""}>下一題 →</button>
+            </div>
+          </div>
+        </div>`;
+
+      container.querySelectorAll("[data-mpos]").forEach((b) =>
+        b.addEventListener("click", () => {
+          activePos = Number(b.dataset.mpos);
+          draw();
+        }),
+      );
+      container.querySelectorAll("[data-mnav]").forEach((b) =>
+        b.addEventListener("click", () => {
+          activePos = Math.max(0, Math.min(qs.length - 1, activePos + Number(b.dataset.mnav)));
+          draw();
+        }),
+      );
+      container.querySelectorAll("[data-opt]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const pick = Number(b.dataset.opt);
+          const ok = pick === q.correct;
+          recordCheck(q.id, slide._unitId, q.title, pick, ok);
+          draw();
+        }),
+      );
+    }
+    draw();
+  }
+
+  // ===== Integrated Python Coding Dojo (All 31 Auto-Graded Pyodide Labs right inside slides!) =====
+  function mountCodeDojo(container, slide) {
+    const ids = slide.drillIds || [];
+    const drills = ids.map((id) => ({ id, ...(C.DRILLS && C.DRILLS[id]) })).filter((d) => d.title);
+    if (!drills.length) return;
+    let activePos = 0;
+
+    function draw() {
+      cleanupSlideResources();
+      const d = drills[activePos];
+      const rec = state.labs[d.id] || {};
+      const passed = Boolean(rec.passed);
+
+      container.innerHTML = `
+        <div class="practice-tabs">
+          ${drills
+            .map((item, i) => {
+              const ok = Boolean(state.labs[item.id]?.passed);
+              return `<button type="button" class="practice-tab ${i === activePos ? "active" : ""} ${ok ? "is-done" : ""}" data-dpos="${i}">
+                <span>${ok ? "[PASS]" : `關卡 ${i + 1}`}</span>
+                <span>${esc((item.label || item.title).replace(/^任務\s*\d+\s*｜/, ""))}</span>
+              </button>`;
+            })
+            .join("")}
+        </div>
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;">
+            <textarea class="code-input" id="dojo-cm-ta"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="dojo-run-btn">執行並自動批改</button>
+              <button type="button" class="btn btn-sm" id="dojo-hint-btn">思考提示</button>
+              <button type="button" class="btn btn-sm" id="dojo-reset-btn">還原起始碼</button>
+              <button type="button" class="btn btn-sm btn-amber" id="dojo-sol-btn" style="${teacherMode ? "" : "display:none;"}">講師參考解答</button>
+            </div>
+            <div class="drill-hint-box" id="dojo-hint-box" hidden><strong>提示：</strong>${esc(d.hint || "試著先印出中間變數檢查！")}</div>
+            <div class="console-box" id="dojo-console">按下「執行並自動批改」，Pyodide 會在你的瀏覽器直接執行 Python 並自動存檔至雲端！</div>
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="role-chip ${passed ? "handout" : "student"}">${passed ? "本關已通過" : "Python 實作挑戰"}</span>
+                <span style="font-size:12px;font-weight:800;color:var(--muted);">已通關 ${drills.filter((x) => state.labs[x.id]?.passed).length} / ${drills.length} 關</span>
+              </div>
+              <div class="card-h" style="margin-top:8px;font-size:16px;">${esc(d.title)}</div>
+              <p style="margin:4px 0 10px;font-size:13.3px;">${d.desc}</p>
+              <div class="test-list" id="dojo-tests">
+                ${(d.tests || [])
+                  .map(
+                    (t) =>
+                      `<div class="test-item ${passed ? "pass" : ""}"><span>${esc(t.label)}</span><span class="test-badge">${passed ? "PASS" : "待測試"}</span></div>`,
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="btn-row" style="justify-content:space-between;">
+              <button type="button" class="btn btn-sm" data-dnav="-1" ${activePos === 0 ? "disabled" : ""}>← 上一關</button>
+              <button type="button" class="btn btn-sm btn-mint" data-dnav="1" ${activePos === drills.length - 1 ? "disabled" : ""}>下一關 →</button>
+            </div>
+          </div>
+        </div>`;
+
+      const initialCode = rec.code || d.starter || "";
+      const ed = mountCodeMirror($("dojo-cm-ta"), initialCode, (val) => {
+        state.labs[d.id] = { ...(state.labs[d.id] || {}), unitId: slide._unitId, title: d.title, code: val, updatedAt: Date.now() };
+        persistState(false);
+      });
+
+      $("dojo-hint-btn").addEventListener("click", () => {
+        const b = $("dojo-hint-box");
+        b.hidden = !b.hidden;
+      });
+      $("dojo-reset-btn").addEventListener("click", () => {
+        ed.set(d.starter || "");
+      });
+      $("dojo-sol-btn").addEventListener("click", () => {
+        if (d.solution) ed.set(d.solution);
+      });
+
+      $("dojo-run-btn").addEventListener("click", async () => {
+        const btn = $("dojo-run-btn");
+        const con = $("dojo-console");
+        const testEl = $("dojo-tests");
+        const code = ed.get();
+        btn.disabled = true;
+        btn.textContent = "批改中…";
+        con.classList.remove("has-error");
+        try {
+          const res = await runDrillGrader(code, d.tests);
+          if (res.error) {
+            con.classList.add("has-error");
+            con.textContent = friendlyPyError(res.error);
+            recordLab(d.id, slide._unitId, d.title, code, false);
+          } else {
+            const allOk = res.results.length > 0 && res.results.every((r) => r.ok);
+            testEl.innerHTML = res.results
+              .map(
+                (r) =>
+                  `<div class="test-item ${r.ok ? "pass" : "fail"}"><span>${esc(r.label)}${r.ok ? "" : `<br><small style="color:var(--coral);">實際得到：${esc(r.got)}（期望 ${esc(r.expected)}）</small>`}</span><span class="test-badge">${r.ok ? "PASS" : "FAIL"}</span></div>`,
+              )
+              .join("");
+            con.textContent =
+              (res.stdout.trim() ? `程式輸出：\n${res.stdout.trim()}\n\n` : "") +
+              (allOk ? "[PASS] 全部測資通過！紀錄與程式碼已自動同步雲端！" : "尚有測資未通過，對照右側期望值微調看看！");
+            recordLab(d.id, slide._unitId, d.title, code, allOk);
+            if (allOk) {
+              // Refresh tabs badge without losing output
+              const tab = container.querySelector(`[data-dpos="${activePos}"]`);
+              if (tab) {
+                tab.classList.add("is-done");
+                tab.firstElementChild.textContent = "[PASS]";
+              }
+            }
+          }
+        } catch (err) {
+          con.classList.add("has-error");
+          con.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "執行並自動批改";
+        }
+      });
+
+      container.querySelectorAll("[data-dpos]").forEach((b) =>
+        b.addEventListener("click", () => {
+          activePos = Number(b.dataset.dpos);
+          draw();
+        }),
+      );
+      container.querySelectorAll("[data-dnav]").forEach((b) =>
+        b.addEventListener("click", () => {
+          activePos = Math.max(0, Math.min(drills.length - 1, activePos + Number(b.dataset.dnav)));
+          draw();
+        }),
+      );
+    }
+    draw();
+  }
+
+  // ===== Main Slide Renderer =====
+  function renderCurrentSlide() {
+    cleanupSlideResources();
+    const stage = $("deck-stage");
+    const slide = allSlides[currentIdx];
+    if (!stage || !slide) return;
+
+    const topHtml =
+      slide.layout === "hero"
+        ? ""
+        : `<div class="slide-top">
+            <div>
+              <div class="slide-kicker">${esc(slide.kicker || slide._unitTitle)}</div>
+              <h2 class="slide-title">${slide.title}</h2>
+            </div>
+            ${slide.chip ? `<span class="role-chip ${esc(slide.chipKind || "teach")}">${esc(slide.chip)}</span>` : ""}
+          </div>
+          ${slide.teacherNote ? `<div class="teacher-note"><strong>講師引導：</strong>${slide.teacherNote}</div>` : ""}`;
+
+    stage.innerHTML = `${topHtml}<div class="slide-body" id="slide-body-mount"></div>`;
+    const body = $("slide-body-mount");
+    const uid = slide._unitId;
+
+    // 1. HERO OPENER (Beloved full-bleed warm sunlit opener!)
+    if (slide.layout === "hero") {
+      body.style.justifyContent = "space-between";
+      body.innerHTML = `
+        <div class="photo-hero" style="flex:1;min-height:265px;">
+          <img src="${esc(slide.image || "/assets/hero-studio.jpg")}" alt="${esc(slide.imageAlt || "陽光溫馨的幾何光學創作工作台")}" />
+          <div class="photo-hero-body">
+            <div style="font-family:var(--font-display);font-size:12px;font-weight:800;letter-spacing:0.08em;color:#ffd57e;text-transform:uppercase;">${esc(slide.eyebrow || "TELEARN 得能教育 · 運算思維 × PYTHON × AI 互動工坊")}</div>
+            <h1>${slide.headline}</h1>
+            <p>${slide.lead}</p>
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="button" class="btn btn-primary" id="hero-start-btn">立刻體驗：讓 Python 唱歌 →</button>
+              <a href="/assignments" class="btn" style="text-decoration:none;background:rgba(255,255,255,0.92);">課後作業與 AI 協作</a>
+            </div>
+          </div>
+        </div>
+        <div class="grid-4">
+          ${(slide.pillars || [])
+            .map(
+              (p) => `<div class="w-card ${esc(p.tone || "peach")}" style="padding:11px 13px;cursor:pointer;" data-jump-unit="${esc(p.jumpUnit || "")}">
+                <div class="num-pill ${esc(p.pillTone || "")}" style="width:auto;padding:0 9px;">${esc(p.tag)}</div>
+                <div class="card-h">${esc(p.title)}</div>
+                <p>${esc(p.desc)}</p>
+              </div>`,
+            )
+            .join("")}
+        </div>`;
+      $("hero-start-btn").addEventListener("click", () => goToSlide(currentIdx + 1));
+      body.querySelectorAll("[data-jump-unit]").forEach((card) => {
+        const ju = card.dataset.jumpUnit;
+        if (!ju) return;
+        card.addEventListener("click", () => {
+          const found = allSlides.findIndex((s) => s._unitId === ju);
+          if (found >= 0) goToSlide(found);
+        });
+      });
+      return;
+    }
+
+    // 2. MUSIC SYNTH STUDIO (Beloved 10-second Music Synthesizer with presets!)
+    if (slide.layout === "music-synth") {
+      body.innerHTML = `
+        <div class="pill-bar" id="synth-preset-bar">
+          ${Object.entries(SYNTH_PRESETS)
+            .map(([k, v], i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-sp="${k}">${esc(v.label)}</button>`)
+            .join("")}
+        </div>
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;">
+            <textarea class="code-input" id="synth-cm-ta"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="synth-run-btn">執行並播放旋律</button>
+              <button type="button" class="btn btn-sm" id="synth-reset-btn">還原旋律</button>
+            </div>
+            <div class="console-box" id="synth-console">切換上方曲目，或把 BPM 改成 180、音符換成 "C5"，按執行立刻試聽！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="photo-card"><img src="/assets/lab-synth-visual.jpg" alt="陽光奶油色桌面合成器" /></div>
+            <div class="visual-stage" id="synth-visual" style="flex:1;min-height:145px;">
+              <span style="color:var(--muted);font-size:13.5px;text-align:center;">按下左側「執行並播放旋律」，這裡會跳出即時音波條並播放你的 Python 音樂！</span>
+            </div>
+          </div>
+        </div>`;
+
+      let curPreset = "twinkle";
+      const ed = mountCodeMirror($("synth-cm-ta"), SYNTH_PRESETS.twinkle.code);
+      body.querySelectorAll("[data-sp]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          curPreset = btn.dataset.sp;
+          body.querySelectorAll("[data-sp]").forEach((b) => b.classList.toggle("active", b === btn));
+          ed.set(SYNTH_PRESETS[curPreset].code);
+        }),
+      );
+      $("synth-reset-btn").addEventListener("click", () => ed.set(SYNTH_PRESETS[curPreset].code));
+      $("synth-run-btn").addEventListener("click", async () => {
+        const btn = $("synth-run-btn");
+        const con = $("synth-console");
+        const vis = $("synth-visual");
+        btn.disabled = true;
+        btn.textContent = "演奏中…";
+        con.classList.remove("has-error");
+        try {
+          const res = await runPythonScript(ed.get());
+          if (res.error) {
+            con.classList.add("has-error");
+            con.textContent = friendlyPyError(res.error);
+          } else {
+            const clean = [];
+            res.stdout
+              .trim()
+              .split("\n")
+              .forEach((l) => {
+                if (l.startsWith("__DEMO_SYNTH__")) playSynthNotes(JSON.parse(l.slice("__DEMO_SYNTH__".length)), vis);
+                else clean.push(l);
+              });
+            con.textContent = clean.join("\n") || "> 演奏成功！試著改改 BPM 或 WAVE！";
+          }
+        } catch (e) {
+          con.classList.add("has-error");
+          con.textContent = e.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "執行並播放旋律";
+        }
+      });
+      return;
+    }
+
+    // 3. 15-LINE VISUAL MAGIC (Spirograph / Pixel Art / Password Meter)
+    if (slide.layout === "magic-studio") {
+      const PIXEL_PALETTE = ["#2d2a42", "#38bdf8", "#fbbf24", "#fb7185", "#a78bfa", "#34d399"];
+      body.innerHTML = `
+        <div class="pill-bar" id="magic-tabs">
+          <button type="button" class="pill-btn active" data-magic="art">彩虹幾何星雲</button>
+          <button type="button" class="pill-btn" data-magic="pixel">彩色像素畫板</button>
+          <button type="button" class="pill-btn" data-magic="pwd">密碼破解時間儀</button>
+        </div>
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;">
+            <textarea class="code-input" id="magic-cm-ta"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="magic-run-btn">執行看即時畫面</button>
+              <button type="button" class="btn btn-sm" id="magic-reset-btn">還原範例</button>
+            </div>
+            <div class="console-box" id="magic-console">切換上方分頁，改動任何角度、顏色或密碼文字再按下執行！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="photo-card"><img src="/assets/studio-pixel-spirograph.jpg" alt="陽光桌面上的彩虹幾何星雲與彩色玻璃像素畫" style="height:125px;" /></div>
+            <div class="visual-stage" id="magic-visual" style="flex:1;min-height:190px;"></div>
+          </div>
+        </div>`;
+
+      let curMagic = "art";
+      const ed = mountCodeMirror($("magic-cm-ta"), C.MAGIC_DEMOS?.art?.code || "");
+      const loadMagic = (k) => {
+        curMagic = k;
+        body.querySelectorAll("#magic-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.magic === k));
+        ed.set(C.MAGIC_DEMOS?.[k]?.code || "");
+        $("magic-visual").innerHTML = `<span style="color:var(--muted);text-align:center;">按下左側「執行看即時畫面」看 ${esc(C.MAGIC_DEMOS?.[k]?.title || k)}！</span>`;
+      };
+      body.querySelectorAll("#magic-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => loadMagic(b.dataset.magic)));
+      $("magic-reset-btn").addEventListener("click", () => loadMagic(curMagic));
+      $("magic-run-btn").addEventListener("click", async () => {
+        const btn = $("magic-run-btn");
+        const con = $("magic-console");
+        const vis = $("magic-visual");
+        btn.disabled = true;
+        con.classList.remove("has-error");
+        try {
+          const res = await runPythonScript(ed.get());
+          if (res.error) {
+            con.classList.add("has-error");
+            con.textContent = friendlyPyError(res.error);
+          } else {
+            const clean = [];
+            res.stdout
+              .trim()
+              .split("\n")
+              .forEach((l) => {
+                if (l.startsWith("__DEMO_ART__")) {
+                  const segs = JSON.parse(l.slice("__DEMO_ART__".length));
+                  const lines = (Array.isArray(segs) ? segs : [])
+                    .map((s) => `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${esc(s.color || "#f45d48")}" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>`)
+                    .join("");
+                  vis.innerHTML = `<svg viewBox="0 0 320 240" style="width:100%;max-width:340px;height:215px;margin:0 auto;background:#201e30;border-radius:14px;">${lines}</svg>`;
+                } else if (l.startsWith("__DEMO_PIXEL__")) {
+                  const grid = JSON.parse(l.slice("__DEMO_PIXEL__".length));
+                  const cols = grid[0] ? grid[0].length : 9;
+                  vis.innerHTML = `<div class="pixel-grid" style="grid-template-columns:repeat(${cols},22px);">${grid.map((row) => row.map((v) => `<div class="pixel-cell" style="background:${PIXEL_PALETTE[Number(v) % PIXEL_PALETTE.length] || "#2d2a42"};"></div>`).join("")).join("")}</div>`;
+                } else if (l.startsWith("__DEMO_PWD__")) {
+                  const d = JSON.parse(l.slice("__DEMO_PWD__".length));
+                  const col = d.score >= 80 ? "#059669" : d.score >= 50 ? "#d97706" : "#e11d74";
+                  vis.innerHTML = `<div style="width:100%;text-align:center;"><div style="font-size:12px;color:var(--muted);font-weight:800;">GPU 暴力破解估計</div><div style="font-family:var(--font-display);font-size:28px;font-weight:900;color:${col};margin:6px 0;">${esc(d.label)}</div><div style="height:10px;border-radius:999px;background:rgba(114,98,148,0.15);overflow:hidden;margin:8px 0;"><div style="height:100%;width:${d.score}%;background:${col};"></div></div><div style="font-size:12.5px;color:var(--ink-secondary);">字元池 ${d.pool} · 長度 ${d.len} · 分數 ${d.score}/100</div></div>`;
+                } else clean.push(l);
+              });
+            con.textContent = clean.join("\n") || "> 渲染成功！";
+          }
+        } catch (e) {
+          con.classList.add("has-error");
+          con.textContent = e.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      loadMagic("art");
+      return;
+    }
+
+    // 4. PHOTO + CARDS (+ optional QA / Quiz / Fill / Code / Diagram)
+    if (slide.layout === "photo-cards") {
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="photo-card tall" style="flex:${slide.qa ? "0 0 auto" : "1"};">
+              <img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" />
+              ${slide.photoTitle || slide.photoDesc ? `<div class="photo-card-body">${slide.photoTitle ? `<div class="card-h">${slide.photoTitle}</div>` : ""}${slide.photoDesc ? `<p>${slide.photoDesc}</p>` : ""}</div>` : ""}
+            </div>
+            ${slide.qa ? `<div id="pc-qa"></div>` : ""}
+            ${slide.diagram ? `<div class="concept-svg-wrap">${DIAG.render(slide.diagram)}</div>` : ""}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
+            ${(slide.cards || [])
+              .map(
+                (c) => `<div class="w-card ${esc(c.tone || "")}" style="padding:12px 15px;">
+                  ${c.pill ? `<div class="num-pill ${esc(c.pillTone || "")}" style="width:auto;padding:0 9px;">${esc(c.pill)}</div>` : ""}
+                  <div class="card-h">${c.title}</div>
+                  <p>${c.body}</p>
+                </div>`,
+              )
+              .join("")}
+            ${slide.refCode ? `<div class="w-card">${slide.refCodeTitle ? `<div class="card-h">${esc(slide.refCodeTitle)}</div>` : ""}${renderCodeStatic(slide.refCode)}</div>` : ""}
+            ${slide.quizKey ? `<div id="pc-quiz"></div>` : ""}
+            ${slide.fill ? `<div id="pc-fill"></div>` : ""}
+          </div>
+        </div>`;
+      if (slide.qa) mountQABlock($("pc-qa"), slide.qa, uid);
+      if (slide.quizKey) mountInlineQuiz($("pc-quiz"), slide.quizKey, uid);
+      if (slide.fill) mountFillBlock($("pc-fill"), slide.fill, uid);
+      return;
+    }
+
+    // 5. JEVONS PARADOX
+    if (slide.layout === "jevons") {
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${(slide.cards || []).map((c) => `<div class="w-card ${esc(c.tone || "")}"><div class="num-pill ${esc(c.pillTone || "")}">${esc(c.pill)}</div><div class="card-h">${c.title}</div><p>${c.body}</p></div>`).join("")}
+          </div>
+          <div class="w-card violet">
+            <div class="card-h">互動模擬：傑文斯悖論（拖動 AI 效率倍數！）</div>
+            <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
+              <span style="font-size:13px;font-weight:800;">AI 工具效率提升：<strong id="jev-val" style="color:var(--violet);">5</strong> 倍</span>
+              <input type="range" id="jev-slider" min="1" max="10" value="5" style="flex:1;" />
+            </div>
+            <div id="jev-visual" class="visual-stage" style="flex:1;"></div>
+            <p id="jev-msg" style="margin-top:8px;font-weight:800;color:var(--ink);"></p>
+          </div>
+        </div>`;
+      const updateJev = () => {
+        const k = Number($("jev-slider").value);
+        $("jev-val").textContent = k;
+        const costPct = Math.round(100 / k);
+        const projectsPct = Math.min(100, Math.round(18 + k * 8.2));
+        const archPct = Math.min(100, Math.round(25 + k * 7.5));
+        $("jev-visual").innerHTML = renderBarsHTML("效率上升後，世界發生的變化：", [
+          { label: "單一程式開發成本（大幅下降）", val: costPct, unit: "%", pct: costPct },
+          { label: "人們想做的軟體與點子總量（爆發）", val: k * 3, unit: "x", pct: projectsPct },
+          { label: "懂系統架構與驗證人才的價值", val: archPct, unit: "分", pct: archPct },
+        ]);
+        $("jev-msg").textContent =
+          k >= 6
+            ? `效率提升 ${k} 倍：過去只有大團隊做得到的點子，現在一個人就能實現——懂架構與問題定義的人反而更搶手！`
+            : `效率提升 ${k} 倍：試著把滑桿拉到 8～10 倍，看傑文斯悖論如何讓總需求逆勢大爆發！`;
+      };
+      $("jev-slider").addEventListener("input", updateJev);
+      updateJev();
+      return;
+    }
+
+    // 6. CMU FLIP CARDS + SOP MULTIPLIER
+    if (slide.layout === "cmu-sop") {
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13.5px;">CMU 核心六大觀點（點擊卡片翻開）</strong>
+              <button type="button" class="btn btn-sm" id="cmu-toggle-all">全部翻開</button>
+            </div>
+            <div class="split-even" id="cmu-cards-grid" style="gap:8px;">
+              ${(C.CMU_CARDS || [])
+                .map((card) => `<div class="reveal-card"><div class="rc-tag">${esc(card.tag)}</div><div class="rc-q">${esc(card.q)}</div><div class="rc-hint">點擊翻開</div><div class="rc-body">${esc(card.body)}</div></div>`)
+                .join("")}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card peach" style="padding:12px 14px;">
+              <div class="card-h">5 步驟人機協作 SOP（拒絕當人肉複製貼上機）</div>
+              <p><strong>1. 定規格</strong> → <strong>2. 親手寫核心</strong> → <strong>3. 帶架構請 AI 擴充</strong> → <strong>4. 口譯＋邊界抓錯</strong> → <strong>5. 客製發表</strong>。</p>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;font-weight:800;">
+                <span>基數 <strong id="mult-base-val" style="color:var(--coral);">3</strong></span>
+                <input type="range" id="mult-base" min="0" max="10" value="3" style="flex:1;" />
+                <span>× AI <strong id="mult-ai-val" style="color:var(--violet);">10</strong></span>
+                <input type="range" id="mult-ai" min="1" max="20" value="10" style="flex:1;" />
+                <span class="grad-text" style="font-size:18px;" id="mult-score">30</span>
+              </div>
+            </div>
+            <div id="cmu-quiz" style="flex:1;"></div>
+          </div>
+        </div>`;
+      const cards = Array.from(body.querySelectorAll(".reveal-card"));
+      cards.forEach((c) => c.addEventListener("click", () => c.classList.toggle("open")));
+      $("cmu-toggle-all").addEventListener("click", () => {
+        const allOpen = cards.every((c) => c.classList.contains("open"));
+        cards.forEach((c) => c.classList.toggle("open", !allOpen));
+      });
+      const updM = () => {
+        $("mult-base-val").textContent = $("mult-base").value;
+        $("mult-ai-val").textContent = $("mult-ai").value;
+        $("mult-score").textContent = Number($("mult-base").value) * Number($("mult-ai").value);
+      };
+      $("mult-base").addEventListener("input", updM);
+      $("mult-ai").addEventListener("input", updM);
+      updM();
+      if (slide.quizKey) mountInlineQuiz($("cmu-quiz"), slide.quizKey, uid);
+      return;
+    }
+
+    // 7. KNUTH 5 PROPERTIES
+    if (slide.layout === "knuth") {
+      const CASES = [
+        "違反「有限性（Finiteness）」！演算法必須在有限步驟內結束並交出答案；永遠不停的迴圈會讓程式凍結當機。",
+        "違反「明確性（Definiteness）」！「隨便算一算」對人已經很模糊，電腦根本不知道要做加法、減法還是乘法！",
+        "違反「有效性（Effectiveness）」！演算法的每一步都必須是可行且能用基本運算完成的，不能要求電腦做不存在的魔法。",
+      ];
+      body.innerHTML = `
+        <div class="grid-5">
+          <div class="w-card peach"><div class="num-pill">01</div><div class="card-h">輸入 Input</div><p>有 0 個或多個放進去的資料（例：要做加法，要知道哪兩個數相加）。</p></div>
+          <div class="w-card sky"><div class="num-pill sky">02</div><div class="card-h">輸出 Output</div><p>至少要產出 1 個明確結果（例：算出兩數總和答案）。</p></div>
+          <div class="w-card violet"><div class="num-pill violet">03</div><div class="card-h">明確性 Definiteness</div><p>每一步絕不能模糊！（說「加一點鹽」電腦一定做錯）。</p></div>
+          <div class="w-card mint"><div class="num-pill mint">04</div><div class="card-h">有限性 Finiteness</div><p>必須在有限步驟內做完！「從 1 一直加永遠不停」不是合格演算法。</p></div>
+          <div class="w-card peach"><div class="num-pill">05</div><div class="card-h">有效性 Effectiveness</div><p>每一步都是電腦實際做得到的方法，不能要求「憑空變魔法」。</p></div>
+        </div>
+        <div class="w-card violet" style="flex:1;">
+          <div class="card-h">課堂快問快答：點擊下列情境，看看它違反了哪一個特性！</div>
+          <div class="pill-bar" id="knuth-tabs" style="margin-top:6px;">
+            <button type="button" class="pill-btn active" data-kn="0">情境 A：「把 1, 2, 3... 一直加下去，不要停」</button>
+            <button type="button" class="pill-btn" data-kn="1">情境 B：「把這兩個數字隨便算一算就好」</button>
+            <button type="button" class="pill-btn" data-kn="2">情境 C：「直接用心電感應猜出明天的樂透號碼」</button>
+          </div>
+          <div id="knuth-explain" style="padding:12px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line-strong);font-size:13.8px;font-weight:700;color:var(--ink);"></div>
+        </div>
+        ${slide.diagram ? `<div class="concept-svg-wrap">${DIAG.render(slide.diagram)}</div>` : ""}`;
+      const showK = (i) => {
+        body.querySelectorAll("#knuth-tabs .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+        $("knuth-explain").textContent = CASES[i];
+      };
+      body.querySelectorAll("#knuth-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showK(Number(b.dataset.kn))));
+      showK(0);
+      return;
+    }
+
+    // 8. APP DECOMPOSITION + OPEN QA
+    if (slide.layout === "app-decomp") {
+      const DECOMP = {
+        maps: {
+          title: "Google Maps：幫你在尖峰時間找出最快路線",
+          inp: "起點與終點 GPS 座標 ＋ 即時路況車速 ＋ 單行道／施工限制",
+          algo: "1. 把城市道路轉成路口與連線圖 → 2. 估算每段通行時間 → 3. 用最短路徑演算法挑出總耗時最低路線",
+          out: "導航路線、預估抵達時間（ETA）與塞車紅黃綠標示",
+          trap: "若某條巷子臨時封路但資料庫未更新，演算法就會把所有車導進死胡同！",
+        },
+        spotify: {
+          title: "Spotify：為什麼每日推薦的下一首歌總是打中你？",
+          inp: "你聽完 vs 3 秒切掉的紀錄 ＋ 歌曲節奏 BPM／能量特徵 ＋ 相似聽眾群組",
+          algo: "1. 把每首歌轉成數值向量 → 2. 計算跟你常聽歌曲最接近的距離 → 3. 混入 20% 新歌手避免越聽越膩",
+          out: "個人化 30 首推薦清單與自動接播佇列",
+          trap: "若借朋友放了一晚兒歌，沒加權重防呆的演算法隔天就會全推薦兒歌！",
+        },
+        food: {
+          title: "外送平台：3 秒內決定把訂單派給哪位外送員",
+          inp: "店家備餐預估時間 ＋ 周圍外送員即時座標 ＋ 順路併單距離",
+          algo: "1. 篩掉距離太遠或滿單的人 → 2. 計算「到店等待＋送達」總時間 → 3. 挑選延誤風險最低者派單",
+          out: "配對成功的外送員通知與預估送達倒數",
+          trap: "若店家備餐時間嚴重低估，外送員卡在現場就會引發後面整串訂單全部延誤！",
+        },
+      };
+      body.innerHTML = `
+        <div class="pill-bar" id="ad-tabs">
+          <button type="button" class="pill-btn active" data-ad="maps">Google Maps 最快路線</button>
+          <button type="button" class="pill-btn" data-ad="spotify">Spotify 每日推薦歌單</button>
+          <button type="button" class="pill-btn" data-ad="food">外送平台智慧派單</button>
+        </div>
+        <div class="split-2">
+          <div class="w-card violet" id="ad-view" style="justify-content:space-between;"></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="concept-svg-wrap">${DIAG.render("ipo-flow")}</div>
+            <div id="ad-qa"></div>
+          </div>
+        </div>`;
+      const showAD = (k) => {
+        body.querySelectorAll("#ad-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.ad === k));
+        const d = DECOMP[k];
+        $("ad-view").innerHTML = `
+          <div>
+            <div class="card-h" style="color:var(--violet);font-size:16px;">${d.title}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+              <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--coral);"><strong>1. 輸入 (Input)：</strong>${d.inp}</div>
+              <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--sky);"><strong>2. 演算法 (Algorithm)：</strong>${d.algo}</div>
+              <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--mint);"><strong>3. 輸出 (Output)：</strong>${d.out}</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--amber-soft);font-size:12.5px;font-weight:800;color:var(--amber);">潛在漏洞思考：${d.trap}</div>`;
+      };
+      body.querySelectorAll("#ad-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showAD(b.dataset.ad)));
+      showAD("maps");
+      if (slide.qa) mountQABlock($("ad-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 9. VARIABLE ASSIGNMENT BOX ANIMATOR
+    if (slide.layout === "assign-boxes") {
+      const STEPS = [
+        { code: "hp = 3", boxes: [{ name: "hp", val: "3", old: "（新建立箱子）" }], note: "打開名為 hp 的箱子，貼上標籤並放入數字 3。" },
+        { code: "hp = hp - 1", boxes: [{ name: "hp", val: "2", old: "原本是 3 → 算完 3-1 覆蓋成 2！" }], note: "等號右邊先讀出舊值 3，減 1 得到 2，再寫回左邊的 hp！" },
+        { code: "num = 7\nnum = 15\nnum = 8", boxes: [{ name: "num", val: "8", old: "7 與 15 都被覆蓋掉了！" }], note: "同一時間一個變數箱子只保留「最後一次設值」的內容（8）！" },
+        { code: "score = 100\nscore = score + 50", boxes: [{ name: "score", val: "150", old: "100 + 50 → 150" }], note: "這就是遊戲裡「得分累加」的標準寫法（也可簡寫成 score += 50）！" },
+      ];
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="photo-card tall">
+            <img src="/assets/knight-variables.jpg" alt="陽光下五色透明壓克力變數收納盒" />
+            <div class="photo-card-body">
+              <div class="card-h">把變數想成「貼有標籤的箱子」（後寫蓋前寫！）</div>
+              <p><code>=</code> 在 Python 不是數學「等於」，而是「<strong>設為 / 賦值</strong>」——先算右邊，再裝進左邊！另外注意：<code>print("hello" + name)</code> 無空白、<code>print("hello", name)</code> 會自動加一個空白！</p>
+            </div>
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;">
+            <div>
+              <div class="card-h">互動記憶箱實驗：點擊逐步看變數被覆蓋的瞬間！</div>
+              <div class="pill-bar" id="as-btns" style="margin-top:8px;">
+                <button type="button" class="pill-btn active" data-as="0">1. hp = 3</button>
+                <button type="button" class="pill-btn" data-as="1">2. hp = hp - 1</button>
+                <button type="button" class="pill-btn" data-as="2">3. num = 7 → 15 → 8</button>
+                <button type="button" class="pill-btn" data-as="3">4. score += 50</button>
+              </div>
+            </div>
+            <div class="visual-stage" id="as-view" style="flex:1;min-height:175px;"></div>
+          </div>
+        </div>`;
+      const showAS = (i) => {
+        body.querySelectorAll("#as-btns .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+        const s = STEPS[i];
+        $("as-view").innerHTML = `<div style="width:100%;">
+          ${renderCodeStatic(s.code)}
+          <div class="trace-vars" style="margin-top:10px;">
+            ${s.boxes.map((b) => `<div class="var-chip" style="font-size:15px;"><span>${b.name} =</span>${b.val} <small style="color:var(--muted);font-family:var(--font-sans);margin-left:6px;">${b.old}</small></div>`).join("")}
+          </div>
+          <p style="margin:6px 0 0;font-weight:800;color:var(--ink);">${s.note}</p>
+        </div>`;
+      };
+      body.querySelectorAll("#as-btns .pill-btn").forEach((b) => b.addEventListener("click", () => showAS(Number(b.dataset.as))));
+      showAS(0);
+      return;
+    }
+
+    // 10. DATA TYPES + COLLIDER + QUIZ
+    if (slide.layout === "datatypes") {
+      body.innerHTML = `
+        <div class="grid-4">
+          <div class="w-card peach" style="padding:10px 12px;"><div class="card-h">整數 int</div><p><code>100</code>, <code>-5</code>（完整顆數、血量、分數）</p></div>
+          <div class="w-card mint" style="padding:10px 12px;"><div class="card-h">浮點數 float</div><p><code>3.14</code>, <code>-0.5</code>（有小數點、果汁容量）</p></div>
+          <div class="w-card sky" style="padding:10px 12px;"><div class="card-h">字串 str</div><p><code>"20"</code>, <code>'Hello'</code>（有引號就是文字！）</p></div>
+          <div class="w-card violet" style="padding:10px 12px;"><div class="card-h">布林 bool</div><p><code>True</code> / <code>False</code>（是非開關，可用 <code>type()</code> 檢查）</p></div>
+        </div>
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="photo-card"><img src="/assets/studio-datatypes-boxes.jpg" alt="四種資料型態實體模型" style="height:132px;" /></div>
+            <div class="w-card" style="flex:1;">
+              <div class="card-h">型態碰撞機：點選一組看為何 <code>"20" + "20"</code> 不是 40！</div>
+              <div class="pill-bar" id="col-tabs"></div>
+              <div class="collider-row" style="margin-top:6px;">
+                <div class="collider-slot" id="col-left"></div><div style="font-size:20px;font-weight:900;color:#ffd57e;" id="col-op"></div>
+                <div class="collider-slot" id="col-right"></div><div style="font-size:20px;font-weight:900;color:#7de8d0;">=</div>
+                <div class="collider-out" id="col-out"></div>
+              </div>
+              <p id="col-explain" style="margin-top:8px;font-weight:700;"></p>
+            </div>
+          </div>
+          <div id="dt-quiz"></div>
+        </div>`;
+      const presets = C.COLLIDER_PRESETS || [];
+      $("col-tabs").innerHTML = presets.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-ci="${i}">${esc(p.label)}</button>`).join("");
+      const showCol = (i) => {
+        const p = presets[i];
+        if (!p) return;
+        body.querySelectorAll("#col-tabs .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+        $("col-left").textContent = p.left;
+        $("col-op").textContent = p.op;
+        $("col-right").textContent = p.right;
+        $("col-out").textContent = p.out;
+        $("col-out").style.color = p.ok ? "#7de8d0" : "#ff9ec7";
+        $("col-explain").textContent = p.explain;
+      };
+      body.querySelectorAll("#col-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showCol(Number(b.dataset.ci))));
+      showCol(0);
+      if (slide.quizKey) mountInlineQuiz($("dt-quiz"), slide.quizKey, uid);
+      return;
+    }
+
+    // 11. CONCEPT SVG + CARDS / FILL / QUIZ / QA
+    if (slide.layout === "concept-svg") {
+      body.innerHTML = `
+        ${slide.diagram ? `<div class="concept-svg-wrap">${DIAG.render(slide.diagram)}</div>` : ""}
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${slide.image ? `<div class="photo-card"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:145px;" /></div>` : ""}
+            ${(slide.cards || [])
+              .map((c) => `<div class="w-card ${esc(c.tone || "")}" style="padding:11px 14px;"><div class="card-h">${c.title}</div><p>${c.body}</p></div>`)
+              .join("")}
+            ${slide.refCode ? `<div class="w-card">${slide.refCodeTitle ? `<div class="card-h">${esc(slide.refCodeTitle)}</div>` : ""}${renderCodeStatic(slide.refCode)}</div>` : ""}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${slide.quizKey ? `<div id="cs-quiz"></div>` : ""}
+            ${slide.fill ? `<div id="cs-fill"></div>` : ""}
+            ${slide.qa ? `<div id="cs-qa"></div>` : ""}
+          </div>
+        </div>`;
+      if (slide.quizKey) mountInlineQuiz($("cs-quiz"), slide.quizKey, uid);
+      if (slide.fill) mountFillBlock($("cs-fill"), slide.fill, uid);
+      if (slide.qa) mountQABlock($("cs-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 12. NAMING COMPARE + QA
+    if (slide.layout === "naming-compare") {
+      body.innerHTML = `
+        <div class="split-even">
+          <div class="w-card peach">
+            <div class="card-h" style="color:var(--coral);">難懂的天書版（大海撈針！）</div>
+            ${renderCodeStatic(`a = 120\nb = 130\nif a > b:\n    k = a\n    a = b\n    b = k\nprint(a, b)`)}
+            <p style="margin-top:8px;">過一週連你自己都看不懂 <code>a, b, k</code> 在做什麼，更別說抓出裡面的 Bug！</p>
+          </div>
+          <div class="w-card mint">
+            <div class="card-h" style="color:var(--mint);">專業 Clean Code 命名版（一秒看懂！）</div>
+            ${renderCodeStatic(`first_height = 120\nsecond_height = 130\nif first_height > second_height:\n    temp = first_height\n    first_height = second_height\n    second_height = temp\nis_vip = True   # 布林習慣用 is_ 開頭！`)}
+            <p style="margin-top:8px;">小撇步：數字看用途取名（<code>score</code>、<code>first_height</code>）；布林開關習慣用 <code>is_</code> 開頭，讀起來像英文句子！</p>
+          </div>
+        </div>
+        ${slide.qa ? `<div id="nc-qa"></div>` : ""}`;
+      if (slide.qa) mountQABlock($("nc-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 13. INTERACTIVE TRACE (+ optional Bug Detective / Fill / Expense Stepper)
+    if (slide.layout === "trace") {
+      if (slide.bugKey) {
+        body.innerHTML = `<div class="split-even"><div class="w-card" id="tr-left" style="display:flex;flex-direction:column;"></div><div id="tr-bug"></div></div>`;
+        mountTraceWidget($("tr-left"), slide.traceKey);
+        mountBugDetective($("tr-bug"), slide.bugKey, uid);
+      } else if (slide.stepper) {
+        const STEP_DATA = [320, -150, 680, 120, 950];
+        body.innerHTML = `<div class="split-even">
+          <div class="w-card" id="tr-left" style="display:flex;flex-direction:column;"></div>
+          <div class="w-card">
+            <div class="card-h">真實帳目清理步進賽道（過濾負數、累計大額、防當機）</div>
+            <div class="array-strip" id="stepper-strip"></div>
+            <div class="grid-3" style="margin:6px 0;">
+              <div class="w-card peach" style="padding:8px;text-align:center;"><span style="font-size:11px;font-weight:800;">有效總計</span><strong style="font-size:20px;color:var(--coral);" id="st-total">0</strong></div>
+              <div class="w-card sky" style="padding:8px;text-align:center;"><span style="font-size:11px;font-weight:800;">大額(&gt;=500)</span><strong style="font-size:20px;color:var(--sky);" id="st-big">0</strong></div>
+              <div class="w-card mint" style="padding:8px;text-align:center;"><span style="font-size:11px;font-weight:800;">單筆最高</span><strong style="font-size:20px;color:var(--mint);" id="st-max">—</strong></div>
+            </div>
+            <div id="st-log" style="font-size:12.5px;font-weight:800;color:var(--violet);min-height:22px;">點擊「下一步」觀察電腦每輪如何跳過異常負數！</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-primary" id="st-next-btn">下一步</button>
+              <button type="button" class="btn btn-sm btn-mint" id="st-auto-btn">自動播放</button>
+              <button type="button" class="btn btn-sm" id="st-reset-btn">重置</button>
+            </div>
+          </div>
+        </div>`;
+        mountTraceWidget($("tr-left"), slide.traceKey);
+        let stIdx = -1, stTotal = 0, stBig = 0, stMax = null, stTimer = null;
+        const drawSt = () => {
+          $("stepper-strip").innerHTML = STEP_DATA.map((v, i) => {
+            let cls = "";
+            if (i === stIdx) cls = v <= 0 ? "invalid" : "active";
+            else if (i < stIdx) cls = v <= 0 ? "invalid" : "done";
+            return `<div class="array-cell ${cls}" style="flex:1 1 56px;"><div class="array-idx">[${i}]</div><div class="array-val" style="font-size:14px;">${v}</div></div>`;
+          }).join("");
+          $("st-total").textContent = stTotal;
+          $("st-big").textContent = stBig;
+          $("st-max").textContent = stMax === null ? "—" : stMax;
+        };
+        const stepOnce = () => {
+          if (stIdx >= STEP_DATA.length - 1) {
+            clearInterval(stTimer);
+            stTimer = null;
+            $("st-log").textContent = `掃描完成！總計 ${stTotal}、大額 ${stBig} 筆、最高 ${stMax}。`;
+            return;
+          }
+          stIdx += 1;
+          const v = STEP_DATA[stIdx];
+          if (v <= 0) $("st-log").textContent = `第 ${stIdx + 1} 輪：讀到 ${v} <= 0 → 跳過異常髒資料！`;
+          else {
+            stTotal += v;
+            if (v >= 500) stBig += 1;
+            if (stMax === null || v > stMax) stMax = v;
+            $("st-log").textContent = `第 ${stIdx + 1} 輪：合法 ${v} → 累計 ${stTotal}${v >= 500 ? "（大額+1）" : ""}。`;
+          }
+          drawSt();
+        };
+        const resetSt = () => {
+          clearInterval(stTimer);
+          stTimer = null;
+          stIdx = -1;
+          stTotal = 0;
+          stBig = 0;
+          stMax = null;
+          $("st-log").textContent = "點擊「下一步」觀察電腦每輪如何跳過異常負數！";
+          drawSt();
+        };
+        $("st-next-btn").addEventListener("click", stepOnce);
+        $("st-reset-btn").addEventListener("click", resetSt);
+        $("st-auto-btn").addEventListener("click", () => {
+          if (stIdx >= STEP_DATA.length - 1) resetSt();
+          clearInterval(stTimer);
+          stTimer = setInterval(stepOnce, 750);
+          activeIntervals.push(stTimer);
+        });
+        resetSt();
+      } else {
+        body.innerHTML = `<div id="tr-main" style="flex:1;display:flex;flex-direction:column;"></div>${slide.fill ? `<div id="tr-fill"></div>` : ""}`;
+        mountTraceWidget($("tr-main"), slide.traceKey);
+        if (slide.fill) mountFillBlock($("tr-fill"), slide.fill, uid);
+      }
+      return;
+    }
+
+    // 14. BOOLEAN SWITCH GATES
+    if (slide.layout === "bool-gates") {
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="photo-card tall">
+            <img src="/assets/s1-conditionals.jpg" alt="陽光下彩色玻璃邏輯岔路稜鏡" />
+            <div class="photo-card-body">
+              <div class="card-h">6 大比較運算子：注意相等是兩個等號 <code>==</code>！</div>
+              <p><code>==</code> 等於、<code>!=</code> 不等於、<code>&gt;</code> 大於、<code>&lt;</code> 小於、<code>&gt;=</code> 大於等於、<code>&lt;=</code> 小於等於。記住：單等號 <code>=</code> 是把資料放進箱子，雙等號 <code>==</code> 才是問電腦「兩邊一不一樣？」</p>
+            </div>
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;">
+            <div>
+              <div class="card-h">即時布林閘門：點擊切換「天氣晴朗」與「有遊樂園門票」！</div>
+              <div class="btn-row" style="margin:10px 0;">
+                <button type="button" class="btn btn-mint" id="bool-sunny-btn">sunny = True</button>
+                <button type="button" class="btn btn-mint" id="bool-ticket-btn">has_ticket = True</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="switch-lamp on" id="lamp-and"><span>sunny <strong>and</strong> has_ticket（而且：兩個都要真才出發）</span><span>True</span></div>
+                <div class="switch-lamp on" id="lamp-or"><span>sunny <strong>or</strong> has_ticket（或者：任一為真就成立）</span><span>True</span></div>
+                <div class="switch-lamp off" id="lamp-not"><span><strong>not</strong> sunny（相反：真假大反轉！）</span><span>False</span></div>
+              </div>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);">生活比喻：去遊樂園玩需要「天氣晴朗 <code>and</code> 有門票」；晚餐吃麵 <code>or</code> 吃飯，只要有其中一種就能開動！</p>
+          </div>
+        </div>`;
+      let bSunny = true, bTicket = true;
+      const upd = () => {
+        $("bool-sunny-btn").textContent = `sunny = ${bSunny ? "True" : "False"}`;
+        $("bool-sunny-btn").className = `btn ${bSunny ? "btn-mint" : ""}`;
+        $("bool-ticket-btn").textContent = `has_ticket = ${bTicket ? "True" : "False"}`;
+        $("bool-ticket-btn").className = `btn ${bTicket ? "btn-mint" : ""}`;
+        const setL = (id, v) => {
+          const el = $(id);
+          el.className = `switch-lamp ${v ? "on" : "off"}`;
+          el.lastElementChild.textContent = v ? "True" : "False";
+        };
+        setL("lamp-and", bSunny && bTicket);
+        setL("lamp-or", bSunny || bTicket);
+        setL("lamp-not", !bSunny);
+      };
+      $("bool-sunny-btn").addEventListener("click", () => { bSunny = !bSunny; upd(); });
+      $("bool-ticket-btn").addEventListener("click", () => { bTicket = !bTicket; upd(); });
+      upd();
+      return;
+    }
+
+    // 15. TRUTH TABLE LAB + INTERACTIVE FILL
+    if (slide.layout === "truth-table") {
+      body.innerHTML = `
+        <div class="pill-bar" id="tt-tabs">
+          <button type="button" class="pill-btn active" data-tt="or2">2 條件 OR：購票或會員 → 快速通道</button>
+          <button type="button" class="pill-btn" data-tt="and2">2 條件 AND：購票且會員 → VIP 贈禮</button>
+          <button type="button" class="pill-btn" data-tt="or3">3 條件 OR（8 種組合）</button>
+          <button type="button" class="pill-btn" data-tt="and3">3 條件 AND（8 種組合）</button>
+        </div>
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card" id="tt-mount" style="overflow-y:auto;"></div>
+            <div class="w-card peach"><p id="tt-insight" style="margin:0;font-weight:800;color:var(--ink);"></p></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div id="tt-fill"></div>
+            <div class="w-card sky" style="padding:11px 14px;">
+              <div class="card-h">逆否命題思辨（高頻必考！）</div>
+              <p>「若晴天就開放戶外球場；若下雨就改室內體育館。」現在改室內上課，天氣一定是下雨嗎？<strong style="color:var(--coral);">不一定！除了晴天以外（如下雨、空品紫爆、高溫）都有可能！</strong></p>
+            </div>
+          </div>
+        </div>`;
+      const drawTT = (mode) => {
+        body.querySelectorAll("#tt-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.tt === mode));
+        if (mode === "or2" || mode === "and2") {
+          const isOr = mode === "or2";
+          const rows = [[true, true], [true, false], [false, true], [false, false]];
+          $("tt-mount").innerHTML = `<table class="tt-table"><thead><tr><th>已購票</th><th>為會員</th><th>${isOr ? "購票 OR 會員" : "購票 AND 會員"}</th></tr></thead><tbody>${rows
+            .map(([a, b]) => {
+              const r = isOr ? a || b : a && b;
+              return `<tr><td class="${a ? "tt-true" : "tt-false"}">${a ? "True" : "False"}</td><td class="${b ? "tt-true" : "tt-false"}">${b ? "True" : "False"}</td><td class="${r ? "tt-true" : "tt-false"}">${r ? "True" : "False"}</td></tr>`;
+            })
+            .join("")}</tbody></table>`;
+          $("tt-insight").textContent = isOr
+            ? "OR 口訣：4 種組合有 3 種為真，只有在「兩個全假」時才是 False！"
+            : "AND 口訣：4 種組合只有在「兩個全真」時才是 True，只要有一個假就變 False！";
+        } else {
+          const isOr = mode === "or3";
+          const labels = isOr ? ["VIP", "滿額", "限時"] : ["過初賽", "出席", "準時交"];
+          const rows = [];
+          for (let i = 0; i < 8; i++) rows.push([!(i & 4), !(i & 2), !(i & 1)]);
+          $("tt-mount").innerHTML = `<table class="tt-table"><thead><tr><th>#</th><th>${labels[0]}</th><th>${labels[1]}</th><th>${labels[2]}</th><th>整體 ${isOr ? "OR" : "AND"}</th></tr></thead><tbody>${rows
+            .map(([a, b, c], idx) => {
+              const r = isOr ? a || b || c : a && b && c;
+              return `<tr><td>${idx + 1}</td><td class="${a ? "tt-true" : "tt-false"}">${a ? "T" : "F"}</td><td class="${b ? "tt-true" : "tt-false"}">${b ? "T" : "F"}</td><td class="${c ? "tt-true" : "tt-false"}">${c ? "T" : "F"}</td><td class="${r ? "tt-true" : "tt-false"}">${r ? "True" : "False"}</td></tr>`;
+            })
+            .join("")}</tbody></table>`;
+          $("tt-insight").textContent = isOr
+            ? "3 條件有 8 種組合！OR 串接高達 7 種是 True，唯一 False 只有第 8 列（三者全假）！"
+            : "3 條件 AND 最嚴格：只有第 1 列（三者全真）才是 True，其餘 7 列全部 False！";
+        }
+      };
+      body.querySelectorAll("#tt-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => drawTT(b.dataset.tt)));
+      drawTT("or2");
+      if (slide.fill) mountFillBlock($("tt-fill"), slide.fill, uid);
+      return;
+    }
+
+    // 16. IF/ELIF LIGHT-PATH SIMULATOR + INDENTATION SVG
+    if (slide.layout === "if-flow") {
+      body.innerHTML = `
+        <div class="concept-svg-wrap">${DIAG.render("indent-tree")}</div>
+        <div class="split-2">
+          <div class="w-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:13.5px;font-weight:800;">顧客消費金額：<strong id="flow-amt-val" style="color:var(--coral);">3,500</strong> 元</span>
+              <div class="btn-row" style="margin:0;">
+                <button type="button" class="btn btn-sm btn-primary" id="flow-bad-btn">錯誤順序</button>
+                <button type="button" class="btn btn-sm btn-mint" id="flow-good-btn">正確順序</button>
+              </div>
+            </div>
+            <input type="range" id="flow-amt-slider" min="0" max="5000" step="100" value="3500" style="width:100%;margin:8px 0;" />
+            <div class="visual-stage" id="flow-svg-stage" style="flex:1;"></div>
+            <p id="flow-result-note" style="margin-top:8px;font-weight:800;"></p>
+          </div>
+          <div class="w-card violet">
+            <div class="card-h">巢狀結構（像洋蔥一樣一層層檢查！）</div>
+            ${renderCodeStatic(`# 巢狀決策結構（先檢查大門，再做細部判斷！）\nif has_ticket:\n    print("驗證通過，允許入場")\n    if is_vip:\n        print("引導至 VIP 快速通道並發放贈禮")\n    else:\n        print("引導至一般觀眾席")\nelse:\n    print("尚未購票，請先購票！")`)}
+            <p style="margin-top:8px;">縮排規則：每個 <code>if / elif / else</code> 後面必有冒號 <code>:</code>，下一行縮排 4 個空白代表它的管轄範圍！</p>
+          </div>
+        </div>`;
+      let flowGood = false, flowAmt = 3500;
+      const drawFlow = () => {
+        $("flow-amt-val").textContent = flowAmt.toLocaleString();
+        const h1 = flowGood ? flowAmt >= 3000 : flowAmt >= 1000;
+        const h2 = !h1 && (flowGood ? flowAmt >= 1000 : flowAmt >= 3000);
+        const h3 = !h1 && !h2;
+        const badHit = !flowGood && flowAmt >= 3000;
+        $("flow-svg-stage").innerHTML = `<svg viewBox="0 0 420 156" style="width:100%;max-height:156px;">
+          <rect x="125" y="8" width="170" height="26" rx="8" fill="#fff" stroke="#f45d48" stroke-width="1.5"/><text x="210" y="25" text-anchor="middle" fill="#221f33" font-size="12" font-weight="800">amount = ${flowAmt}</text>
+          <line x1="210" y1="34" x2="210" y2="48" stroke="#f45d48" stroke-width="2"/>
+          <rect x="42" y="48" width="336" height="27" rx="8" fill="${h1 ? (badHit ? "#fdecf4" : "#e6f9f1") : "#fff"}" stroke="${h1 ? (badHit ? "#e11d74" : "#059669") : "#cbd5e1"}" stroke-width="2"/>
+          <text x="210" y="66" text-anchor="middle" fill="#221f33" font-size="11.5" font-family="JetBrains Mono,monospace">${flowGood ? "if amount >= 3000 → 75 折" : "if amount >= 1000 → 9 折"}</text>
+          <line x1="210" y1="75" x2="210" y2="88" stroke="${h1 ? "#cbd5e1" : "#f45d48"}" stroke-width="2"/>
+          <rect x="42" y="88" width="336" height="27" rx="8" fill="${h2 ? "#e6f9f1" : "#fff"}" stroke="${h2 ? "#059669" : "#cbd5e1"}" stroke-width="2"/>
+          <text x="210" y="106" text-anchor="middle" fill="#221f33" font-size="11.5" font-family="JetBrains Mono,monospace">${flowGood ? "elif amount >= 1000 → 9 折" : "elif amount >= 3000 → 75 折"}</text>
+          <rect x="118" y="124" width="184" height="24" rx="8" fill="${h3 ? "#e8f6fe" : "#fff"}" stroke="${h3 ? "#0284c7" : "#cbd5e1"}" stroke-width="1.5"/>
+          <text x="210" y="140" text-anchor="middle" fill="#4e4a66" font-size="11">else → 原價無折扣</text>
+        </svg>`;
+        const note = $("flow-result-note");
+        note.style.color = badHit ? "var(--pink)" : "var(--mint)";
+        note.textContent = badHit
+          ? `沉默 Bug！買 ${flowAmt.toLocaleString()} 元被第一關 >= 1000 提前截走，只拿到 9 折！`
+          : h1
+            ? flowGood ? "正確命中 75 折！" : "命中 9 折。"
+            : h2
+              ? "命中 9 折！"
+              : "原價結帳。";
+      };
+      $("flow-amt-slider").addEventListener("input", (e) => { flowAmt = Number(e.target.value); drawFlow(); });
+      $("flow-bad-btn").addEventListener("click", () => { flowGood = false; drawFlow(); });
+      $("flow-good-btn").addEventListener("click", () => { flowGood = true; drawFlow(); });
+      drawFlow();
+      return;
+    }
+
+    // 17. S1 MILESTONE DECISION APP + ALL-COMBO SCANNER
+    if (slide.layout === "s1-decision-app") {
+      body.innerHTML = `
+        <div class="pill-bar" id="s1-tabs">
+          <button type="button" class="pill-btn active" data-s1="drink">深夜飲品推薦師</button>
+          <button type="button" class="pill-btn" data-s1="club">隱藏天賦測驗</button>
+          <button type="button" class="pill-btn" data-s1="rpg">校園生存冒險</button>
+        </div>
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;">
+            <textarea class="code-input" id="s1-cm-ta"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="s1-run-btn">套用並試玩</button>
+              <button type="button" class="btn btn-mint" id="s1-scan-btn">全組合掃描抓死路</button>
+              <button type="button" class="btn btn-sm" id="s1-prompt-btn">AI 擴充 Prompt</button>
+            </div>
+            <div class="prompt-box" id="s1-prompt-box" hidden><div style="display:flex;justify-content:space-between;"><strong>帶架構規格請 AI 擴充彩蛋</strong><button type="button" class="btn btn-sm" id="s1-copy-prompt">複製</button></div><pre id="s1-prompt-text"></pre></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="photo-card"><img src="/assets/s1-decision-app.jpg" alt="互動決策卡片與陽光工作台" style="height:105px;" /></div>
+            <div class="w-card" style="padding:10px 12px;"><div class="grid-3" id="s1-selectors"></div></div>
+            <div class="preview-card" style="flex:1;">
+              <span class="preview-badge" id="s1-prev-badge">即時互動結果</span>
+              <h3 id="s1-prev-title" style="margin:3px 0 5px;font-size:18px;">按下左側「套用並試玩」！</h3>
+              <p id="s1-prev-desc" style="margin:0 0 8px;font-size:13.2px;"></p>
+              <span class="role-chip teach" id="s1-prev-tag">準備就緒</span>
+            </div>
+            <div class="console-box" id="s1-scan-out" style="margin-top:0;">按「全組合掃描」一次跑完所有排列組合，檢查有沒有永遠走不到的死路！</div>
+          </div>
+        </div>`;
+      let curS1 = "drink";
+      const ed = mountCodeMirror($("s1-cm-ta"), C.S1_PROJECTS?.drink?.code || "");
+      const runS1 = async () => {
+        const q1 = $("s1-q1").value, q2 = $("s1-q2").value, q3 = $("s1-q3").value;
+        try {
+          const res = await runPythonScript(`${ed.get()}\nimport json\nprint("__S1__" + json.dumps(decide_result(${JSON.stringify(q1)}, ${JSON.stringify(q2)}, ${JSON.stringify(q3)}), ensure_ascii=False))`);
+          if (res.error) { $("s1-scan-out").textContent = friendlyPyError(res.error); return; }
+          const line = res.stdout.trim().split("\n").find((l) => l.startsWith("__S1__"));
+          if (line) {
+            const card = JSON.parse(line.slice(6));
+            $("s1-prev-badge").textContent = card.badge || "RESULT";
+            $("s1-prev-title").textContent = card.title || "";
+            $("s1-prev-desc").textContent = card.desc || "";
+            $("s1-prev-tag").textContent = card.tag || "";
+          }
+        } catch (e) { $("s1-scan-out").textContent = e.message; }
+      };
+      const loadS1 = (key) => {
+        curS1 = key;
+        body.querySelectorAll("#s1-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.s1 === key));
+        const p = C.S1_PROJECTS[key];
+        ed.set(p.code);
+        $("s1-selectors").innerHTML = ["q1", "q2", "q3"]
+          .map((qk) => `<div class="form-field" style="margin:0;"><label>${esc(p[qk].label)}</label><select class="text-input" id="s1-${qk}">${p[qk].opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select></div>`)
+          .join("");
+        ["q1", "q2", "q3"].forEach((qk) => $(`s1-${qk}`).addEventListener("change", runS1));
+        $("s1-prompt-box").hidden = true;
+      };
+      body.querySelectorAll("#s1-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => loadS1(b.dataset.s1)));
+      $("s1-run-btn").addEventListener("click", runS1);
+      $("s1-scan-btn").addEventListener("click", async () => {
+        const p = C.S1_PROJECTS[curS1], out = $("s1-scan-out");
+        out.textContent = "全組合掃描中…";
+        try {
+          const res = await runPythonScript(`${ed.get()}\nimport json\ncounts = {}\ntotal = 0\nfor a in ${JSON.stringify(p.q1.opts)}:\n    for b in ${JSON.stringify(p.q2.opts)}:\n        for c in ${JSON.stringify(p.q3.opts)}:\n            t = decide_result(a, b, c).get("title", "未命名")\n            counts[t] = counts.get(t, 0) + 1\n            total += 1\nprint(f"已掃描全部 {total} 種組合，共觸發 {len(counts)} 種不同結局：")\nfor k, v in counts.items():\n    print(f"  - {k}: {v} 次")`);
+          out.textContent = res.error ? friendlyPyError(res.error) : res.stdout.trim();
+          if (!res.error) fireConfetti();
+        } catch (e) { out.textContent = e.message; }
+      });
+      $("s1-prompt-btn").addEventListener("click", () => {
+        const box = $("s1-prompt-box");
+        $("s1-prompt-text").textContent = `我正在寫「${C.S1_PROJECTS[curS1].name}」Python 函式 decide_result(q1, q2, q3)。\n請保留原本介面，新增 1 個隱藏彩蛋結局回傳 {"badge","title","desc","tag"}，並條列 2 個可能把新規則攔截的順序陷阱。`;
+        box.hidden = !box.hidden;
+      });
+      $("s1-copy-prompt").addEventListener("click", () => { navigator.clipboard.writeText($("s1-prompt-text").textContent); showToast("已複製 AI 擴充 Prompt！"); });
+      loadS1("drink");
+      return;
+    }
+
+    // 18. RANGE BUBBLE MACHINE (Supports positive & negative countdown!) + QUIZ / LOOP SVG
+    if (slide.layout === "range-bubbles") {
+      body.innerHTML = `
+        <div class="concept-svg-wrap">${DIAG.render("loop-flow")}</div>
+        <div class="split-2">
+          <div class="w-card violet">
+            <div class="card-h">互動實驗：拉滑桿看 <code>range()</code> 產出序列（試試負數倒數！）</div>
+            <div class="grid-3" style="margin:8px 0;">
+              <div><label style="font-size:12px;font-weight:800;">起點 <strong id="rng-s">1</strong></label><input type="range" id="rng-start" min="0" max="10" value="1" style="width:100%;" /></div>
+              <div><label style="font-size:12px;font-weight:800;">終點 <strong id="rng-e">10</strong></label><input type="range" id="rng-stop" min="0" max="14" value="10" style="width:100%;" /></div>
+              <div><label style="font-size:12px;font-weight:800;">間隔 <strong id="rng-st">2</strong></label><input type="range" id="rng-step" min="-3" max="4" value="2" style="width:100%;" /></div>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:800;color:var(--coral);margin:4px 0;" id="rng-code">for i in range(1, 10, 2):</div>
+            <div class="array-strip" id="rng-bubbles"></div>
+            <div class="btn-row" style="margin-top:auto;">
+              <button type="button" class="btn btn-sm" id="rng-preset-down">示範倒數 range(5, 0, -1)</button>
+              <button type="button" class="btn btn-sm" id="rng-preset-odd">示範奇數 range(1, 10, 2)</button>
+            </div>
+          </div>
+          <div id="rng-quiz"></div>
+        </div>`;
+      const updRng = () => {
+        const st = Number($("rng-start").value), sp = Number($("rng-stop").value);
+        let step = Number($("rng-step").value);
+        if (step === 0) step = 1;
+        $("rng-s").textContent = st;
+        $("rng-e").textContent = sp;
+        $("rng-st").textContent = step;
+        $("rng-code").textContent = `for i in range(${st}, ${sp}, ${step}):`;
+        const nums = [];
+        if (step > 0) for (let v = st; v < sp && nums.length < 18; v += step) nums.push(v);
+        else for (let v = st; v > sp && nums.length < 18; v += step) nums.push(v);
+        $("rng-bubbles").innerHTML = nums.length
+          ? nums.map((n) => `<div class="array-cell active" style="flex:0 0 50px;"><div class="array-val">${n}</div></div>`).join("")
+          : `<div style="color:var(--coral);font-weight:800;">方向與終點不符，空序列不會執行！</div>`;
+      };
+      ["rng-start", "rng-stop", "rng-step"].forEach((id) => $(id).addEventListener("input", updRng));
+      $("rng-preset-down").addEventListener("click", () => { $("rng-start").value = 5; $("rng-stop").value = 0; $("rng-step").value = -1; updRng(); });
+      $("rng-preset-odd").addEventListener("click", () => { $("rng-start").value = 1; $("rng-stop").value = 10; $("rng-step").value = 2; updRng(); });
+      updRng();
+      if (slide.quizKey) mountInlineQuiz($("rng-quiz"), slide.quizKey, uid);
+      return;
+    }
+
+    // 19. NESTED LOOP CANVAS + 2D GRAVITY PHYSICS ENGINE
+    if (slide.layout === "nested-physics") {
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card">
+            <div class="card-h">雙重迴圈互動畫板（外層＝排，內層＝欄，搭配 <code>end=' '</code> 不換行）</div>
+            <div class="pill-bar" id="nest-tabs" style="margin-top:5px;">
+              <button type="button" class="pill-btn active" data-nest="mul">5×5 乘法表</button>
+              <button type="button" class="pill-btn" data-nest="tri">星號階梯</button>
+              <button type="button" class="pill-btn" data-nest="grid">座標棋盤</button>
+            </div>
+            <div class="visual-stage" id="nest-view" style="flex:1;min-height:175px;"></div>
+            <p style="font-size:12px;color:var(--muted);margin:6px 0 0;">九九乘法表技巧：內層用 <code>print(f"{i}x{j}={i*j:2d}", end="  ")</code>，跑完一列再呼叫空 <code>print()</code> 換行！</p>
+          </div>
+          <div class="w-card sky">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="card-h" style="margin:0;">2D 遊戲物理引擎：<code>x += vx</code>, <code>vy -= g</code></div>
+              <img src="/assets/knight-physics-coord.jpg" alt="拋物線座標台" style="width:76px;height:44px;object-fit:cover;border-radius:8px;" />
+            </div>
+            <div class="grid-3" style="margin:6px 0;">
+              <div><label style="font-size:11.5px;font-weight:800;">水平 Vx: <strong id="phys-vx-val">6</strong></label><input type="range" id="phys-vx" min="2" max="12" value="6" style="width:100%;" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;">初速 Vy: <strong id="phys-vy-val">14</strong></label><input type="range" id="phys-vy" min="6" max="20" value="14" style="width:100%;" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;">重力 Ay: <strong id="phys-g-val">2.0</strong></label><input type="range" id="phys-g" min="1" max="4" step="0.5" value="2" style="width:100%;" /></div>
+            </div>
+            <div class="visual-stage" id="phys-svg" style="flex:1;min-height:150px;"></div>
+            <p style="font-size:11.8px;color:var(--muted);margin:4px 0 0;">工程提醒：數學座標系的 Y 軸「向上為正」，螢幕像素座標的 Y 軸通常「向下為正」——寫遊戲前必先確認方向！</p>
+          </div>
+        </div>`;
+      const drawNest = (mode) => {
+        body.querySelectorAll("#nest-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.nest === mode));
+        let html = "";
+        if (mode === "mul") {
+          html = `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;">`;
+          for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) html += `<div style="padding:6px 2px;border-radius:7px;background:${(i + j) % 2 ? "#fff4ec" : "#f2ecfe"};text-align:center;font-family:var(--font-mono);font-size:11.5px;font-weight:800;">${i}×${j}=${i * j}</div>`;
+          html += `</div>`;
+        } else if (mode === "tri") {
+          html = `<div style="font-family:var(--font-mono);font-size:19px;line-height:1.48;color:var(--coral);font-weight:900;">`;
+          for (let i = 1; i <= 5; i++) html += `<div><span style="font-size:11px;color:var(--muted);margin-right:10px;">i=${i}</span>${"* ".repeat(i)}</div>`;
+          html += `</div>`;
+        } else {
+          html = `<div style="display:grid;grid-template-columns:repeat(5,32px);gap:5px;margin:0 auto;">`;
+          for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) html += `<div style="width:32px;height:32px;border-radius:7px;background:${(i + j) % 2 === 0 ? "#f45d48" : "#0ea5e9"};color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:800;">${i},${j}</div>`;
+          html += `</div>`;
+        }
+        $("nest-view").innerHTML = html;
+      };
+      body.querySelectorAll("#nest-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => drawNest(b.dataset.nest)));
+      drawNest("mul");
+
+      const drawPhys = () => {
+        const vx = Number($("phys-vx").value), g = Number($("phys-g").value);
+        let vy = Number($("phys-vy").value);
+        $("phys-vx-val").textContent = vx;
+        $("phys-vy-val").textContent = vy;
+        $("phys-g-val").textContent = g.toFixed(1);
+        const pts = []; let x = 0, y = 0;
+        for (let t = 0; t < 24 && y >= 0; t++) { pts.push({ t, x, y }); x += vx; y += vy; vy -= g; }
+        const maxX = Math.max(100, ...pts.map((p) => p.x)), maxY = Math.max(60, ...pts.map((p) => p.y));
+        const W = 360, H = 148, pad = 22;
+        const toSvg = (p) => [pad + (p.x / maxX) * (W - pad * 2), H - pad - (p.y / maxY) * (H - pad * 2)];
+        const poly = pts.map((p) => toSvg(p).map((n) => n.toFixed(1)).join(",")).join(" ");
+        const dots = pts.map((p, i) => { const [cx, cy] = toSvg(p); return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${i === 0 ? 5.5 : 4}" fill="${i === 0 ? "#059669" : "#f45d48"}"/>`; }).join("");
+        $("phys-svg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:148px;background:#fff;border-radius:10px;">
+          <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#94a3b8" stroke-width="1.4"/>
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#94a3b8" stroke-width="1.4"/>
+          <polyline points="${poly}" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="4 3"/>
+          ${dots}
+          <text x="${W - 92}" y="20" font-size="10.5" font-weight="800" fill="#7c3aed">飛越 ${pts.length} 幀 · 最高 ${Math.round(maxY)}</text>
+        </svg>`;
+      };
+      ["phys-vx", "phys-vy", "phys-g"].forEach((id) => $(id).addEventListener("input", drawPhys));
+      drawPhys();
+      return;
+    }
+
+    // 20. MONTE CARLO 10,000-TRIAL LAB + QA
+    if (slide.layout === "monte-carlo") {
+      body.innerHTML = `
+        <div class="pill-bar" id="sim-tabs">
+          <button type="button" class="pill-btn active" data-sim="monty">三門問題</button>
+          <button type="button" class="pill-btn" data-sim="birthday">23 人撞生日</button>
+          <button type="button" class="pill-btn" data-sim="gacha">1% 抽卡 100 連</button>
+          <button type="button" class="pill-btn" data-sim="coin">10 次硬幣連四正</button>
+        </div>
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;">
+            <textarea class="code-input" id="sim-cm-ta"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="sim-run-btn">執行 10,000 次實驗</button>
+              <button type="button" class="btn btn-sm" id="sim-prompt-btn">反查 AI 數學 Prompt</button>
+            </div>
+            <div class="prompt-box" id="sim-prompt-box" hidden><div style="display:flex;justify-content:space-between;"><strong>先模擬、再請 AI 推導公式</strong><button type="button" class="btn btn-sm" id="sim-copy-prompt">複製</button></div><pre id="sim-prompt-text"></pre></div>
+            <div class="console-box" id="sim-console">先在右側鎖定你的直覺押注，再按下「執行 10,000 次實驗」！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="w-card peach" style="padding:10px 13px;">
+              <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;">
+                <span>你的直覺押注：<strong id="guess-val" style="color:var(--coral);">50%</strong></span>
+                <input type="range" id="guess-slider" min="0" max="100" value="50" style="flex:1;" />
+                <button type="button" class="btn btn-sm btn-amber" id="lock-guess-btn">鎖定</button>
+              </div>
+            </div>
+            <div class="visual-stage" id="sim-chart-stage" style="min-height:165px;">
+              <img src="/assets/s2-probability-lab.jpg" alt="彩珠鐘形機率實驗艙" style="width:100%;height:128px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />
+              <div style="text-align:center;font-size:12.5px;color:var(--muted);">按下左側執行鍵，用 10,000 次真實模擬驗證你的直覺！</div>
+            </div>
+            ${slide.qa ? `<div id="sim-qa"></div>` : ""}
+          </div>
+        </div>`;
+      let curSim = "monty", guessPct = 50;
+      const ed = mountCodeMirror($("sim-cm-ta"), C.SIMULATIONS?.monty?.code || "");
+      const loadSim = (k) => {
+        curSim = k;
+        body.querySelectorAll("#sim-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.sim === k));
+        ed.set(C.SIMULATIONS[k].code);
+        $("sim-prompt-box").hidden = true;
+      };
+      body.querySelectorAll("#sim-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => loadSim(b.dataset.sim)));
+      $("guess-slider").addEventListener("input", (e) => { guessPct = Number(e.target.value); $("guess-val").textContent = `${guessPct}%`; });
+      $("lock-guess-btn").addEventListener("click", () => showToast(`已鎖定直覺押注 ${guessPct}%！`));
+      $("sim-run-btn").addEventListener("click", async () => {
+        const btn = $("sim-run-btn"), con = $("sim-console"), chart = $("sim-chart-stage");
+        btn.disabled = true; btn.textContent = "模擬中…"; con.classList.remove("has-error");
+        try {
+          const res = await runPythonScript(ed.get());
+          if (res.error) { con.classList.add("has-error"); con.textContent = friendlyPyError(res.error); }
+          else {
+            const clean = []; let mainV = null, altV = null;
+            res.stdout.trim().split("\n").forEach((l) => {
+              if (l.startsWith("__SIM_RESULT__:")) { const p = l.split(":"); mainV = Number(p[1]); altV = Number(p[2]); }
+              else clean.push(l);
+            });
+            con.textContent = clean.join("\n");
+            if (mainV !== null) {
+              const s = C.SIMULATIONS[curSim];
+              chart.innerHTML = renderBarsHTML(`${s.title}（與直覺差值 ${Math.abs(mainV - guessPct).toFixed(1)}%）`, [
+                { label: "你的直覺押注", val: guessPct, unit: "%", pct: guessPct },
+                { label: `10,000 次實測：${s.mainLabel}`, val: mainV, unit: "%", pct: mainV },
+                { label: `對照組：${s.altLabel}`, val: altV, unit: "%", pct: altV },
+              ]);
+              fireConfetti();
+            }
+          }
+        } catch (e) { con.classList.add("has-error"); con.textContent = e.message; }
+        finally { btn.disabled = false; btn.textContent = "執行 10,000 次實驗"; }
+      });
+      $("sim-prompt-btn").addEventListener("click", () => {
+        const box = $("sim-prompt-box");
+        $("sim-prompt-text").textContent = `我剛用 Python 做了 10,000 次「${C.SIMULATIONS[curSim].title}」實驗：\n結果：${$("sim-console").textContent}\n請用高中生聽得懂的方式推導理論值，並檢查與我的模擬是否吻合。`;
+        box.hidden = !box.hidden;
+      });
+      $("sim-copy-prompt").addEventListener("click", () => { navigator.clipboard.writeText($("sim-prompt-text").textContent); showToast("已複製反查 Prompt！"); });
+      if (slide.qa) mountQABlock($("sim-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 21. LIST INDEXER + SLICING BLADE + METHODS
+    if (slide.layout === "index-slice") {
+      const SONGS = ["七里香", "Super Shy", "Cruel Summer", "晴天", "Idol"];
+      const SLICE_ARR = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+      const SLICE_MODES = [
+        { expr: "lst[0:4]", idxs: [0, 1, 2, 3], desc: "從索引 0 切到 3（終點 4 不包含）→ [10, 20, 30, 40]" },
+        { expr: "lst[2:7]", idxs: [2, 3, 4, 5, 6], desc: "切出中段索引 2～6 → [30, 40, 50, 60, 70]" },
+        { expr: "lst[::2]", idxs: [0, 2, 4, 6, 8], desc: "步長 2 代表每隔一格取一個 → [10, 30, 50, 70, 90]" },
+        { expr: "lst[-3:]", idxs: [7, 8, 9], desc: "從倒數第 3 個切到結尾 → [80, 90, 100]" },
+        { expr: "lst[::-1]", idxs: [9, 8, 7, 6, 5, 4, 3, 2, 1, 0], desc: "步長 -1 一行反轉整條清單（檢查迴文 s == s[::-1] 也靠這招！）" },
+      ];
+      body.innerHTML = `
+        <div class="concept-svg-wrap">${DIAG.render("list-methods")}</div>
+        <div class="split-2">
+          <div class="w-card">
+            <div class="card-h">0-based 雙向索引條：點擊任一首歌查看正向與倒數索引！</div>
+            <div class="array-strip" id="idx-strip"></div>
+            <div style="font-family:var(--font-mono);font-size:13px;font-weight:800;color:var(--coral);margin:6px 0;" id="idx-out">點上方歌曲卡片，體會「第 1 首 ＝ 索引 0」！</div>
+            <div class="photo-card" style="margin-top:auto;"><img src="/assets/studio-list-dict-shelf.jpg" alt="有序收納格與鑰匙標籤玻璃罐" style="height:126px;" /></div>
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;">
+            <div>
+              <div class="card-h">互動切片刀 <code>lst[起點:終點:間隔]</code></div>
+              <div class="pill-bar" id="sl-tabs" style="margin-top:6px;">
+                ${SLICE_MODES.map((m, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-sl="${i}">${esc(m.expr)}</button>`).join("")}
+              </div>
+              <div class="array-strip" id="sl-strip"></div>
+              <div style="font-family:var(--font-mono);font-size:13px;font-weight:800;color:var(--violet);margin:6px 0;" id="sl-expr"></div>
+              <p id="sl-desc" style="font-weight:700;"></p>
+            </div>
+            <div id="sl-quiz"></div>
+          </div>
+        </div>`;
+      $("idx-strip").innerHTML = SONGS.map((s, i) => `<button type="button" class="array-cell" data-ii="${i}" style="cursor:pointer;"><div class="array-idx">[${i}] / [${i - SONGS.length}]</div><div class="array-val" style="font-size:13px;">${s}</div></button>`).join("");
+      $("idx-strip").querySelectorAll(".array-cell").forEach((cell) =>
+        cell.addEventListener("click", () => {
+          const i = Number(cell.dataset.ii);
+          $("idx-strip").querySelectorAll(".array-cell").forEach((c, idx) => c.classList.toggle("active", idx === i));
+          $("idx-out").textContent = `songs[${i}] == songs[${i - SONGS.length}] == "${SONGS[i]}"`;
+        }),
+      );
+      const drawSl = (mi) => {
+        const m = SLICE_MODES[mi];
+        body.querySelectorAll("#sl-tabs .pill-btn").forEach((b, i) => b.classList.toggle("active", i === mi));
+        const hit = new Set(m.idxs);
+        $("sl-strip").innerHTML = SLICE_ARR.map((v, i) => `<div class="array-cell ${hit.has(i) ? "active" : ""}" style="flex:1 1 48px;opacity:${hit.has(i) ? 1 : 0.38};padding:6px 3px;"><div class="array-idx">[${i}]</div><div class="array-val" style="font-size:13.5px;">${v}</div></div>`).join("");
+        $("sl-expr").textContent = `${m.expr} → ${JSON.stringify(m.idxs.map((i) => SLICE_ARR[i]))}`;
+        $("sl-desc").textContent = m.desc;
+      };
+      body.querySelectorAll("#sl-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => drawSl(Number(b.dataset.sl))));
+      drawSl(0);
+      if (slide.quizKey) mountInlineQuiz($("sl-quiz"), slide.quizKey, uid);
+      return;
+    }
+
+    // 22. 2D MATRIX + DICTIONARY + MAP PIPELINE
+    if (slide.layout === "matrix-dict") {
+      const MAT = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+      body.innerHTML = `
+        <div class="concept-svg-wrap">${DIAG.render("dict-map")}</div>
+        <div class="split-2">
+          <div class="w-card">
+            <div class="card-h">互動二維矩陣：點擊任一格觀察 <code>arr[row][col]</code></div>
+            <div class="mat-grid" id="mat2d-grid"></div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:900;color:var(--coral);text-align:center;margin-top:6px;" id="mat2d-out"></div>
+            <p style="font-size:12.5px;text-align:center;margin-top:4px;">口訣：先選「第幾列 (row)」、再選「第幾欄 (col)」，通通從 0 數起！</p>
+          </div>
+          <div id="md-quiz"></div>
+        </div>`;
+      let mr = 1, mc = 2;
+      const drawM = () => {
+        let html = `<div style="font-size:11px;font-weight:800;color:var(--muted);padding-top:8px;text-align:center;">r \\ c</div>`;
+        for (let c = 0; c < 3; c++) html += `<div style="font-size:11.5px;font-weight:800;color:var(--violet);padding-top:8px;text-align:center;">col ${c}</div>`;
+        for (let r = 0; r < 3; r++) {
+          html += `<div style="font-size:11.5px;font-weight:800;color:var(--coral);padding-top:10px;text-align:center;">row ${r}</div>`;
+          for (let c = 0; c < 3; c++) {
+            const cls = r === mr && c === mc ? "picked" : r === mr || c === mc ? "rc-glow" : "";
+            html += `<button type="button" class="mat-cell ${cls}" data-r="${r}" data-c="${c}">${MAT[r][c]}</button>`;
+          }
+        }
+        $("mat2d-grid").innerHTML = html;
+        $("mat2d-out").textContent = `arr[${mr}][${mc}] == ${MAT[mr][mc]}（第 ${mr} 列、第 ${mc} 欄）`;
+        $("mat2d-grid").querySelectorAll(".mat-cell").forEach((btn) =>
+          btn.addEventListener("click", () => { mr = Number(btn.dataset.r); mc = Number(btn.dataset.c); drawM(); }),
+        );
+      };
+      drawM();
+      if (slide.quizKey) mountInlineQuiz($("md-quiz"), slide.quizKey, uid);
+      return;
+    }
+
+    // 23. SELECTION SORT ARENA
+    if (slide.layout === "selection-sort") {
+      const INIT = [172, 158, 169, 152, 165, 160];
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="photo-card tall">
+            <img src="/assets/knight-sort-search.jpg" alt="彩虹漸層木柱排序與對半切木球" />
+            <div class="photo-card-body">
+              <div class="card-h">選擇排序法（Selection Sort）兩步驟重複！</div>
+              <p>① 從「還沒排好的人」全部比過、找出最矮；② 把他交換固定到最前面，剩下的人繼續比下一輪！</p>
+            </div>
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;">
+            <div>
+              <div class="card-h">互動擂台賽：把身高 <code>[172, 158, 169, 152, 165, 160]</code> 由矮排到高！</div>
+              <div class="sort-stage" id="sel-stage" style="margin-top:8px;"></div>
+              <p id="sel-log" style="margin-top:9px;font-weight:800;color:var(--ink);"></p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="sel-next">下一輪擂台賽</button>
+              <button type="button" class="btn btn-sm" id="sel-reset">重新打亂</button>
+            </div>
+          </div>
+        </div>`;
+      let arr = [...INIT], done = 0;
+      const drawSel = (hi, msg) => {
+        $("sel-stage").innerHTML = arr.map((v, i) => {
+          const h = Math.round(((v - 140) / 38) * 118 + 26);
+          const cls = i < done ? "sorted" : i === hi ? "min-pick" : "";
+          return `<div class="sort-bar ${cls}" style="height:${h}px;">${v}</div>`;
+        }).join("");
+        $("sel-log").textContent = msg;
+      };
+      $("sel-next").addEventListener("click", () => {
+        if (done >= arr.length) { drawSel(-1, "全部 6 位同學由矮到高排好座位了！（選擇排序完成！）"); return; }
+        let minIdx = done;
+        for (let j = done + 1; j < arr.length; j++) if (arr[j] < arr[minIdx]) minIdx = j;
+        const picked = arr[minIdx];
+        [arr[done], arr[minIdx]] = [arr[minIdx], arr[done]];
+        done += 1;
+        drawSel(done - 1, `第 ${done} 輪擂台賽：找到最矮 ${picked} cm，固定至第 ${done} 格！`);
+      });
+      $("sel-reset").addEventListener("click", () => { arr = [...INIT]; done = 0; drawSel(-1, "按「下一輪擂台賽」，看每輪如何把最矮固定到前面！"); });
+      drawSel(-1, "按「下一輪擂台賽」，看每輪如何把最矮固定到前面！");
+      return;
+    }
+
+    // 24. ANTI-CHEAT BINARY SEARCH MIND READER
+    if (slide.layout === "mind-reader") {
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;"><span class="role-chip teach">第 <span id="mr-step">1</span> / 10 步</span><button type="button" class="btn btn-sm" id="mr-reset">重玩一局</button></div>
+              <div style="text-align:center;margin:10px 0 4px;">
+                <div style="font-size:12px;color:var(--muted);font-weight:800;">請心裡想一個 1～1000 的數字，電腦猜：</div>
+                <div class="grad-text" style="font-family:var(--font-display);font-size:50px;font-weight:900;line-height:1.1;" id="mr-guess">500</div>
+              </div>
+              <div class="range-bar-wrap"><div class="range-bar-active" id="mr-bar" style="left:0%;width:100%;"></div></div>
+              <div style="font-size:12.5px;color:var(--muted);font-weight:700;">鎖定範圍：<span id="mr-range">1 ～ 1000</span>（剩 <span id="mr-rem">1000</span> 個）</div>
+              <div class="btn-row" style="justify-content:center;">
+                <button type="button" class="btn btn-sm" id="mr-big">實際更大</button>
+                <button type="button" class="btn btn-sm btn-mint" id="mr-hit">猜中了！</button>
+                <button type="button" class="btn btn-sm" id="mr-small">實際更小</button>
+              </div>
+            </div>
+            <div id="mr-status" style="margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--surface-warm);font-size:12.5px;font-weight:800;">試試故意說謊矛盾，看電腦如何立刻用 low &gt; high 抓包！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="photo-card"><img src="/assets/s2-loops-radar.jpg" alt="同心圓二分搜尋對半切模型" style="height:125px;" /></div>
+            <div id="mr-quiz" style="flex:1;"></div>
+          </div>
+        </div>`;
+      let low = 1, high = 1000, step = 1, over = false;
+      const updMR = (msg) => {
+        const rem = Math.max(0, high - low + 1);
+        const mid = Math.floor((low + high) / 2);
+        $("mr-step").textContent = step;
+        $("mr-guess").textContent = rem > 0 ? mid : "BUG!";
+        $("mr-range").textContent = rem > 0 ? `${low} ～ ${high}` : "空集合（邏輯矛盾！）";
+        $("mr-rem").textContent = rem;
+        $("mr-bar").style.left = `${((low - 1) / 1000) * 100}%`;
+        $("mr-bar").style.width = `${(rem / 1000) * 100}%`;
+        if (msg) $("mr-status").textContent = msg;
+        ["mr-big", "mr-hit", "mr-small"].forEach((id) => { $(id).disabled = over; });
+      };
+      const ans = (dir) => {
+        if (over) return;
+        const mid = Math.floor((low + high) / 2);
+        if (dir === "hit") { over = true; fireConfetti(); updMR(`第 ${step} 步鎖定 ${mid}！1,000 範圍永遠不超過 10 步！`); return; }
+        if (dir === "big") low = mid + 1; else high = mid - 1;
+        if (low > high) { over = true; updMR(`抓包說謊！low (${low}) > high (${high})，區間變空集合，剛剛有人偷改答案！`); return; }
+        step += 1;
+        updMR(`切掉一半！剩下 ${high - low + 1} 個可能，改猜 ${Math.floor((low + high) / 2)}。`);
+      };
+      $("mr-big").addEventListener("click", () => ans("big"));
+      $("mr-small").addEventListener("click", () => ans("small"));
+      $("mr-hit").addEventListener("click", () => ans("hit"));
+      $("mr-reset").addEventListener("click", () => { low = 1; high = 1000; step = 1; over = false; updMR("新局開始！心裡想一個 1～1000 的整數！"); });
+      updMR();
+      if (slide.quizKey) mountInlineQuiz($("mr-quiz"), slide.quizKey, uid);
+      return;
+    }
+
+    // 25. AI CRASH LAB + BUG DETECTIVE
+    if (slide.layout === "ai-crash") {
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card">
+            <div class="card-h">實測一份 AI 考前排程草稿（點下方兩顆測試鍵引爆漏洞！）</div>
+            ${renderCodeStatic(C.BUGGY_PLANNER || "")}
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-primary" id="crash-zero">測試 1：剩 0 天 (直接當機!)</button>
+              <button type="button" class="btn btn-sm btn-amber" id="crash-over">測試 2：1 天讀 22hr (難度寫反!)</button>
+            </div>
+            <div class="console-box" id="crash-con">按下上方測試鍵，親眼見證未經審查的 AI 程式如何翻車！</div>
+          </div>
+          <div id="crash-bug"></div>
+        </div>`;
+      const runCrash = async (extra) => {
+        const con = $("crash-con");
+        con.classList.remove("has-error");
+        con.textContent = "執行中…";
+        try {
+          const res = await runPythonScript(`${C.BUGGY_PLANNER}\n${extra}`);
+          if (res.error) { con.classList.add("has-error"); con.textContent = friendlyPyError(res.error); }
+          else con.textContent = res.stdout.trim() + "\n[審查警報] 1 天排 22 小時不睡覺，且最難數學竟然比歷史少讀 5 倍！";
+        } catch (e) { con.classList.add("has-error"); con.textContent = e.message; }
+      };
+      $("crash-zero").addEventListener("click", () => runCrash('make_plan([("Math", 5), ("Eng", 3)], 0, 12)'));
+      $("crash-over").addEventListener("click", () => runCrash('make_plan([("Math", 5), ("History", 1)], 1, 22)'));
+      mountBugDetective($("crash-bug"), "s40", uid);
+      return;
+    }
+
+    // 26. CAPSTONE BLUEPRINT PLANNER (On-screen, saved to D1 state.qa!)
+    if (slide.layout === "capstone-blueprint") {
+      body.innerHTML = `
+        <div class="pill-bar" id="bp-tabs">
+          <button type="button" class="pill-btn active" data-s3="study">智慧考前排程儀表板</button>
+          <button type="button" class="pill-btn" data-s3="music">2D 音樂能量星圖</button>
+          <button type="button" class="pill-btn" data-s3="essay">英文 Essay 詞彙診斷</button>
+          <button type="button" class="pill-btn" data-s3="pwd">密碼安全體檢儀</button>
+        </div>
+        <div class="split-2">
+          <div class="w-card">
+            <div class="form-field"><label for="cap-title">1. 我的專題名稱</label><input class="text-input" id="cap-title" /></div>
+            <div class="form-field"><label for="cap-problem">2. 想解決的真實痛點（Problem Finding）</label><textarea class="text-area" id="cap-problem"></textarea></div>
+            <div class="form-field"><label for="cap-ai-plan">3. 人機分工：哪塊我親手寫？哪塊帶架構請 AI 擴充？</label><textarea class="text-area" id="cap-ai-plan" placeholder="例：check_input 防呆與核心排序由我手寫，圖表配色與文字建議請 AI 擴充。"></textarea></div>
+          </div>
+          <div class="w-card violet">
+            <div class="card-h">4. 寫下 3 條驗收標準（Reward Function，自動存於雲端）</div>
+            <div class="form-field"><label for="cap-r1">標準 1（防呆與異常保護）</label><input class="text-input" id="cap-r1" /></div>
+            <div class="form-field"><label for="cap-r2">標準 2（核心邏輯與人性上限）</label><input class="text-input" id="cap-r2" /></div>
+            <div class="form-field"><label for="cap-r3">標準 3（輸出視覺化與使用者體驗）</label><input class="text-input" id="cap-r3" /></div>
+            <p style="font-size:12px;color:var(--mint);font-weight:800;margin-top:auto;">填完會自動同步至雲端紀錄，下一頁立刻在視覺化舞台編寫與展示！</p>
+          </div>
+        </div>`;
+      const fields = [
+        ["cap-title", "cap_title", "專題名稱"],
+        ["cap-problem", "cap_problem", "專題痛點定義"],
+        ["cap-ai-plan", "cap_ai_plan", "專題人機分工規劃"],
+        ["cap-r1", "cap_r1", "驗收標準 1"],
+        ["cap-r2", "cap_r2", "驗收標準 2"],
+        ["cap-r3", "cap_r3", "驗收標準 3"],
+      ];
+      const fillPreset = (k, force) => {
+        body.querySelectorAll("#bp-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.s3 === k));
+        const p = C.S3_PRESETS[k];
+        if (!p) return;
+        if (force || !state.qa.cap_title?.text) {
+          $("cap-title").value = p.title;
+          $("cap-problem").value = p.problem;
+          $("cap-r1").value = p.r1;
+          $("cap-r2").value = p.r2;
+          $("cap-r3").value = p.r3;
+          fields.forEach(([domId, qaKey, lbl]) => {
+            if ($(domId).value) recordQA(qaKey, uid, lbl, $(domId).value);
+          });
+        }
+      };
+      fields.forEach(([domId, qaKey, lbl]) => {
+        const el = $(domId);
+        if (state.qa[qaKey]?.text) el.value = state.qa[qaKey].text;
+        el.addEventListener("input", () => recordQA(qaKey, uid, lbl, el.value));
+      });
+      body.querySelectorAll("#bp-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => fillPreset(b.dataset.s3, true)));
+      fillPreset("study", false);
+      return;
+    }
+
+    // 27. CAPSTONE VISUAL MINI-APP STAGE (Study / 2D Music Starmap / Essay / Password)
+    if (slide.layout === "capstone-stage") {
+      body.innerHTML = `
+        <div class="pill-bar" id="s3-tabs">
+          <button type="button" class="pill-btn active" data-s3="study">智慧考前排程</button>
+          <button type="button" class="pill-btn" data-s3="music">2D 音樂能量星圖</button>
+          <button type="button" class="pill-btn" data-s3="essay">Essay 詞彙診斷</button>
+          <button type="button" class="pill-btn" data-s3="pwd">密碼安全體檢</button>
+        </div>
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;">
+            <textarea class="code-input" id="s3-cm-ta"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="s3-run-btn">執行並渲染視覺 App</button>
+              <button type="button" class="btn btn-sm btn-mint" id="s3-build-btn">AI 擴充 Prompt</button>
+              <button type="button" class="btn btn-sm btn-amber" id="s3-audit-btn">魔鬼審查 Prompt</button>
+            </div>
+            <div class="prompt-box" id="s3-prompt-box" hidden><div style="display:flex;justify-content:space-between;"><strong id="s3-prompt-lbl">Prompt</strong><button type="button" class="btn btn-sm" id="s3-copy-btn">複製</button></div><pre id="s3-prompt-txt"></pre></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="preview-card" id="s3-visual" style="flex:1;overflow-y:auto;">
+              <span class="preview-badge">VISUAL MINI-APP STAGE</span>
+              <h3 style="margin:4px 0;">按下左側「執行並渲染視覺 App」！</h3>
+              <p>右側將即時渲染長條圖、2D 音樂能量星圖、Essay 詞彙診斷或密碼安全體檢卡片！</p>
+            </div>
+            <div class="console-box" id="s3-con" style="margin-top:0;">終端機輸出與防呆攔截訊息會顯示在這裡。</div>
+          </div>
+        </div>`;
+      let curS3 = "study";
+      const ed = mountCodeMirror($("s3-cm-ta"), C.S3_PRESETS?.study?.code || "");
+      const loadS3 = (k) => {
+        curS3 = k;
+        body.querySelectorAll("#s3-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.s3 === k));
+        ed.set(C.S3_PRESETS[k].code);
+        $("s3-prompt-box").hidden = true;
+      };
+      body.querySelectorAll("#s3-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => loadS3(b.dataset.s3)));
+      $("s3-run-btn").addEventListener("click", async () => {
+        const btn = $("s3-run-btn"), con = $("s3-con"), vis = $("s3-visual");
+        btn.disabled = true; btn.textContent = "渲染中…"; con.classList.remove("has-error");
+        try {
+          const res = await runPythonScript(ed.get());
+          if (res.error) { con.classList.add("has-error"); con.textContent = friendlyPyError(res.error); }
+          else {
+            const clean = [];
+            res.stdout.trim().split("\n").forEach((l) => {
+              if (l.startsWith("__APP_CARD__")) {
+                const c = JSON.parse(l.slice("__APP_CARD__".length));
+                const viz = c.kind === "starmap" ? renderStarmapSVG(c.me, c.songs) : renderBarsHTML(c.title, c.items || []);
+                vis.innerHTML = `<span class="preview-badge">${esc(c.badge)}</span><h3 style="margin:3px 0 8px;font-size:17px;">${esc(c.title)}</h3>${viz}<div style="margin-top:8px;padding:8px 10px;border-radius:9px;font-size:12.5px;font-weight:800;background:${c.overload ? "var(--coral-soft)" : "var(--mint-soft)"};color:${c.overload ? "var(--coral)" : "var(--mint)"};">${esc(c.alert)}</div>`;
+              } else clean.push(l);
+            });
+            con.textContent = clean.join("\n") || "> 視覺化渲染成功！";
+            fireConfetti();
+          }
+        } catch (e) { con.classList.add("has-error"); con.textContent = e.message; }
+        finally { btn.disabled = false; btn.textContent = "執行並渲染視覺 App"; }
+      });
+      const showP = (mode) => {
+        const t = state.qa.cap_title?.text || C.S3_PRESETS[curS3].title;
+        const r = [state.qa.cap_r1?.text, state.qa.cap_r2?.text, state.qa.cap_r3?.text].filter(Boolean).join(" / ");
+        $("s3-prompt-lbl").textContent = mode === "build" ? "Step 3：帶三模組架構請 AI 擴充功能" : "Step 4：魔鬼程式碼審查 Prompt";
+        $("s3-prompt-txt").textContent =
+          mode === "build"
+            ? `我已完成「${t}」核心三模組（check_input / solve_core / render_card），驗收標準：${r || "防呆、正確邏輯、視覺化"}。\n請保持三模組與 __APP_CARD__ 介面不變，新增 1 個亮點功能並列出 3 個邊界測試案例。`
+            : `請擔任嚴格工程師，幫我審查以下「${t}」程式碼：\n1. 故意找出 3 組會讓它當機或產生沉默 Bug 的極端輸入。\n2. 逐條給出具體修改建議。\n\n\`\`\`python\n${ed.get()}\n\`\`\``;
+        $("s3-prompt-box").hidden = false;
+      };
+      $("s3-build-btn").addEventListener("click", () => showP("build"));
+      $("s3-audit-btn").addEventListener("click", () => showP("audit"));
+      $("s3-copy-btn").addEventListener("click", () => { navigator.clipboard.writeText($("s3-prompt-txt").textContent); showToast("已複製 Prompt！"); });
+      return;
+    }
+
+    // 28. DEVIL ATTACK CARDS + BEFORE-VS-AFTER REFLECTION
+    if (slide.layout === "attack-reflect") {
+      const beforeText = (state.qa.qa_before?.text || "").trim() || "（尚未在開場動機頁填寫出發點想法）";
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13.5px;">8 張魔鬼邊界測試卡（隨機抽 2 張實測你的作品！）</strong>
+              <button type="button" class="btn btn-sm btn-amber" id="draw-atk-btn">隨機抽 2 張</button>
+            </div>
+            <div class="split-even" id="atk-grid" style="gap:7px;">
+              ${(C.ATTACK_CARDS || [])
+                .map((a, i) => `<div class="attack-card" data-ai="${i}"><div style="font-size:10px;font-weight:800;color:var(--coral);">${esc(a.num)}</div><div style="font-size:13px;font-weight:800;margin:2px 0;">${esc(a.title)}</div><div style="font-size:11.5px;color:var(--ink-secondary);">${esc(a.target)} → ${esc(a.check)}</div></div>`)
+                .join("")}
+            </div>
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div class="card-h">思維蛻變前後對照（出發點 vs. 現在的你）</div>
+              <div style="padding:9px 11px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:12.8px;margin-bottom:8px;">
+                <strong>開場時的出發點想法：</strong><span style="color:var(--ink-secondary);">${esc(beforeText)}</span>
+              </div>
+              <div id="ar-qa"></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="ar-export-html">下載離線個人複習手冊 (.html)</button>
+              <a href="/assignments" class="btn btn-mint" style="text-decoration:none;">前往課後作業與 AI 協作 →</a>
+            </div>
+          </div>
+        </div>`;
+      $("draw-atk-btn").addEventListener("click", () => {
+        const idxs = (C.ATTACK_CARDS || []).map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 2);
+        body.querySelectorAll(".attack-card").forEach((el, i) => el.classList.toggle("highlighted", idxs.includes(i)));
+        showToast(`抽中 ${C.ATTACK_CARDS[idxs[0]].num} 與 ${C.ATTACK_CARDS[idxs[1]].num}！`);
+      });
+      if (slide.qa) mountQABlock($("ar-qa"), slide.qa, uid);
+      $("ar-export-html").addEventListener("click", exportOfflineHandbook);
+      return;
+    }
+
+    // 29. BEBRAS SLIDE (Single or Tabbed Pair + Photo + Reasoning Note)
+    if (slide.layout === "bebras") {
+      if (Array.isArray(slide.bebrasIds) && slide.bebrasIds.length > 1) {
+        body.innerHTML = `
+          <div class="pill-bar" id="beb-tabs">
+            ${slide.bebrasIds
+              .map((bid, i) => {
+                const p = (PB.BEBRAS_PUZZLES || []).find((x) => x.id === bid);
+                return `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-bid="${bid}">${esc(p ? p.title : bid)}</button>`;
+              })
+              .join("")}
+          </div>
+          <div id="beb-box" style="flex:1;"></div>`;
+        const showB = (bid) => {
+          body.querySelectorAll("#beb-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.bid === bid));
+          mountBebrasBox($("beb-box"), bid, uid);
+        };
+        body.querySelectorAll("#beb-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showB(b.dataset.bid)));
+        showB(slide.bebrasIds[0]);
+      } else if (slide.image) {
+        body.innerHTML = `
+          <div class="split-2">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="photo-card tall">
+                <img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" />
+                <div class="photo-card-body">
+                  <div class="card-h">${esc(slide.photoTitle || "運算思維實戰解題")}</div>
+                  <p>${slide.photoDesc || ""}</p>
+                </div>
+              </div>
+              ${slide.fill ? `<div id="beb-fill"></div>` : ""}
+            </div>
+            <div id="beb-box"></div>
+          </div>`;
+        mountBebrasBox($("beb-box"), slide.bebrasId, uid);
+        if (slide.fill) mountFillBlock($("beb-fill"), slide.fill, uid);
+      } else {
+        body.innerHTML = `<div id="beb-box" style="flex:1;"></div>${slide.fill ? `<div id="beb-fill"></div>` : ""}`;
+        mountBebrasBox($("beb-box"), slide.bebrasId, uid);
+        if (slide.fill) mountFillBlock($("beb-fill"), slide.fill, uid);
+      }
+      return;
+    }
+
+    // 30. FILL + QA INTERACTIVE COMPUTER WORKBENCH (Replaces Paper Worksheets!)
+    if (slide.layout === "fill-lab") {
+      body.innerHTML = `
+        ${slide.diagram ? `<div class="concept-svg-wrap">${DIAG.render(slide.diagram)}</div>` : ""}
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${slide.image ? `<div class="photo-card"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:142px;" /></div>` : ""}
+            ${(slide.cards || []).map((c) => `<div class="w-card ${esc(c.tone || "")}" style="padding:11px 14px;"><div class="card-h">${c.title}</div><p>${c.body}</p></div>`).join("")}
+            <div id="fl-fill-1"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${slide.fill2 ? `<div id="fl-fill-2"></div>` : ""}
+            ${slide.quizKey ? `<div id="fl-quiz"></div>` : ""}
+            ${slide.qa ? `<div id="fl-qa"></div>` : ""}
+          </div>
+        </div>`;
+      if (slide.fill) mountFillBlock($("fl-fill-1"), slide.fill, uid);
+      if (slide.fill2) mountFillBlock($("fl-fill-2"), slide.fill2, uid);
+      if (slide.quizKey) mountInlineQuiz($("fl-quiz"), slide.quizKey, uid);
+      if (slide.qa) mountQABlock($("fl-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 31. INTEGRATED MCQ DECK (All 32 Reading MCQs!)
+    if (slide.layout === "mcq-deck") {
+      mountMCQDeck(body, slide);
+      return;
+    }
+
+    // 32. INTEGRATED PYTHON CODING DOJO (All 31 Pyodide Auto-Graded Drills!)
+    if (slide.layout === "code-dojo") {
+      mountCodeDojo(body, slide);
+      return;
+    }
+  }
+
+  // ===== Sidebar & Progress Tracking =====
+  function slideCategory(s) {
+    if (s.layout === "fill-lab" || s.fill || s.qa || s.layout === "capstone-blueprint" || s.layout === "attack-reflect") return "fillqa";
+    if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
+    if (["music-synth", "magic-studio", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
+    return "concept";
+  }
+
+  function isSlideCompleted(s) {
+    if (s.layout === "mcq-deck" && Array.isArray(s.readingIds)) {
+      return s.readingIds.length > 0 && s.readingIds.every((id) => state.checks[id]?.correct);
+    }
+    if (s.layout === "code-dojo" && Array.isArray(s.drillIds)) {
+      return s.drillIds.length > 0 && s.drillIds.every((id) => state.labs[id]?.passed);
+    }
+    if (s.layout === "bebras") {
+      const ids = s.bebrasIds || (s.bebrasId ? [s.bebrasId] : []);
+      return ids.length > 0 && ids.every((id) => state.bebras[id]?.correct);
+    }
+    if (s.fill && state.fills[s.fill.id]?.passed) return true;
+    if (s.quizKey && state.checks[`q_${s.quizKey}`]?.correct) return true;
+    if (s.qa && String(state.qa[s.qa.id]?.text || "").trim().length >= 4) return true;
+    return false;
+  }
+
+  function buildSidebar() {
+    const nav = $("sidebar-nav");
+    if (!nav) return;
+    const units = global.LP_COURSE.getUnits();
+    let html = "";
+    for (const u of units) {
+      const uSlides = allSlides.filter((s) => s._unitId === u.id);
+      const prog = global.LP_COURSE.computeUnitProgress(u, state);
+      html += `<div class="nav-group">
+        <div class="nav-group-title">
+          <span>${esc(u.shortTitle || u.title)}</span>
+          <span class="nav-group-pct">${prog.pct}%</span>
+        </div>`;
+      for (const s of uSlides) {
+        const cat = slideCategory(s);
+        const done = isSlideCompleted(s);
+        const dotCls = cat === "lab" ? "project" : cat === "quiz" ? "quiz" : cat === "fillqa" ? "student" : "";
+        html += `<button type="button" class="nav-item ${s._globalIdx === currentIdx ? "active" : ""} ${done ? "done" : ""}" data-gidx="${s._globalIdx}" data-cat="${cat}">
+          <span class="nav-num">${String(s._globalIdx + 1).padStart(2, "0")}</span>
+          <span>${esc(s.navTitle || s.title.replace(/<[^>]+>/g, ""))}</span>
+          <span class="nav-role-dot ${dotCls}"></span>
+        </button>`;
+      }
+      html += `</div>`;
+    }
+    nav.innerHTML = html;
+    applySidebarFilter();
+    nav.querySelectorAll(".nav-item").forEach((b) =>
+      b.addEventListener("click", () => {
+        goToSlide(Number(b.dataset.gidx));
+        $("deck-sidebar").classList.remove("open");
+      }),
+    );
+  }
+
+  function applySidebarFilter() {
+    document.querySelectorAll("#sidebar-nav .nav-item").forEach((item) => {
+      const c = item.dataset.cat;
+      const show = activeFilter === "all" || c === activeFilter;
+      item.classList.toggle("hidden-by-filter", !show);
+    });
+  }
+
+  function updateProgressUI() {
+    const overall = global.LP_COURSE.computeOverallProgress(state);
+    if ($("sidebar-prog-pct")) $("sidebar-prog-pct").textContent = `${overall.overallPct}%`;
+    if ($("sidebar-prog-fill")) $("sidebar-prog-fill").style.width = `${overall.overallPct}%`;
+    if ($("hud-xp-pill")) $("hud-xp-pill").textContent = `${overall.done} / ${overall.total} 完成`;
+    // Update group pcts and checkmarks cleanly
+    buildSidebar();
+  }
+
+  function goToSlide(idx) {
+    if (!allSlides.length) return;
+    const safe = Math.max(0, Math.min(allSlides.length - 1, idx));
+    currentIdx = safe;
+    state.lastSlide = safe;
+    try {
+      const u = new URL(global.location.href);
+      u.searchParams.set("s", String(safe + 1));
+      history.replaceState(null, "", u.pathname + u.search);
+    } catch {}
+    renderCurrentSlide();
+    const total = allSlides.length;
+    if ($("slide-counter")) $("slide-counter").textContent = `第 ${safe + 1} / ${total} 頁`;
+    if ($("hud-counter")) $("hud-counter").textContent = `${safe + 1} / ${total}`;
+    if ($("prev-slide-btn")) $("prev-slide-btn").disabled = safe === 0;
+    if ($("next-slide-btn")) $("next-slide-btn").disabled = safe === total - 1;
+    if ($("hud-prev-btn")) $("hud-prev-btn").disabled = safe === 0;
+    if ($("hud-next-btn")) $("hud-next-btn").disabled = safe === total - 1;
+    document.querySelectorAll("#sidebar-nav .nav-item").forEach((b) => {
+      const hit = Number(b.dataset.gidx) === safe;
+      b.classList.toggle("active", hit);
+      if (hit) b.scrollIntoView({ block: "nearest" });
+    });
+    global.scrollTo({ top: 0, behavior: "instant" });
+    persistState(false);
+  }
+
+  // ===== Progress, Wrong-Book & Offline HTML Review Handbook Modal =====
+  function openProgressModal() {
+    const overall = global.LP_COURSE.computeOverallProgress(state);
+    const modal = $("progress-modal");
+    $("pm-ring").style.setProperty("--pct", String(overall.overallPct));
+    $("pm-pct").textContent = `${overall.overallPct}%`;
+    $("pm-summary").textContent = `已完成 ${overall.done} / ${overall.total} 項互動練習（選擇識讀 ${overall.checksDone}/${overall.checksTotal} · 電腦填空 ${overall.fillsDone}/${overall.fillsTotal} · 思考問答 ${overall.qaDone}/${overall.qaTotal} · Bebras ${overall.bebrasDone}/${overall.bebrasTotal} · Python 實作 ${overall.labsDone}/${overall.labsTotal}）`;
+
+    const wrongEl = $("pm-wrong-list");
+    if (!state.wrongBook.length) {
+      wrongEl.innerHTML = `<p style="margin:0;font-size:13px;color:var(--mint);font-weight:700;">目前沒有待複習的錯題，繼續保持！</p>`;
+    } else {
+      wrongEl.innerHTML = state.wrongBook
+        .map((qid) => {
+          const rec = state.checks[qid] || {};
+          return `<div class="wrong-jump-item">
+            <span>${esc(rec.title || qid)}</span>
+            <button type="button" class="btn btn-sm btn-primary" data-jump-q="${esc(qid)}">跳到此題複習 →</button>
+          </div>`;
+        })
+        .join("");
+      wrongEl.querySelectorAll("[data-jump-q]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const qid = btn.dataset.jumpQ;
+          const targetIdx = allSlides.findIndex(
+            (s) =>
+              (Array.isArray(s.readingIds) && s.readingIds.includes(qid)) ||
+              `q_${s.quizKey}` === qid ||
+              `bug_${s.bugKey}` === qid,
+          );
+          modal.hidden = true;
+          if (targetIdx >= 0) goToSlide(targetIdx);
+        }),
+      );
+    }
+    modal.hidden = false;
+  }
+
+  function exportOfflineHandbook() {
+    const userName = cloudUser?.displayName || "學員";
+    const overall = global.LP_COURSE.computeOverallProgress(state);
+    const qaHtml = Object.entries(state.qa || {})
+      .filter(([, r]) => r && String(r.text || "").trim())
+      .map(([, r]) => `<div class="box"><strong>${esc(r.title)}</strong><p style="white-space:pre-wrap;">${esc(r.text)}</p></div>`)
+      .join("");
+    const fillHtml = Object.entries(state.fills || {})
+      .map(([, r]) => `<div class="box"><strong>${esc(r.title)}</strong>（${r.passed ? "全對" : esc(r.scoreText || "填答中")}）：<code>${esc(JSON.stringify(r.answers || {}))}</code></div>`)
+      .join("");
+    const labHtml = Object.entries(state.labs || {})
+      .filter(([, r]) => r && r.code)
+      .map(([, r]) => `<div class="box"><strong>${esc(r.title)}</strong>（${r.passed ? "PASS" : "草稿"}）<pre>${esc(r.code)}</pre></div>`)
+      .join("");
+    const guidesHtml = (PB.CHAPTER_GUIDES || [])
+      .map((g) => `<div class="box"><h3>${esc(g.title)}</h3><p>${esc(g.summary)}</p><p style="color:#c2410c;"><strong>核心口訣：</strong>${esc(g.keyRule)}</p></div>`)
+      .join("");
+
+    const doc = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>${esc(userName)} 的 Python 運算思維複習手冊</title>
+<style>body{font-family:"Noto Sans TC",sans-serif;max-width:920px;margin:28px auto;padding:0 18px;background:#fffaf4;color:#221f33;line-height:1.7}h1,h2{color:#c93326}.box{background:#fff;border:1px solid #e6dccf;border-radius:14px;padding:14px 16px;margin-bottom:12px}pre{background:#201e30;color:#f7f4ff;padding:12px;border-radius:10px;overflow-x:auto;font-size:12.5px}</style></head>
+<body><h1>Telearn 得能教育｜${esc(userName)} 的離線個人複習手冊</h1>
+<p>匯出時間：${new Date().toLocaleString("zh-TW")} ｜ 互動總完成度：<strong>${overall.overallPct}%</strong>（${overall.done} / ${overall.total}）</p>
+<h2>一、我的電腦思考問答與專題藍圖</h2>${qaHtml || "<p>尚無問答紀錄。</p>"}
+<h2>二、我的電腦互動填空紀錄</h2>${fillHtml || "<p>尚無填空紀錄。</p>"}
+<h2>三、我親手寫過的 Python 實作程式碼</h2>${labHtml || "<p>尚無實作紀錄。</p>"}
+<h2>四、核心觀念總整理</h2>${guidesHtml}
+</body></html>`;
+    const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Telearn_Python_Review_${new Date().toISOString().slice(0, 10)}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("已下載離線精裝複習手冊 (.html)！");
+  }
+
+  // ===== Fullscreen & Keyboard =====
+  function togglePresentMode(force) {
+    const want = typeof force === "boolean" ? force : !document.body.classList.contains("present-mode");
+    document.body.classList.toggle("present-mode", want);
+    if ($("present-toggle")) $("present-toggle").classList.toggle("active", want);
+    if (want) {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    setTimeout(() => activeEditors.forEach((cm) => cm.refresh()), 80);
+  }
+
+  // ===== Boot =====
+  async function boot() {
+    allSlides = global.LP_COURSE.getAllSlides();
+
+    // Wire UI buttons
+    $("prev-slide-btn").addEventListener("click", () => goToSlide(currentIdx - 1));
+    $("next-slide-btn").addEventListener("click", () => goToSlide(currentIdx + 1));
+    $("hud-prev-btn").addEventListener("click", () => goToSlide(currentIdx - 1));
+    $("hud-next-btn").addEventListener("click", () => goToSlide(currentIdx + 1));
+    $("sidebar-toggle").addEventListener("click", () => $("deck-sidebar").classList.toggle("open"));
+    $("present-toggle").addEventListener("click", () => togglePresentMode());
+    $("hud-exit-btn").addEventListener("click", () => togglePresentMode(false));
+    $("progress-modal-btn").addEventListener("click", openProgressModal);
+    $("pm-close-btn").addEventListener("click", () => { $("progress-modal").hidden = true; });
+    $("progress-modal").addEventListener("click", (e) => { if (e.target === $("progress-modal")) $("progress-modal").hidden = true; });
+    $("pm-export-html").addEventListener("click", exportOfflineHandbook);
+    $("pm-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `telearn-python-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已匯出 JSON 進度備份！");
+    });
+
+    $("teacher-toggle").addEventListener("click", (e) => {
+      teacherMode = !teacherMode;
+      document.body.classList.toggle("teacher-mode", teacherMode);
+      e.currentTarget.classList.toggle("active", teacherMode);
+      renderCurrentSlide();
+    });
+
+    document.querySelectorAll("#role-filter-bar .filter-pill").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll("#role-filter-bar .filter-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        applySidebarFilter();
+      }),
+    );
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && document.body.classList.contains("present-mode")) {
+        document.body.classList.remove("present-mode");
+        $("present-toggle").classList.remove("active");
+      }
+      setTimeout(() => activeEditors.forEach((cm) => cm.refresh()), 80);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const active = document.activeElement;
+      const tag = active ? active.tagName : "";
+      const inEditor = tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || (active && active.closest && active.closest(".CodeMirror"));
+      if (e.key === "Escape" && document.body.classList.contains("present-mode")) { togglePresentMode(false); return; }
+      if (e.key === "Escape" && !$("progress-modal").hidden) { $("progress-modal").hidden = true; return; }
+      if (inEditor) return;
+      if (e.key === "ArrowRight") goToSlide(currentIdx + 1);
+      else if (e.key === "ArrowLeft") goToSlide(currentIdx - 1);
+      else if (e.key === "f" || e.key === "F") { e.preventDefault(); togglePresentMode(); }
+    });
+
+    // Cloud Auth & Session Sync
+    if (global.LPShell) {
+      const { capabilities, session } = await global.LPShell.init();
+      if (capabilities.available && session.authenticated) {
+        cloudUser = session.user;
+        isInstructor = Boolean(session.isInstructor);
+        const uChip = $("deck-user-chip");
+        if (uChip && cloudUser) {
+          uChip.hidden = false;
+          const initials = (cloudUser.displayName || cloudUser.email || "TL").trim().slice(0, 2).toUpperCase();
+          uChip.innerHTML = `<span class="user-chip-avatar">${esc(initials)}</span><span>${esc(cloudUser.displayName || cloudUser.email)}</span>`;
+        }
+        if ($("deck-logout-btn")) {
+          $("deck-logout-btn").hidden = false;
+          $("deck-logout-btn").addEventListener("click", () => global.LPShell.signOut());
+        }
+        if (isInstructor) {
+          if ($("deck-teacher-link")) $("deck-teacher-link").hidden = false;
+          if ($("teacher-toggle")) $("teacher-toggle").hidden = false;
+        }
+        let localS = null;
+        try {
+          const raw = localStorage.getItem(storeKey());
+          if (raw) localS = JSON.parse(raw);
+        } catch {}
+        state = mergeIncomingState(localS, session.state);
+        setSyncPill("", `雲端已同步 (v${session.revision || 0})`);
+      } else {
+        try {
+          const raw = localStorage.getItem(storeKey());
+          if (raw) state = mergeIncomingState(JSON.parse(raw), null);
+        } catch {}
+        setSyncPill("", "本機離線模式");
+      }
+    }
+
+    // Determine initial slide from URL (?s=, ?unit=, ?id=) or saved lastSlide
+    const params = new URLSearchParams(global.location.search);
+    let startIdx = Number(state.lastSlide || 0);
+    if (params.has("s")) {
+      const n = Number(params.get("s"));
+      if (Number.isFinite(n) && n >= 1) startIdx = n - 1;
+    } else if (params.get("id") || params.get("unit")) {
+      const targetUnit = params.get("id") || params.get("unit");
+      const found = allSlides.findIndex((s) => s._unitId === targetUnit);
+      if (found >= 0) startIdx = found;
+    }
+
+    buildSidebar();
+    goToSlide(startIdx);
+    if (typeof global.loadPyodide === "function") ensurePyodide().catch(() => {});
+  }
+
+  global.addEventListener("DOMContentLoaded", boot);
+})(window);

@@ -221,7 +221,7 @@
     if (e.key === SIGNOUT_BROADCAST_KEY) {
       const page = document.body?.dataset?.page || "";
       if (page !== "account" && page !== "privacy") {
-        global.location.href = "/account.html?signedOut=1";
+        global.location.href = "/account?signedOut=1";
       } else {
         init(true);
       }
@@ -235,13 +235,11 @@
     const u = sessionData.user;
     const approved = sessionData.authenticated && sessionData.accessStatus === "approved";
     const isInst = sessionData.isInstructor;
-    const allowSlides = isInst || Boolean(capabilities.allowStudentSlides || sessionData.settings?.allowStudentSlides);
 
     const links = [];
     if (isInst || approved) {
-      links.push({ href: "/course", label: "課程地圖", key: "course" });
+      links.push({ href: "/course", label: "互動投影片", key: "course" });
       links.push({ href: "/assignments", label: "課後作業與 AI 協作", key: "assignments" });
-      links.push({ href: "/handouts", label: "圖文學習單", key: "handouts" });
       if (isInst) {
         links.push({ href: "/teacher/", label: "講師管理後台", key: "teacher", teacher: true });
       }
@@ -322,7 +320,7 @@
     foot.className = "lp-footer";
     foot.innerHTML = `
       <span>Telearn 得能教育 · learn-python.telearn.best · Cloudflare D1 雲端課程平台</span>
-      <span><a href="/account.html">帳號中心</a> · <a href="/privacy.html">隱私權與資料保護</a></span>
+      <span><a href="/account">帳號中心</a> · <a href="/privacy">隱私權與資料保護</a></span>
     `;
   }
 

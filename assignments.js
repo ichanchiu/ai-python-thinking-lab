@@ -11,10 +11,10 @@
   let cloudUser = null;
   let syncTimer = null;
   let lastStdout = "";
-  let state = { version: 2, checks: {}, bebras: {}, labs: {}, assignments: {}, wrongBook: [] };
+  let state = { version: 3, xp: 0, lastSlide: 0, checks: {}, fills: {}, qa: {}, bebras: {}, labs: {}, assignments: {}, wrongBook: [] };
 
   function storeKey() {
-    return cloudUser ? `telearn_lp_v2_${cloudUser.userId}` : "telearn_lp_v2_guest";
+    return cloudUser ? `telearn_lp_v3_${cloudUser.userId}` : "telearn_lp_v3_guest";
   }
 
   async function ensurePyodide() {
@@ -68,7 +68,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
     const overall = window.LP_COURSE.computeOverallProgress(state);
     const payload = {
       ...state,
-      version: 2,
+      version: 3,
       overallPct: overall.overallPct,
       totalCatalogItems: overall.total,
       units: overall.units,
@@ -162,7 +162,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
           <h2 style="margin:0 0 6px;font-size:22px;">${esc(hw.title)}</h2>
           <p style="margin:0;font-size:14px;color:var(--lp-ink-soft);">${esc(hw.summary)}</p>
         </div>
-        <a href="/workshop?id=${encodeURIComponent(activeUnit.id)}" class="lp-btn lp-btn-secondary lp-btn-sm">回到本主題投影片複習</a>
+        <a href="/course?unit=${encodeURIComponent(activeUnit.id)}" class="lp-btn lp-btn-secondary lp-btn-sm">回到對應投影片複習</a>
       </div>
 
       <div class="ws-info-card sky" style="margin-bottom:14px;">
@@ -339,8 +339,12 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
     } catch {}
     const cloudS = session.state || {};
     state = {
-      version: 2,
+      version: 3,
+      xp: Math.max(Number(cloudS.xp || 0), Number(localS.xp || 0)),
+      lastSlide: Number(cloudS.lastSlide ?? localS.lastSlide ?? 0),
       checks: { ...(cloudS.checks || cloudS.reading || {}), ...(localS.checks || {}) },
+      fills: { ...(cloudS.fills || {}), ...(localS.fills || {}) },
+      qa: { ...(cloudS.qa || {}), ...(localS.qa || {}) },
       bebras: { ...(cloudS.bebras || {}), ...(localS.bebras || {}) },
       labs: { ...(cloudS.labs || cloudS.drills || {}), ...(localS.labs || {}) },
       assignments: { ...(cloudS.assignments || {}), ...(localS.assignments || {}) },

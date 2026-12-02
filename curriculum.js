@@ -236,7 +236,7 @@ print("__DEMO_PWD__" + json.dumps({"pwd": PASSWORD, "len": len(PASSWORD), "pool"
     /* Slide 07 —  print(), Escape chars & ASCII Pyramid (NO def!) */
     d07a: {
       slide: 7, label: "任務 1｜print 與跳脫字元",
-      title: "讓電腦開口說出帶雙引號的句子！（對應 經典題）",
+      title: "讓電腦開口說出帶雙引號的句子！",
       desc: "練習用 <code>print()</code> 搭配跳脫字元 <code>\\\"</code> 或單引號包雙引號，把 <code>quote</code> 設成完全一致的字串：<code>Snail is \"handsome.\"</code> 並印出來！",
       hint: "可以寫 quote = 'Snail is \"handsome.\"' 或 quote = \"Snail is \\\"handsome.\\\"\"，再 print(quote)！",
       starter: `# 請把 quote 設成：Snail is "handsome."（注意裡面的雙引號與句點！）
@@ -538,7 +538,7 @@ def sgn(x):
     d22a: {
       slide: 22, label: "任務 1｜range 範圍奇數和",
       title: "用 for + range 算出從 a 到 b（含頭尾）之間所有奇數的總和！",
-      desc: "經典 ZeroJudge c022 題型：給整數 <code>a</code>、<code>b</code>，用 <code>for x in range(a, b + 1)</code> 把所有 <code>x % 2 == 1</code> 加總回傳！",
+      desc: "給定整數 <code>a</code>、<code>b</code>，用 <code>for x in range(a, b + 1)</code> 把所有 <code>x % 2 == 1</code> 加總回傳！",
       hint: "total = 0; for x in range(a, b + 1): if x % 2 == 1: total += x; return total",
       starter: `def odd_sum(a, b):
     total = 0
@@ -732,7 +732,7 @@ def is_palindrome(word):
     d31c: {
       slide: 31, label: "任務 3｜split + map(int) 切一行數字",
       title: "將空白隔開的數字字串 \"10 45 20 88\" 一行轉整數並找最大與總和！",
-      desc: "模擬 ZeroJudge 輸入！用 <code>list(map(int, line.split()))</code> 轉成整數清單，回傳 <code>(總和, 最大值)</code>！",
+      desc: "讀取空白分隔的一整列數字！用 <code>list(map(int, line.split()))</code> 轉成整數清單，回傳 <code>(總和, 最大值)</code>！",
       hint: "nums = list(map(int, line.split())); return (sum(nums), max(nums))",
       starter: `def parse_line_stats(line):
     # 把 "10 45 20 88" 轉成整數清單，回傳 (總和, 最大值)

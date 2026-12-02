@@ -1,248 +1,136 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>課程地圖｜Telearn 得能教育 運算思維 × Python × AI 學院</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/platform.css?v=2">
-  <style>
-    .cm-hero {
-      display: grid;
-      grid-template-columns: 1.35fr 0.85fr;
-      gap: 24px;
-      align-items: center;
-      background: linear-gradient(135deg, #ffffff 0%, #fff6ea 52%, #f4eeff 100%);
-      border: 1px solid var(--lp-border);
-      border-radius: 22px;
-      padding: 28px 30px;
-      box-shadow: var(--lp-shadow);
-      margin-bottom: 22px;
-    }
-    .cm-hero h1 { margin: 0 0 8px; font-size: 28px; font-weight: 900; line-height: 1.25; }
-    .cm-hero p { margin: 0 0 16px; color: var(--lp-ink-soft); font-size: 14.5px; }
-    .cm-instructor-strip {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 13px;
-      border-radius: 12px;
-      background: #fff0ed;
-      border: 1px solid #f4c3bc;
-      color: #b53424;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-    .cm-ring-card {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--lp-border);
-      border-radius: 18px;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-    .cm-ring {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      background: conic-gradient(var(--lp-coral) calc(var(--pct, 0) * 1%), #f1e8dc 0);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .cm-ring span {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 18px;
-      color: var(--lp-coral);
-    }
-    .cm-units-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-      margin-bottom: 26px;
-    }
-    .cm-unit-card {
-      background: #fff;
-      border: 1px solid var(--lp-border);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: var(--lp-shadow);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.16s, box-shadow 0.16s;
-    }
-    .cm-unit-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(84, 52, 26, 0.11); }
-    .cm-unit-banner {
-      position: relative;
-      height: 148px;
-      overflow: hidden;
-      background: var(--lp-surface-soft);
-    }
-    .cm-unit-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cm-unit-badge {
-      position: absolute;
-      left: 14px;
-      top: 12px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: rgba(255, 251, 245, 0.94);
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--lp-ink);
-      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-    }
-    .cm-unit-pct {
-      position: absolute;
-      right: 14px;
-      top: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(31, 27, 36, 0.78);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 800;
-      font-family: var(--lp-mono);
-    }
-    .cm-unit-body {
-      padding: 18px 20px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-    }
-    .cm-unit-body h2 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.35; }
-    .cm-unit-body p { margin: 0; font-size: 13.5px; color: var(--lp-ink-soft); }
-    .cm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .cm-tag {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--lp-surface-soft);
-      border: 1px solid var(--lp-border);
-      color: var(--lp-ink-soft);
-    }
-    .cm-prog-track { height: 7px; border-radius: 999px; background: #f2eae0; overflow: hidden; }
-    .cm-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--lp-coral), var(--lp-plum)); }
-    .cm-unit-foot {
-      margin-top: auto;
-      padding-top: 8px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .cm-review-card {
-      background: linear-gradient(135deg, #fffdf9 0%, #f5f0ff 100%);
-      border: 1.5px solid #ddd0f8;
-      border-radius: 20px;
-      padding: 22px 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    @media (max-width: 860px) {
-      .cm-hero, .cm-units-grid { grid-template-columns: 1fr; }
-    }
-  </style>
-  <script defer src="/course-shell.js?v=2"></script>
-  <script defer src="/units/catalog.js?v=1"></script>
-  <script defer src="/units/w01.js?v=1"></script>
-  <script defer src="/units/w02.js?v=1"></script>
-  <script defer src="/units/w03.js?v=1"></script>
-  <script defer src="/units/w04.js?v=1"></script>
-  <script defer src="/units/w05.js?v=1"></script>
-  <script defer src="/units/w06.js?v=1"></script>
-  <script defer src="/course.js?v=1"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title>Telearn 得能教育｜運算思維 × Python × AI 互動投影片學院</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
+  <link rel="stylesheet" href="/styles.css?v=15" />
+  <link rel="stylesheet" href="/deck.css?v=1" />
 </head>
 <body data-page="course">
-  <header id="lp-shell-header"></header>
+  <canvas id="confetti-canvas"></canvas>
 
-  <main class="lp-main" style="max-width:1180px;">
-    <section class="cm-hero">
-      <div>
-        <div class="cm-instructor-strip" id="cm-instructor-strip" hidden>
-          <span>講師檢視模式：你正在以完整課程視角瀏覽所有投影片與練習</span>
-          <a href="/teacher/" style="color:#b53424;text-decoration:underline;">前往講師管理後台 →</a>
-        </div>
-        <p class="lp-eyebrow">TELEARN COMPUTATIONAL THINKING × PYTHON × AI</p>
-        <h1>歡迎回來，<span id="cm-user-name">探索者</span>！從真實問題出發學寫程式。</h1>
-        <p>每一個主題工作坊都結合了「深層觀念圖解」、「互動模擬器」、「投影片即時練習（自動雲端存檔）」與獨立的「課後作業 × AI 協作審查」。未來也將持續擴充更多進階實戰主題！</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a href="/workshop" class="lp-btn lp-btn-primary" id="cm-continue-btn">開始／繼續互動工作坊 →</a>
-          <a href="/assignments" class="lp-btn lp-btn-plum">課後作業與 AI 協作中心</a>
-          <a href="/handouts" target="_blank" rel="noopener" class="lp-btn lp-btn-secondary">紙本圖文學習單</a>
-        </div>
-      </div>
-      <div class="cm-ring-card">
-        <div class="cm-ring" id="cm-overall-ring" style="--pct:0;"><span id="cm-overall-pct">0%</span></div>
-        <div>
-          <small style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--lp-ink-muted);">CLOUD SYNC PROGRESS</small>
-          <h2 style="margin:3px 0 4px;font-size:18px;" id="cm-done-label">已完成 0 項投影片練習</h2>
-          <p style="margin:0;font-size:12.5px;color:var(--lp-ink-soft);" id="cm-sync-note">正在同步雲端紀錄...</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="lp-stat-grid" aria-label="個人學習摘要">
-      <article class="lp-stat-card">
-        <span>已開放主題工作坊</span>
-        <b id="cm-stat-units">—</b>
-        <small>持續擴充模組架構</small>
-      </article>
-      <article class="lp-stat-card">
-        <span>投影片練習通過</span>
-        <b id="cm-stat-exercises" style="color:var(--lp-mint);">0 / 0</b>
-        <small>含識讀、思考挑戰與實作</small>
-      </article>
-      <article class="lp-stat-card">
-        <span>待複習錯題</span>
-        <b id="cm-stat-wrong" style="color:var(--lp-coral);">0</b>
-        <small>答對後自動從錯題移除</small>
-      </article>
-      <article class="lp-stat-card">
-        <span>課後作業雲端收據</span>
-        <b id="cm-stat-subs" style="color:var(--lp-plum);">0 筆</b>
-        <small><a href="/assignments">查看批閱與回饋 →</a></small>
-      </article>
-    </section>
-
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-      <div>
-        <p class="lp-eyebrow">INTERACTIVE WORKSHOPS · ALL PRACTICE ON SLIDES</p>
-        <h2 style="margin:0;font-size:22px;font-weight:900;">主題互動工作坊（點擊直接進入投影片學習與實作）</h2>
-      </div>
-      <span class="lp-badge google">支援全螢幕投影 (F) 與雲端自動存檔</span>
+  <!-- ===== Unified Sunlit Top Bar (Both Students & Instructors Share This View) ===== -->
+  <header class="deck-topbar">
+    <div class="deck-top-left">
+      <button type="button" class="icon-btn sidebar-toggle-btn" id="sidebar-toggle">目錄</button>
+      <a href="/course" class="brand-mark" style="text-decoration:none;">
+        <span class="brand-orb">TL</span>
+        <span>Telearn 得能教育</span>
+      </a>
+      <a href="/course" class="deck-nav-link active">互動投影片</a>
+      <a href="/assignments" class="deck-nav-link">課後作業與 AI 協作</a>
+      <a href="/teacher/" class="deck-nav-link teacher-pill" id="deck-teacher-link" hidden>講師管理後台</a>
+      <span class="hud-pill py-status" id="pyodide-status">
+        <span class="dot"></span>
+        <span id="pyodide-status-text">Python 待命</span>
+      </span>
     </div>
+    <div class="deck-top-right">
+      <span class="sync-pill" id="deck-sync-pill">雲端同步就緒</span>
+      <button type="button" class="icon-btn" id="progress-modal-btn">
+        <span id="hud-xp-pill">進度與複習</span>
+      </button>
+      <button type="button" class="icon-btn" id="teacher-toggle" hidden>教師引導與解答</button>
+      <button type="button" class="icon-btn" id="present-toggle" title="快捷鍵 F 切換全螢幕投影">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        全螢幕 (F)
+      </button>
+      <span class="user-chip-mini" id="deck-user-chip" hidden></span>
+      <button type="button" class="icon-btn" id="deck-logout-btn" hidden style="color:#c93326;">登出</button>
+    </div>
+  </header>
 
-    <section class="cm-units-grid" id="cm-units-grid"></section>
-
-    <section class="cm-review-card">
-      <div>
-        <p class="lp-eyebrow">OFFLINE HOME REVIEW</p>
-        <h3 style="margin:0 0 4px;font-size:19px;">把你在投影片上寫的所有筆記與程式碼打包帶回家複習</h3>
-        <p style="margin:0;font-size:13.5px;color:var(--lp-ink-soft);">一鍵匯出離線精裝複習手冊（`.html`），免網路也能隨時複習觀念重點、逐行解析、思考筆記與親手寫過的 Python 作品！</p>
+  <div class="deck-shell">
+    <!-- ===== Continuous Extensible Slide Outline Sidebar (Zero Chapter Numbers!) ===== -->
+    <aside class="deck-sidebar" id="deck-sidebar" aria-label="課程探索目錄">
+      <div class="quest-summary">
+        <div class="quest-row"><span>整體互動完成度</span><span id="sidebar-prog-pct">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="sidebar-prog-fill"></div></div>
+        <div class="filter-pills" id="role-filter-bar">
+          <button type="button" class="filter-pill active" data-filter="all">全部</button>
+          <button type="button" class="filter-pill" data-filter="fillqa">填空問答</button>
+          <button type="button" class="filter-pill" data-filter="quiz">選擇題庫</button>
+          <button type="button" class="filter-pill" data-filter="lab">程式實作</button>
+        </div>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="lp-btn lp-btn-primary" id="cm-export-html">下載離線複習手冊 (.html)</button>
-        <button type="button" class="lp-btn lp-btn-secondary" id="cm-export-json">備份進度檔 (.json)</button>
-      </div>
-    </section>
-  </main>
+      <nav id="sidebar-nav"></nav>
+    </aside>
 
-  <footer id="lp-shell-footer"></footer>
+    <!-- ===== Unified Interactive Slide Stage ===== -->
+    <main class="deck-stage-wrap">
+      <article class="deck-slide-card" id="deck-stage"></article>
+
+      <div class="slide-footer">
+        <button type="button" class="btn" id="prev-slide-btn">← 上一頁</button>
+        <span class="slide-counter" id="slide-counter">第 1 / 1 頁</span>
+        <button type="button" class="btn btn-primary" id="next-slide-btn">下一頁 →</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating HUD in Fullscreen Projection Mode -->
+  <div class="present-hud">
+    <button type="button" class="btn btn-sm" id="hud-prev-btn">←</button>
+    <span class="present-hud-counter" id="hud-counter">1 / 1</span>
+    <button type="button" class="btn btn-sm btn-primary" id="hud-next-btn">→</button>
+    <button type="button" class="btn btn-sm" id="hud-exit-btn">退出全螢幕 (Esc)</button>
+  </div>
+
+  <!-- Progress, Wrong-Book & Offline Review Modal -->
+  <div class="modal-backdrop" id="progress-modal" hidden>
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:20px;font-weight:900;">我的學習進度、錯題複習與離線備份</h2>
+        <button type="button" class="btn btn-sm" id="pm-close-btn">關閉</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#fff5ec,#f4eeff);border:1px solid var(--line-strong);margin-bottom:16px;flex-wrap:wrap;">
+        <div class="modal-ring" id="pm-ring" style="--pct:0;"><span id="pm-pct">0%</span></div>
+        <div style="flex:1;min-width:220px;">
+          <strong style="font-size:15px;">全站雲端自動存檔（不需紙本學習單）</strong>
+          <p id="pm-summary" style="margin:5px 0 0;font-size:13px;color:var(--ink-secondary);"></p>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <strong style="font-size:14px;display:block;margin-bottom:8px;">待複習錯題本（答對後自動移除）</strong>
+        <div id="pm-wrong-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--line-strong);">
+        <button type="button" class="btn btn-primary" id="pm-export-html">下載離線個人複習手冊 (.html)</button>
+        <button type="button" class="btn" id="pm-export-json">備份進度檔 (.json)</button>
+        <a href="/assignments" class="btn btn-mint" style="text-decoration:none;margin-left:auto;">前往課後作業與 AI 協作 →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Core Interactive Engines -->
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js" defer></script>
+  <script src="/course-shell.js?v=3" defer></script>
+  <script src="/highlight.js?v=15" defer></script>
+  <script src="/curriculum.js?v=15" defer></script>
+  <script src="/practice_bank.js?v=15" defer></script>
+  <script src="/deck-diagrams.js?v=1" defer></script>
+
+  <!-- Extensible Modular Curriculum Deck (Add new units/*.js scripts anytime!) -->
+  <script src="/units/catalog.js?v=2" defer></script>
+  <script src="/units/w01.js?v=2" defer></script>
+  <script src="/units/w02.js?v=2" defer></script>
+  <script src="/units/w03.js?v=2" defer></script>
+  <script src="/units/w04.js?v=2" defer></script>
+  <script src="/units/w05.js?v=2" defer></script>
+  <script src="/units/w06.js?v=2" defer></script>
+  <script src="/deck-engine.js?v=1" defer></script>
 </body>
 </html>

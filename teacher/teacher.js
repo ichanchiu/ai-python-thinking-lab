@@ -169,7 +169,7 @@
           <td>${statusBadge(u)}</td>
           <td><strong style="color:var(--lp-plum);font-size:15px;">${p.masteryPct ?? 0}%</strong></td>
           <td style="font-family:var(--lp-mono);font-size:12px;">
-            識讀 ${p.readingCorrect ?? 0} · 思考 ${p.bebrasDone ?? 0} · 實作 ${p.drillsPassed ?? 0}
+            選擇 ${p.readingCorrect ?? 0} · 填空 ${p.fillsPassed ?? 0} · 問答 ${p.qaAnswered ?? 0} · 實作 ${p.drillsPassed ?? 0}
           </td>
           <td><strong>${u.submissionCount ?? 0}</strong> 筆</td>
           <td style="font-size:12px;color:var(--lp-ink-soft);">${fmtTime(u.stateUpdatedAt || u.lastSeenAt)}</td>
@@ -266,7 +266,7 @@
       const p = data.progress || {};
       const state = data.state || {};
       $("insp-title").textContent = `${st.displayName}${st.studentId ? ` (${st.studentId})` : ""}`;
-      $("insp-sub").textContent = `${st.username || st.email} ｜ 總完成度 ${p.masteryPct}% ｜ 投影片識讀 ${p.readingCorrect} 題 ｜ 思考挑戰 ${p.bebrasDone} 題 ｜ 實作通關 ${p.drillsPassed} 關`;
+      $("insp-sub").textContent = `${st.username || st.email} ｜ 總完成度 ${p.masteryPct}% ｜ 選擇 ${p.readingCorrect ?? 0} ｜ 填空 ${p.fillsPassed ?? 0} ｜ 問答 ${p.qaAnswered ?? 0} ｜ 思考 ${p.bebrasDone ?? 0} ｜ 實作 ${p.drillsPassed ?? 0}`;
 
       // Formal Homework & AI Collaboration Submissions
       const subsHtml = (data.submissions || []).length
@@ -317,16 +317,44 @@
             .join("")
         : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚未填寫思考挑戰筆記。</p>`;
 
+      const qaEntries = Object.entries(state.qa || {}).filter(([, rec]) => rec && String(rec.text || "").trim());
+      const qaHtml = qaEntries.length
+        ? qaEntries
+            .map(
+              ([qk, rec]) => `<div style="padding:9px 12px;border-radius:10px;background:#f5f8ff;border:1px solid #d7e4fb;margin-bottom:8px;font-size:13px;">
+                <strong>${esc(rec.title || qk)}：</strong>
+                <div style="margin-top:3px;white-space:pre-wrap;color:var(--lp-ink-soft);">${esc(rec.text)}</div>
+              </div>`,
+            )
+            .join("")
+        : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚未填寫電腦思考問答。</p>`;
+
+      const fillEntries = Object.entries(state.fills || {});
+      const fillsHtml = fillEntries.length
+        ? fillEntries
+            .map(
+              ([fk, rec]) => `<div style="padding:8px 11px;border-radius:10px;background:#fffaf2;border:1px solid #f0dec2;margin-bottom:8px;font-size:12.5px;">
+                <span class="lp-badge ${rec.passed ? "approved" : "pending"}">${rec.passed ? "全對" : esc(rec.scoreText || "填答中")}</span>
+                <strong style="margin-left:6px;">${esc(rec.title || fk)}</strong>
+              </div>`,
+            )
+            .join("")
+        : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚無電腦互動填空紀錄。</p>`;
+
       $("insp-body").innerHTML = `
         <div class="t-grid-2" style="margin-bottom:14px;">
           <div>
             <h3 style="margin:0 0 8px;font-size:15px;">課後作業與 AI 協作審查紀錄</h3>
             ${subsHtml}
-            <h3 style="margin:14px 0 8px;font-size:15px;">投影片思考挑戰筆記</h3>
+            <h3 style="margin:14px 0 8px;font-size:15px;">投影片思考問答與專題藍圖</h3>
+            ${qaHtml}
+            <h3 style="margin:14px 0 8px;font-size:15px;">Bebras 思考挑戰筆記</h3>
             ${notesHtml}
           </div>
           <div>
-            <h3 style="margin:0 0 8px;font-size:15px;">待加強錯題清單</h3>
+            <h3 style="margin:0 0 8px;font-size:15px;">電腦互動填空完成狀況</h3>
+            ${fillsHtml}
+            <h3 style="margin:14px 0 8px;font-size:15px;">待加強錯題清單</h3>
             <p style="font-size:13px;color:var(--lp-coral);font-family:var(--lp-mono);margin:0 0 14px;">${(state.wrongBook || []).length ? esc(state.wrongBook.join(", ")) : "目前零錯題！"}</p>
             <h3 style="margin:0 0 8px;font-size:15px;">投影片 Python 實作程式碼（近期紀錄）</h3>
             ${labsHtml}
@@ -468,8 +496,12 @@
       if (!window.confirm("確定要清除這台電腦瀏覽器上的本機示範進度嗎？（不會影響任何學生的雲端資料）")) return;
       try {
         const u = LPShell.getSession().user;
-        if (u) localStorage.removeItem(`telearn_lp_v2_${u.userId}`);
+        if (u) {
+          localStorage.removeItem(`telearn_lp_v2_${u.userId}`);
+          localStorage.removeItem(`telearn_lp_v3_${u.userId}`);
+        }
         localStorage.removeItem("telearn_lp_v2_guest");
+        localStorage.removeItem("telearn_lp_v3_guest");
       } catch {}
       LPShell.toast("已重置本機示範快取。");
     });

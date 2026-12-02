@@ -170,8 +170,19 @@ export async function onRequest(context) {
       return withPrivateHeaders(res);
     }
 
-    // Legacy /deck or /index.html redirects cleanly into unified /course (or /workshop)
-    if (pathname === "/deck" || pathname === "/deck.html" || pathname === "/index.html") {
+    // Legacy /deck, /workshop, /student, /handouts, /index.html all redirect cleanly into unified /course slides
+    const LEGACY_REDIRECTS = new Set([
+      "/deck",
+      "/deck.html",
+      "/index.html",
+      "/workshop",
+      "/workshop.html",
+      "/student",
+      "/student.html",
+      "/handouts",
+      "/handouts.html",
+    ]);
+    if (LEGACY_REDIRECTS.has(pathname)) {
       if (!user) {
         if (wantsHtml(context.request)) {
           return redirectTo(context.request, "/account", { access: "signin_required", return: "/course" });
@@ -181,7 +192,12 @@ export async function onRequest(context) {
       if (!isInstructor && access !== "approved") {
         return redirectTo(context.request, "/register");
       }
-      return redirectTo(context.request, "/course");
+      const reqUrl = new URL(context.request.url);
+      const fwd = {};
+      for (const k of ["id", "unit", "s"]) {
+        if (reqUrl.searchParams.has(k)) fwd[k] = reqUrl.searchParams.get(k);
+      }
+      return redirectTo(context.request, "/course", fwd);
     }
 
     // Protected course pages (/course, /workshop, /assignments, /handouts, /student) & course JS

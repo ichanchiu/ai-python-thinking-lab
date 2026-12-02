@@ -10,15 +10,15 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/platform.css?v=2">
   <link rel="stylesheet" href="/teacher/teacher.css?v=2">
-  <script defer src="/course-shell.js?v=2"></script>
-  <script defer src="/units/catalog.js?v=1"></script>
-  <script defer src="/units/w01.js?v=1"></script>
-  <script defer src="/units/w02.js?v=1"></script>
-  <script defer src="/units/w03.js?v=1"></script>
-  <script defer src="/units/w04.js?v=1"></script>
-  <script defer src="/units/w05.js?v=1"></script>
-  <script defer src="/units/w06.js?v=1"></script>
-  <script defer src="/teacher/teacher.js?v=2"></script>
+  <script defer src="/course-shell.js?v=3"></script>
+  <script defer src="/units/catalog.js?v=2"></script>
+  <script defer src="/units/w01.js?v=2"></script>
+  <script defer src="/units/w02.js?v=2"></script>
+  <script defer src="/units/w03.js?v=2"></script>
+  <script defer src="/units/w04.js?v=2"></script>
+  <script defer src="/units/w05.js?v=2"></script>
+  <script defer src="/units/w06.js?v=2"></script>
+  <script defer src="/teacher/teacher.js?v=3"></script>
 </head>
 <body data-page="teacher">
   <header id="lp-shell-header"></header>
@@ -31,11 +31,10 @@
       <div>
         <p class="lp-eyebrow coral">TEACHING ADMIN · INSTRUCTOR ONLY</p>
         <h1>講師管理後台與班級學習儀表板</h1>
-        <p style="margin-bottom:16px;">審核學生帳號申請、檢視全班在投影片上的即時練習脈動（Live Class Pulse）、批閱課後 AI 協作作業，並可隨時切回一般課程視角進行課堂投影教學。</p>
+        <p style="margin-bottom:16px;">審核學生帳號申請、檢視全班在投影片上的即時練習脈動（選擇題、電腦填空、思考問答、Bebras 與 Python 實作）、批閱課後 AI 協作作業，並可隨時切回一般學生視角投影授課。</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a href="/course" class="lp-btn lp-btn-primary">返回課程地圖與互動投影片 →</a>
+          <a href="/course" class="lp-btn lp-btn-primary">進入互動投影片（同學生視角） →</a>
           <a href="/assignments" class="lp-btn lp-btn-plum">檢視課後 AI 作業區</a>
-          <a href="/handouts" target="_blank" rel="noopener" class="lp-btn lp-btn-secondary">圖文學習單</a>
           <a href="/teacher/api/export.csv" class="lp-btn lp-btn-secondary">下載全班 CSV 報表</a>
           <button type="button" class="lp-btn lp-btn-ghost lp-btn-sm" id="btn-reset-local-demo">重置本機示範進度</button>
         </div>
