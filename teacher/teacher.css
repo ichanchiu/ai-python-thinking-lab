@@ -1,0 +1,201 @@
+/* Instructor Console Styles (teacher/index.html) */
+.t-grid-2 {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.t-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.t-panel-head h2 { margin: 2px 0 4px; font-size: 19px; font-weight: 800; }
+.t-panel-head p { margin: 0; font-size: 13px; color: var(--lp-ink-soft); }
+
+.t-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.t-queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: var(--lp-surface-soft);
+  border: 1px solid var(--lp-border);
+}
+.t-queue-item strong { display: block; font-size: 14.5px; }
+.t-queue-item small { display: block; font-size: 12px; color: var(--lp-ink-soft); }
+
+.t-empty {
+  padding: 22px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1.5px dashed var(--lp-border-strong);
+  color: var(--lp-ink-soft);
+  font-size: 13.5px;
+}
+
+/* Cohort Ring & Chapter Bars */
+.t-cohort-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.t-ring {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: conic-gradient(var(--lp-plum) calc(var(--pct, 0) * 1%), #ece5f6 0);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.t-ring span {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--lp-plum);
+}
+
+.t-heatmap {
+  display: grid;
+  gap: 9px;
+}
+.t-heat-row {
+  display: grid;
+  grid-template-columns: 125px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.t-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #f1e9df;
+  overflow: hidden;
+}
+.t-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lp-coral), var(--lp-plum));
+}
+
+/* Toggle Switches */
+.t-toggle-list { display: grid; gap: 11px; margin-bottom: 16px; }
+.t-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--lp-surface-soft);
+  border: 1px solid var(--lp-border);
+}
+.t-toggle-row strong { display: block; font-size: 13.5px; }
+.t-toggle-row small { display: block; font-size: 12px; color: var(--lp-ink-soft); }
+.t-toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--lp-plum);
+  cursor: pointer;
+}
+
+.t-code-banner {
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--lp-plum-soft);
+  border: 1.5px solid #d5c1fb;
+  font-family: var(--lp-mono);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--lp-plum);
+  letter-spacing: 0.08em;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* Live Pulse Grid */
+.t-pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.t-pulse-col {
+  background: var(--lp-surface-soft);
+  border: 1px solid var(--lp-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.t-pulse-col h3 { margin: 0 0 10px; font-size: 14px; color: var(--lp-plum); }
+.t-pulse-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--lp-border);
+  font-size: 12.5px;
+}
+.t-pulse-row:last-child { border-bottom: none; }
+
+/* Roster Table */
+.t-table-wrap { overflow-x: auto; }
+.t-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.t-table th, .t-table td {
+  padding: 11px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--lp-border);
+  vertical-align: middle;
+}
+.t-table th {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--lp-ink-muted);
+  background: var(--lp-surface-soft);
+}
+.t-table tbody tr:hover { background: #fff9f1; }
+
+/* Student Inspector Drawer */
+.t-inspector {
+  margin-top: 20px;
+  border: 2px solid #d8c7fa;
+  background: #fdfbff;
+}
+.t-code-pre {
+  background: #201c2c;
+  color: #f4f1ff;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-family: var(--lp-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  margin: 6px 0 0;
+}
+
+@media (max-width: 920px) {
+  .t-grid-2, .t-pulse-grid { grid-template-columns: 1fr; }
+}

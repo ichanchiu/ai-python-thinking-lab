@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>隱私權與資料保護說明｜Telearn 得能教育</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/platform.css?v=1">
+  <script defer src="/course-shell.js?v=1"></script>
+</head>
+<body data-page="privacy">
+  <header id="lp-shell-header"></header>
+  <main class="lp-main" style="max-width:820px;">
+    <article class="lp-card">
+      <p class="lp-eyebrow">PRIVACY &amp; SECURITY</p>
+      <h1 style="margin:0 0 12px;font-size:26px;">Telearn 得能教育 課程平台隱私與資料保護說明</h1>
+      <p style="color:var(--lp-ink-soft);font-size:14.5px;">
+        本平台（<code>learn-python.telearn.best</code>）專為 Telearn 得能教育運算思維與 Python 課程學員及講師使用，採封閉式授權存取，並設定搜尋引擎禁止索引（<code>noindex, nofollow</code>）。
+      </p>
+      <h2 style="font-size:17px;margin-top:22px;">1. 我們蒐集哪些資料？</h2>
+      <ul style="color:var(--lp-ink-soft);font-size:14px;">
+        <li><strong>課程識別資訊</strong>：您提供的顯示姓名、學號／班級代號，以及驗證後的 Email 或課程帳號。</li>
+        <li><strong>學習進度與作品紀錄</strong>：程式碼識讀答題紀錄、Bebras 思考筆記、Python 練習程式碼、錯題本與正式繳交收據。</li>
+      </ul>
+      <h2 style="font-size:17px;margin-top:20px;">2. 密碼與 Google 登入如何保護？</h2>
+      <ul style="color:var(--lp-ink-soft);font-size:14px;">
+        <li><strong>Google 登入</strong>：僅請求基本 <code>openid email profile</code> 權限並使用 PKCE (S256) 驗證；本平台絕不會取得、查看或儲存您的 Google 密碼或 OAuth 憑證。</li>
+        <li><strong>一般帳號密碼</strong>：所有密碼皆於伺服端透過 Web Crypto <code>PBKDF2-SHA256</code>（100,000 次迭代＋隨機鹽值）單向雜湊後存入 Cloudflare D1，無法還原明文。</li>
+        <li><strong>安全工作階段（Session）</strong>：登入後以 <code>HttpOnly; Secure; SameSite=Lax</code> Cookie 維持連線，資料庫僅存 SHA-256 雜湊摘要；按下登出即立即撤銷。</li>
+      </ul>
+      <h2 style="font-size:17px;margin-top:20px;">3. 誰能看到你的資料？</h2>
+      <p style="color:var(--lp-ink-soft);font-size:14px;">
+        只有您本人與經授權的課程講師可以檢視您的個別學習紀錄；課堂即時脈動（Live Class Pulse）投影僅顯示匿名彙整的答題統計。您隨時可在學生工作台匯出個人離線複習手冊，或聯繫講師協助刪除帳號資料。
+      </p>
+      <div style="margin-top:22px;">
+        <a href="/account.html" class="lp-btn lp-btn-primary lp-btn-sm">返回課程帳號中心</a>
+      </div>
+    </article>
+  </main>
+  <footer id="lp-shell-footer"></footer>
+</body>
+</html>

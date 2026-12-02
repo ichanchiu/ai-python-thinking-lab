@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>課程帳號中心｜Telearn 得能教育 Python × 運算思維 × AI 學院</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/platform.css?v=1">
+  <script defer src="/course-shell.js?v=1"></script>
+  <script defer src="/account.js?v=1"></script>
+</head>
+<body data-page="account">
+  <header id="lp-shell-header"></header>
+
+  <main class="lp-main">
+    <div id="account-banner" class="lp-alert info" hidden></div>
+
+    <section class="lp-hero-card">
+      <div>
+        <p class="lp-eyebrow">TELEARN COURSE ACCOUNT</p>
+        <h1>運算思維 × Python × AI 學院</h1>
+        <p>登入課程帳號後，你的 32 題程式碼識讀、7 題 Bebras 挑戰、31 題 Python 實作、錯題本與正式繳交紀錄都會即時同步到雲端，跨電腦與回家複習無縫銜接。</p>
+      </div>
+      <div class="lp-identity-box" id="identity-card">
+        <div class="lp-avatar" id="identity-avatar">PY</div>
+        <div>
+          <small id="identity-role-label">COURSE IDENTITY</small>
+          <h2 id="identity-name">尚未登入</h2>
+          <p id="identity-email">請使用 Google 帳號或課程帳號密碼登入</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status Bar (visible once signed in or when local mode) -->
+    <section class="lp-status-bar" id="status-bar" hidden>
+      <div>
+        <strong id="status-title">正在檢查帳號狀態...</strong>
+        <p id="status-copy">正在連線課程雲端伺服器。</p>
+      </div>
+      <div class="lp-status-actions">
+        <a class="lp-btn lp-btn-plum" id="btn-enter-teacher" href="/teacher/index.html" hidden>進入講師主控台</a>
+        <a class="lp-btn lp-btn-primary" id="btn-enter-deck" href="/teacher/deck.html" hidden>開啟 54 頁互動投影台</a>
+        <a class="lp-btn lp-btn-primary" id="btn-enter-course" href="/student.html" hidden>進入學生學習工作台</a>
+        <a class="lp-btn lp-btn-secondary" id="btn-go-register" href="/register.html" hidden>前往報到與審核進度</a>
+        <button class="lp-btn lp-btn-secondary" id="btn-recheck" type="button" hidden>重新檢查狀態</button>
+        <button class="lp-btn lp-btn-danger" id="btn-signout" type="button" hidden>登出帳號</button>
+      </div>
+    </section>
+
+    <!-- Signed-out Dual Auth Section -->
+    <section class="lp-auth-grid" id="auth-panels">
+      <!-- Left: Google OAuth Card -->
+      <article class="lp-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
+        <div>
+          <p class="lp-eyebrow">OPTION 1 · GOOGLE SIGN-IN</p>
+          <h2 style="margin:0 0 8px;font-size:21px;">使用 Google 帳號一鍵登入</h2>
+          <p style="margin:0 0 14px;color:var(--lp-ink-soft);font-size:14px;">
+            支援學生與講師直接以 Google 帳號驗證登入。系統採用 PKCE 安全驗證，只記錄已驗證的 Email 與姓名，絕不會取得或儲存你的 Google 密碼。
+          </p>
+          <div id="google-config-note" class="lp-alert warn" hidden>
+            Google OAuth 尚未完成金鑰設定，目前請先使用右側的「一般帳號密碼登入／註冊」；金鑰設定完成後此按鈕將自動啟用。
+          </div>
+        </div>
+        <div>
+          <button type="button" class="lp-btn lp-btn-google lp-btn-full" id="btn-google-signin">
+            <span class="lp-google-badge" aria-hidden="true">G</span>
+            <span>使用 Google 帳號繼續</span>
+          </button>
+          <p style="margin:10px 0 0;font-size:12px;color:var(--lp-ink-muted);">
+            第一次以 Google 登入的學生，系統會引導完成 4 步驟課程報到。<a href="/privacy.html">檢視隱私保護說明</a>
+          </p>
+        </div>
+      </article>
+
+      <!-- Right: Regular Password Login / Signup -->
+      <article class="lp-card">
+        <p class="lp-eyebrow coral">OPTION 2 · ACCOUNT &amp; PASSWORD</p>
+        <div class="lp-tabs" role="tablist" aria-label="一般帳號操作切換">
+          <button type="button" class="lp-tab-btn is-active" id="tab-login" role="tab" aria-selected="true">一般帳號登入</button>
+          <button type="button" class="lp-tab-btn" id="tab-signup" role="tab" aria-selected="false">註冊新學生帳號</button>
+        </div>
+
+        <div id="form-error" class="lp-alert error" hidden></div>
+
+        <!-- Login Form -->
+        <form id="login-form" novalidate>
+          <div class="lp-field">
+            <label for="login-identifier">帳號或 Email</label>
+            <input id="login-identifier" name="identifier" type="text" autocomplete="username" placeholder="例如：alex01 或 student@example.com" required>
+          </div>
+          <div class="lp-field">
+            <label for="login-password">密碼</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼（至少 8 碼）" required>
+          </div>
+          <button type="submit" class="lp-btn lp-btn-primary lp-btn-full" id="btn-login-submit">登入課程平台</button>
+          <p style="margin:10px 0 0;font-size:12px;color:var(--lp-ink-muted);">
+            講師亦可直接使用授權信箱與講師密碼從此登入，系統會自動導向講師主控台。
+          </p>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signup-form" novalidate hidden>
+          <div class="lp-field-row">
+            <div class="lp-field">
+              <label for="signup-name">顯示姓名（課堂稱呼）</label>
+              <input id="signup-name" name="displayName" type="text" placeholder="例如：王小華 或 Alex" required>
+            </div>
+            <div class="lp-field">
+              <label for="signup-sid">學號／班級代號（選填）</label>
+              <input id="signup-sid" name="studentId" type="text" placeholder="例如：G10-01">
+            </div>
+          </div>
+          <div class="lp-field">
+            <label for="signup-identifier">登入帳號或 Email</label>
+            <input id="signup-identifier" name="identifier" type="text" autocomplete="username" placeholder="輸入 Email 或自訂英文數字帳號（如 alex_2026）" required>
+          </div>
+          <div class="lp-field-row">
+            <div class="lp-field">
+              <label for="signup-password">設定密碼（至少 8 碼）</label>
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" placeholder="至少 8 個字元" required>
+            </div>
+            <div class="lp-field">
+              <label for="signup-password2">再次確認密碼</label>
+              <input id="signup-password2" name="password2" type="password" autocomplete="new-password" placeholder="再輸入一次密碼" required>
+            </div>
+          </div>
+          <div class="lp-field" id="signup-code-wrap" hidden>
+            <label for="signup-code">課程代碼（講師提供）</label>
+            <input id="signup-code" name="enrollmentCode" type="text" placeholder="例如：PY-XXXX-XXXX">
+          </div>
+          <button type="submit" class="lp-btn lp-btn-plum lp-btn-full" id="btn-signup-submit">建立學生帳號並報到</button>
+          <p id="signup-approval-hint" style="margin:10px 0 0;font-size:12px;color:var(--lp-ink-muted);">
+            送出後將建立專屬雲端學習紀錄，待講師核准即可進入完整課程。
+          </p>
+        </form>
+      </article>
+    </section>
+
+    <!-- Signed-in Learning Stats & Security Settings -->
+    <section id="signed-in-summary" hidden>
+      <div class="lp-stat-grid">
+        <article class="lp-stat-card">
+          <span>總精熟度</span>
+          <b id="stat-mastery">0%</b>
+          <small>橫跨 7 大核心章節</small>
+        </article>
+        <article class="lp-stat-card">
+          <span>程式碼識讀</span>
+          <b id="stat-reading">0 / 32</b>
+          <small>已答對題數</small>
+        </article>
+        <article class="lp-stat-card">
+          <span>Bebras 運算思考</span>
+          <b id="stat-bebras">0 / 7</b>
+          <small>已完成挑戰</small>
+        </article>
+        <article class="lp-stat-card">
+          <span>Python 實作與繳交</span>
+          <b id="stat-drills">0 / 31</b>
+          <small id="stat-subs">正式收據 0 筆</small>
+        </article>
+      </div>
+
+      <article class="lp-card" style="margin-bottom:20px;">
+        <p class="lp-eyebrow">ACCOUNT SECURITY</p>
+        <h3 style="margin:0 0 6px;font-size:17px;">設定或變更一般登入密碼</h3>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--lp-ink-soft);">
+          即使原本使用 Google 登入，也可以在這裡補設一組一般登入密碼，方便在不同教室電腦快速切換。
+        </p>
+        <form id="change-pw-form" class="lp-field-row" style="align-items:end;">
+          <div class="lp-field" id="current-pw-wrap" style="margin-bottom:0;">
+            <label for="current-pw">目前密碼</label>
+            <input id="current-pw" type="password" autocomplete="current-password" placeholder="若尚未設定密碼可留白">
+          </div>
+          <div class="lp-field" style="margin-bottom:0;">
+            <label for="new-pw">新密碼（至少 8 碼）</label>
+            <input id="new-pw" type="password" autocomplete="new-password" placeholder="輸入新密碼" required>
+          </div>
+          <div style="grid-column:1 / -1;display:flex;align-items:center;gap:12px;">
+            <button type="submit" class="lp-btn lp-btn-secondary lp-btn-sm">更新密碼</button>
+            <span id="pw-msg" style="font-size:13px;color:var(--lp-mint);font-weight:700;"></span>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- Instructor Entry Strip (mirrors investment_management/account.html) -->
+    <section class="lp-instructor-card" id="instructor-entry">
+      <div>
+        <p class="lp-eyebrow coral">FOR THE INSTRUCTOR</p>
+        <h3>講師專屬入口</h3>
+        <p>開啟 54 頁互動教學投影台、審核學生申請、查看全班即時答題脈動（Live Class Pulse）與匯出成績報告。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="lp-btn lp-btn-google lp-btn-sm" id="btn-instructor-google">
+          <span class="lp-google-badge" aria-hidden="true">G</span>
+          <span>Google 講師登入</span>
+        </button>
+        <button type="button" class="lp-btn lp-btn-secondary lp-btn-sm" id="btn-instructor-pw-focus">講師帳密登入</button>
+      </div>
+    </section>
+  </main>
+
+  <footer id="lp-shell-footer"></footer>
+</body>
+</html>

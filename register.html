@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>學生報到與審核進度｜Telearn 得能教育</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/platform.css?v=1">
+  <script defer src="/course-shell.js?v=1"></script>
+  <script defer src="/register.js?v=1"></script>
+</head>
+<body data-page="register">
+  <header id="lp-shell-header"></header>
+
+  <main class="lp-main">
+    <div class="lp-reg-grid">
+      <aside class="lp-card" style="background:linear-gradient(155deg,#ffffff 0%,#fff6eb 60%,#f5efff 100%);">
+        <p class="lp-eyebrow">STUDENT ONBOARDING</p>
+        <h1 style="margin:0 0 10px;font-size:26px;line-height:1.25;">4 步驟開通你的雲端學習檔案</h1>
+        <p style="margin:0;color:var(--lp-ink-soft);font-size:14px;">
+          比照大學專案級課程系統，你的程式碼練習、Bebras 思考紀錄與學習進度將透過安全帳號同步保存，回家也能隨時複習。
+        </p>
+        <ol class="lp-steps" aria-label="報到步驟">
+          <li id="step-1">
+            <span class="lp-step-num">1</span>
+            <div><strong>驗證登入帳號</strong><small>使用 Google 帳號或一般帳號密碼登入。</small></div>
+          </li>
+          <li id="step-2">
+            <span class="lp-step-num">2</span>
+            <div><strong>填寫課堂資料</strong><small>登記顯示姓名、學號／班級代號（與課程代碼）。</small></div>
+          </li>
+          <li id="step-3">
+            <span class="lp-step-num">3</span>
+            <div><strong>講師審核確認</strong><small>講師於後台確認名單後即開啟完整課程權限。</small></div>
+          </li>
+          <li id="step-4">
+            <span class="lp-step-num">4</span>
+            <div><strong>開始學習與雲端同步</strong><small>本機舊紀錄會自動合併至你的雲端帳號。</small></div>
+          </li>
+        </ol>
+      </aside>
+
+      <section class="lp-card" aria-live="polite">
+        <!-- State: Loading -->
+        <div id="reg-loading">
+          <p class="lp-eyebrow">CHECKING ACCOUNT</p>
+          <h2 style="margin:0 0 8px;">正在確認您的帳號狀態...</h2>
+          <p style="margin:0;color:var(--lp-ink-soft);font-size:14px;">請稍候片刻。</p>
+        </div>
+
+        <!-- State: Step 1 Not Signed In -->
+        <div id="reg-signin" hidden>
+          <p class="lp-eyebrow">STEP 1</p>
+          <h2 style="margin:0 0 8px;">請先登入課程帳號</h2>
+          <p style="margin:0 0 18px;color:var(--lp-ink-soft);font-size:14px;">
+            您可以直接使用 Google 帳號驗證，或前往帳號中心以一般帳號密碼註冊登入。
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="lp-btn lp-btn-google lp-btn-full" id="reg-google-btn">
+              <span class="lp-google-badge" aria-hidden="true">G</span>
+              <span>使用 Google 帳號繼續</span>
+            </button>
+            <a href="/account.html" class="lp-btn lp-btn-secondary lp-btn-full">前往一般帳號登入／註冊</a>
+          </div>
+        </div>
+
+        <!-- State: Step 2 Profile Form -->
+        <form id="reg-form" novalidate hidden>
+          <p class="lp-eyebrow">STEP 2</p>
+          <h2 style="margin:0 0 6px;">完成你的課堂報到資料</h2>
+          <p style="margin:0 0 16px;color:var(--lp-ink-soft);font-size:13.5px;">
+            已驗證帳號：<strong id="reg-verified-email">—</strong>
+          </p>
+          <div id="reg-error" class="lp-alert error" hidden></div>
+          <div class="lp-field">
+            <label for="reg-name">顯示姓名（講師與成績單識別用）</label>
+            <input id="reg-name" type="text" placeholder="請填寫你的姓名或英文名" required>
+          </div>
+          <div class="lp-field">
+            <label for="reg-sid">學號／班級代號（選填）</label>
+            <input id="reg-sid" type="text" placeholder="例如：G10-01">
+          </div>
+          <div class="lp-field" id="reg-code-wrap" hidden>
+            <label for="reg-code">課程代碼（講師提供）</label>
+            <input id="reg-code" type="text" placeholder="例如：PY-XXXX-XXXX">
+          </div>
+          <button type="submit" class="lp-btn lp-btn-primary lp-btn-full" id="reg-submit-btn">送出報到申請</button>
+        </form>
+
+        <!-- State: Step 3 Pending Approval -->
+        <div id="reg-pending" hidden>
+          <p class="lp-eyebrow">STEP 3 · WAITING FOR APPROVAL</p>
+          <h2 style="margin:0 0 8px;">已收到你的報到資料，等待講師核准中</h2>
+          <p style="margin:0 0 16px;color:var(--lp-ink-soft);font-size:14px;">
+            目前登記為 <strong id="reg-pending-name">—</strong>（<span id="reg-pending-email">—</span>）。請告知講師已在後台送出申請，核准後點擊下方按鈕即可立刻進入！
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="lp-btn lp-btn-primary" id="reg-check-btn">重新檢查審核狀態</button>
+            <button type="button" class="lp-btn lp-btn-secondary" id="reg-logout-btn">登出切換帳號</button>
+          </div>
+        </div>
+
+        <!-- State: Step 4 Approved -->
+        <div id="reg-approved" hidden>
+          <p class="lp-eyebrow mint">STEP 4 · READY TO LEARN</p>
+          <h2 style="margin:0 0 8px;">課程權限已開通！</h2>
+          <p style="margin:0 0 18px;color:var(--lp-ink-soft);font-size:14px;">
+            歡迎加入 Telearn 運算思維 × Python × AI 學院，你的雲端學習檔案已就緒。
+          </p>
+          <a href="/student.html" class="lp-btn lp-btn-primary lp-btn-full" id="reg-enter-btn">立即進入學生學習工作台</a>
+        </div>
+
+        <!-- State: Rejected / Revoked -->
+        <div id="reg-blocked" hidden>
+          <p class="lp-eyebrow coral">ACCESS RESTRICTED</p>
+          <h2 style="margin:0 0 8px;" id="reg-blocked-title">目前無法進入課程</h2>
+          <p style="margin:0 0 16px;color:var(--lp-ink-soft);font-size:14px;" id="reg-blocked-copy">
+            你的申請尚未通過核准或權限已停用，若有疑問請洽講師。
+          </p>
+          <button type="button" class="lp-btn lp-btn-secondary" id="reg-blocked-logout">登出切換帳號</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="lp-shell-footer"></footer>
+</body>
+</html>

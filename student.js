@@ -92,13 +92,198 @@
   }
 
   let db = loadStore();
+  let cloudUser = null;
+  let cloudSyncTimer = null;
+  let cloudReady = false;
+
+  function cloudStoreKey(userId) {
+    return `telearn_cloud_user_${userId}_v1`;
+  }
+
   function curProfile() {
     if (!db.profiles[db.activeId]) db.activeId = Object.keys(db.profiles)[0];
     return db.profiles[db.activeId];
   }
+
+  function computeChapterPcts(p) {
+    const out = {};
+    for (let ch = 1; ch <= 7; ch++) {
+      const rq = PB.READING_QUESTIONS.filter((q) => q.ch === ch);
+      const bq = PB.BEBRAS_PUZZLES.filter((b) => b.ch === ch);
+      const dq = DRILL_KEYS.filter((k) => DRILL_CH_MAP[k] === ch);
+      const total = rq.length + bq.length + dq.length;
+      const done =
+        rq.filter((q) => p.reading[q.id] && p.reading[q.id].ok).length +
+        bq.filter((b) => p.bebras[b.id] && p.bebras[b.id].ok).length +
+        dq.filter((k) => p.drills[k] && p.drills[k].passed).length;
+      out[`ch${ch}`] = total ? Math.round((done / total) * 100) : 0;
+    }
+    return out;
+  }
+
+  function buildCloudStatePayload(p) {
+    const reading = {};
+    for (const q of PB.READING_QUESTIONS) {
+      const rec = p.reading[q.id];
+      if (!rec) continue;
+      reading[q.id] = {
+        pick: rec.pick,
+        selected: rec.pick,
+        ok: Boolean(rec.ok),
+        correct: Boolean(rec.ok),
+        attempts: Number(rec.attempts || 1),
+        everWrong: Boolean(rec.everWrong),
+        chapter: `ch${q.ch}`,
+      };
+    }
+    const bebras = {};
+    for (const b of PB.BEBRAS_PUZZLES) {
+      const rec = p.bebras[b.id];
+      if (!rec) continue;
+      bebras[b.id] = {
+        pick: rec.pick,
+        selected: rec.pick,
+        ok: Boolean(rec.ok),
+        correct: Boolean(rec.ok),
+        note: rec.note || "",
+        everWrong: Boolean(rec.everWrong),
+        chapter: `ch${b.ch}`,
+      };
+    }
+    const drills = {};
+    for (const k of DRILL_KEYS) {
+      const rec = p.drills[k];
+      if (!rec) continue;
+      drills[k] = {
+        passed: Boolean(rec.passed),
+        code: rec.code || "",
+        attempts: Number(rec.attempts || 0),
+        chapter: `ch${DRILL_CH_MAP[k] || 1}`,
+      };
+    }
+    const wrongBook = [];
+    for (const q of PB.READING_QUESTIONS) {
+      if (p.reading[q.id] && !p.reading[q.id].ok) wrongBook.push(q.id);
+    }
+    for (const b of PB.BEBRAS_PUZZLES) {
+      if (p.bebras[b.id] && !p.bebras[b.id].ok) wrongBook.push(b.id);
+    }
+    return {
+      version: 2,
+      name: p.name,
+      xp: Number(p.xp || 0),
+      diaryNote: p.diaryNote || "",
+      chapters: computeChapterPcts(p),
+      reading,
+      bebras,
+      drills,
+      wrongBook,
+      updatedAt: p.updatedAt || new Date().toISOString(),
+    };
+  }
+
+  function mergeProfiles(localP, cloudState, displayName) {
+    const merged = makeBlankProfile(displayName || localP?.name || cloudState?.name || "探索者");
+    const L = localP || {};
+    const R = cloudState || {};
+    merged.xp = Math.max(Number(L.xp || 0), Number(R.xp || 0));
+    merged.diaryNote = (R.diaryNote && R.diaryNote.length >= (L.diaryNote || "").length) ? R.diaryNote : (L.diaryNote || R.diaryNote || "");
+
+    const rKeys = new Set([...Object.keys(L.reading || {}), ...Object.keys(R.reading || {})]);
+    for (const k of rKeys) {
+      const a = L.reading?.[k];
+      const b = R.reading?.[k];
+      if (a && !b) merged.reading[k] = a;
+      else if (b && !a) merged.reading[k] = { pick: b.pick ?? b.selected, ok: Boolean(b.ok ?? b.correct), attempts: Number(b.attempts || 1), everWrong: Boolean(b.everWrong) };
+      else if (a && b) {
+        const bOk = Boolean(b.ok ?? b.correct);
+        merged.reading[k] = {
+          pick: a.ok ? a.pick : (bOk ? (b.pick ?? b.selected) : (b.pick ?? b.selected ?? a.pick)),
+          ok: Boolean(a.ok || bOk),
+          attempts: Math.max(Number(a.attempts || 1), Number(b.attempts || 1)),
+          everWrong: Boolean(a.everWrong || b.everWrong),
+        };
+      }
+    }
+
+    const bKeys = new Set([...Object.keys(L.bebras || {}), ...Object.keys(R.bebras || {})]);
+    for (const k of bKeys) {
+      const a = L.bebras?.[k];
+      const b = R.bebras?.[k];
+      if (a && !b) merged.bebras[k] = a;
+      else if (b && !a) merged.bebras[k] = { pick: b.pick ?? b.selected, ok: Boolean(b.ok ?? b.correct), note: b.note || "", everWrong: Boolean(b.everWrong) };
+      else if (a && b) {
+        const bOk = Boolean(b.ok ?? b.correct);
+        merged.bebras[k] = {
+          pick: a.ok ? a.pick : (bOk ? (b.pick ?? b.selected) : (b.pick ?? b.selected ?? a.pick)),
+          ok: Boolean(a.ok || bOk),
+          note: (b.note && b.note.length >= (a.note || "").length) ? b.note : (a.note || b.note || ""),
+          everWrong: Boolean(a.everWrong || b.everWrong),
+        };
+      }
+    }
+
+    const dKeys = new Set([...Object.keys(L.drills || {}), ...Object.keys(R.drills || {})]);
+    for (const k of dKeys) {
+      const a = L.drills?.[k];
+      const b = R.drills?.[k];
+      if (a && !b) merged.drills[k] = a;
+      else if (b && !a) merged.drills[k] = { passed: Boolean(b.passed), code: b.code || "", attempts: Number(b.attempts || 0) };
+      else if (a && b) {
+        merged.drills[k] = {
+          passed: Boolean(a.passed || b.passed),
+          code: (b.passed && !a.passed) ? (b.code || a.code || "") : (a.code || b.code || ""),
+          attempts: Math.max(Number(a.attempts || 0), Number(b.attempts || 0)),
+        };
+      }
+    }
+    return merged;
+  }
+
+  function updateCloudPill(status, label) {
+    const dot = document.getElementById("stu-cloud-dot");
+    const txt = document.getElementById("stu-cloud-text");
+    if (!dot || !txt) return;
+    txt.textContent = label;
+    dot.style.background =
+      status === "synced" ? "#10b981" :
+      status === "syncing" ? "#f59e0b" :
+      status === "error" ? "#e85d4a" : "#8b5cf6";
+  }
+
+  async function pushToCloudNow(manual = false) {
+    if (!cloudReady || !cloudUser || !window.LPShell) return;
+    updateCloudPill("syncing", "雲端同步中...");
+    try {
+      const payload = buildCloudStatePayload(curProfile());
+      const res = await window.LPShell.saveCloudState(payload);
+      if (res && res.synced) {
+        updateCloudPill("synced", `${cloudUser.displayName} · 雲端已同步 (Rev.${res.revision})`);
+        if (manual) showToast(`已同步最新學習進度至雲端 (Rev.${res.revision})`);
+      }
+    } catch (err) {
+      updateCloudPill("error", "同步失敗，請稍後重試");
+      if (manual) showToast("雲端同步失敗：" + err.message);
+    }
+  }
+
+  function scheduleCloudSync() {
+    if (!cloudReady || !cloudUser) return;
+    updateCloudPill("syncing", "等待自動同步...");
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => pushToCloudNow(false), 1200);
+  }
+
   function saveDB() {
     curProfile().updatedAt = new Date().toISOString();
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+    try {
+      if (cloudUser) {
+        localStorage.setItem(cloudStoreKey(cloudUser.userId), JSON.stringify(curProfile()));
+      } else {
+        localStorage.setItem(STORE_KEY, JSON.stringify(db));
+      }
+    } catch (e) {}
+    scheduleCloudSync();
   }
 
   /* ===== Pyodide Runner ===== */
@@ -656,8 +841,197 @@ print("__DRILL_JSON__" + _json.dumps(_res, ensure_ascii=False))`;
     renderGuidesPreview();
   }
 
+  /* ===== Cloud Formal Submissions & Account Boot ===== */
+  function renderSubmissionsList(subs) {
+    const listEl = document.getElementById("sub-receipts-list");
+    const badge = document.getElementById("tab-sub-badge");
+    const items = Array.isArray(subs) ? subs : [];
+    if (badge) badge.textContent = String(items.length);
+    if (!listEl) return;
+    if (!items.length) {
+      listEl.innerHTML = `<p style="margin:0;font-size:13px;color:var(--ink-secondary);">尚未有正式雲端繳交紀錄。完成任何章節後即可點擊左側送出正式收據！</p>`;
+      return;
+    }
+    listEl.innerHTML = items.map((s) => {
+      const dt = s.submittedAt ? new Date(Number(s.submittedAt) * 1000).toLocaleString("zh-TW") : "";
+      const summary = s.summary || {};
+      return `<div style="padding:12px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14px;color:var(--ink);">${escapeHtml(s.title)}</strong>
+          <span style="font-family:var(--font-mono);font-size:11.5px;font-weight:800;color:var(--violet);background:#f4eeff;padding:2px 8px;border-radius:999px;">${escapeHtml(s.submissionId)}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+          繳交時間：${escapeHtml(dt)} ｜ 章節精熟度：<strong>${s.scorePct ?? 0}%</strong>
+          ${summary.drillsPassed !== undefined ? ` ｜ 實作通關 ${summary.drillsPassed} 關` : ""}
+        </div>
+        ${summary.note ? `<div style="font-size:12.5px;color:var(--ink-secondary);margin-top:6px;">學生備註：${escapeHtml(summary.note)}</div>` : ""}
+        ${s.teacherScore !== null && s.teacherScore !== undefined || s.teacherFeedback
+          ? `<div style="margin-top:8px;padding:8px 10px;border-radius:9px;background:#e9faf4;border:1px solid #aee7d4;font-size:12.5px;color:#0f684d;">
+              <strong>講師批閱${s.teacherScore !== null && s.teacherScore !== undefined ? `（${s.teacherScore} 分）` : ""}：</strong>${escapeHtml(s.teacherFeedback || "已審閱確認")}
+            </div>`
+          : `<div style="margin-top:6px;font-size:11.5px;color:var(--muted);">狀態：已安全存檔於雲端，待講師檢閱</div>`}
+      </div>`;
+    }).join("");
+  }
+
+  function buildChapterSnapshot(chapterId, note) {
+    const p = curProfile();
+    const isAll = chapterId === "capstone";
+    const chNum = isAll ? null : Number(chapterId.replace("ch", ""));
+    const rq = PB.READING_QUESTIONS.filter((q) => isAll || q.ch === chNum);
+    const bq = PB.BEBRAS_PUZZLES.filter((b) => isAll || b.ch === chNum);
+    const dq = DRILL_KEYS.filter((k) => isAll || DRILL_CH_MAP[k] === chNum);
+
+    const readingPassed = rq.filter((q) => p.reading[q.id]?.ok).length;
+    const bebrasPassed = bq.filter((b) => p.bebras[b.id]?.ok).length;
+    const drillsPassed = dq.filter((k) => p.drills[k]?.passed).length;
+    const total = rq.length + bq.length + dq.length;
+    const scorePct = total ? Math.round(((readingPassed + bebrasPassed + drillsPassed) / total) * 100) : 0;
+
+    const codeSamples = {};
+    for (const k of dq) {
+      if (p.drills[k]?.code) {
+        codeSamples[k] = { passed: Boolean(p.drills[k].passed), code: p.drills[k].code };
+      }
+    }
+    const bebrasNotes = {};
+    for (const b of bq) {
+      if (p.bebras[b.id]?.note) bebrasNotes[b.id] = p.bebras[b.id].note;
+    }
+
+    const selectEl = document.getElementById("sub-chapter-select");
+    const label = selectEl ? selectEl.options[selectEl.selectedIndex]?.textContent : chapterId;
+    return {
+      chapterId,
+      kind: isAll ? "capstone" : "chapter",
+      title: label || chapterId,
+      scorePct,
+      summary: {
+        readingPassed,
+        readingTotal: rq.length,
+        bebrasPassed,
+        bebrasTotal: bq.length,
+        drillsPassed,
+        drillsTotal: dq.length,
+        xp: p.xp,
+        note: note || "",
+      },
+      snapshot: {
+        codeSamples,
+        bebrasNotes,
+        diaryNote: p.diaryNote || "",
+      },
+    };
+  }
+
+  const submitBtn = document.getElementById("btn-submit-chapter");
+  if (submitBtn) {
+    submitBtn.addEventListener("click", async () => {
+      const msgEl = document.getElementById("sub-status-msg");
+      if (!cloudReady || !cloudUser || !window.LPShell) {
+        showToast("目前為離線本機模式，請先登入雲端帳號再送出正式繳交。");
+        return;
+      }
+      const chId = document.getElementById("sub-chapter-select").value;
+      const note = document.getElementById("sub-note-input").value.trim();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "繳交存檔中...";
+      if (msgEl) msgEl.textContent = "";
+      try {
+        await pushToCloudNow(false);
+        const payload = buildChapterSnapshot(chId, note);
+        const res = await window.LPShell.submitFormalWork(payload);
+        document.getElementById("sub-note-input").value = "";
+        renderSubmissionsList(window.LPShell.getSession().submissions);
+        fireConfetti();
+        if (msgEl) msgEl.textContent = `正式繳交成功！伺服端收據編號：${res.receipt.submissionId}`;
+        showToast(`正式繳交成功！收據編號：${res.receipt.submissionId}`);
+      } catch (err) {
+        if (msgEl) {
+          msgEl.style.color = "var(--coral)";
+          msgEl.textContent = err.message || "繳交失敗，請稍後再試。";
+        }
+        showToast("繳交失敗：" + (err.message || "請稍後再試"));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "送出正式繳交並領取收據";
+      }
+    });
+  }
+
+  const syncNowBtn = document.getElementById("stu-sync-now-btn");
+  if (syncNowBtn) syncNowBtn.addEventListener("click", () => pushToCloudNow(true));
+
+  const logoutBtn = document.getElementById("stu-logout-btn");
+  if (logoutBtn) logoutBtn.addEventListener("click", () => {
+    if (window.LPShell) window.LPShell.signOut();
+  });
+
+  async function bootCloudAuth() {
+    if (!window.LPShell) {
+      updateCloudPill("local", "本機儲存模式");
+      return;
+    }
+    const { capabilities, session } = await window.LPShell.init();
+    if (!capabilities.available) {
+      updateCloudPill("local", "本機儲存模式");
+      return;
+    }
+    if (!session.authenticated || session.accessStatus !== "approved") {
+      updateCloudPill("error", "尚未登入或待審核");
+      return;
+    }
+
+    cloudUser = session.user;
+    cloudReady = true;
+
+    // Hide local profile switcher when verified cloud account is active
+    const profSel = document.getElementById("stu-profile-select");
+    const newProfBtn = document.getElementById("stu-new-profile-btn");
+    if (profSel) profSel.hidden = true;
+    if (newProfBtn) newProfBtn.hidden = true;
+    if (syncNowBtn) syncNowBtn.hidden = false;
+    if (logoutBtn) logoutBtn.hidden = false;
+
+    const teacherLink = document.getElementById("stu-teacher-console-link");
+    const deckLink = document.getElementById("stu-deck-link");
+    if (session.isInstructor) {
+      if (teacherLink) teacherLink.hidden = false;
+      if (deckLink) {
+        deckLink.hidden = false;
+        deckLink.href = "/teacher/deck.html";
+      }
+    } else if (deckLink) {
+      const allowSlides = Boolean(capabilities.allowStudentSlides || session.settings?.allowStudentSlides);
+      deckLink.hidden = !allowSlides;
+    }
+
+    // Load per-user local cache & merge with D1 cloud state
+    let localUserProfile = null;
+    try {
+      const raw = localStorage.getItem(cloudStoreKey(cloudUser.userId));
+      if (raw) localUserProfile = JSON.parse(raw);
+    } catch {}
+
+    const merged = mergeProfiles(localUserProfile, session.state, cloudUser.displayName);
+    db = { activeId: cloudUser.userId, profiles: { [cloudUser.userId]: merged } };
+    try {
+      localStorage.setItem(cloudStoreKey(cloudUser.userId), JSON.stringify(merged));
+    } catch {}
+
+    refreshAllViews();
+    renderSubmissionsList(session.submissions || []);
+    updateCloudPill("synced", `${cloudUser.displayName} · 雲端已同步 (Rev.${session.revision || 0})`);
+
+    // If local had work and cloud was empty, push initial merge immediately
+    if (!session.state && (merged.xp > 0 || Object.keys(merged.drills).length > 0)) {
+      pushToCloudNow(false);
+    }
+  }
+
   if (HL && HL.enhanceAll) HL.enhanceAll(document);
   refreshAllViews();
   applyHash();
+  bootCloudAuth();
   if (typeof window.loadPyodide === "function") ensurePyodide().catch(() => {});
 })();

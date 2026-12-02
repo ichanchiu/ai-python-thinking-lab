@@ -10,12 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=12" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
-<body>
+<body data-page="student">
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- ===== Topbar (Student Portal) ===== -->
+  <!-- ===== Topbar (Student Portal + Cloud Auth Bar) ===== -->
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand-mark">
@@ -26,13 +26,21 @@
         <span class="dot"></span>
         <span id="stu-py-text">Python 引擎待命</span>
       </span>
+      <span class="hud-pill" id="stu-cloud-pill" style="background:#f4eeff;color:#6d3ec7;border-color:#d8c7fa;">
+        <span class="dot" id="stu-cloud-dot" style="background:#8b5cf6;"></span>
+        <span id="stu-cloud-text">檢查雲端連線...</span>
+      </span>
     </div>
     <div class="topbar-right">
       <select id="stu-profile-select" class="text-input" style="width:auto;height:34px;padding:0 10px;font-weight:800;" aria-label="切換學生檔案"></select>
       <button type="button" class="icon-btn" id="stu-new-profile-btn">新增學生</button>
-      <button type="button" class="icon-btn primary-action" id="stu-quick-review-btn">一鍵打包回家複習</button>
+      <button type="button" class="icon-btn" id="stu-sync-now-btn" hidden>立即同步</button>
+      <button type="button" class="icon-btn primary-action" id="stu-quick-review-btn">打包回家複習</button>
       <a class="icon-btn" href="./handouts.html" target="_blank" rel="noopener">圖文學習單</a>
-      <a class="icon-btn" href="./index.html" target="_blank" rel="noopener">講師投影台</a>
+      <a class="icon-btn" id="stu-teacher-console-link" href="/teacher/index.html" hidden style="background:#fff0ed;color:#e85d4a;border-color:#f3beb7;">講師主控台</a>
+      <a class="icon-btn" id="stu-deck-link" href="./index.html" target="_blank" rel="noopener">觀念投影台</a>
+      <a class="icon-btn" id="stu-account-link" href="/account.html">我的帳號</a>
+      <button type="button" class="icon-btn" id="stu-logout-btn" hidden style="color:#c93326;">登出</button>
     </div>
   </header>
 
@@ -61,13 +69,14 @@
       </div>
     </section>
 
-    <!-- ===== 5 Main Portal Tabs ===== -->
+    <!-- ===== 6 Main Portal Tabs ===== -->
     <nav class="portal-tabs" id="portal-tabs">
-      <button type="button" class="portal-tab active" data-tab="reading">1. 程式碼識讀訓練營（32 題）</button>
-      <button type="button" class="portal-tab" data-tab="bebras">2. Bebras 運算思維館（7 題）</button>
+      <button type="button" class="portal-tab active" data-tab="reading">1. 程式碼識讀（32 題）</button>
+      <button type="button" class="portal-tab" data-tab="bebras">2. Bebras 思維館（7 題）</button>
       <button type="button" class="portal-tab" data-tab="coding">3. Python 實作道場（31 關）</button>
-      <button type="button" class="portal-tab" data-tab="wrong">4. 我的錯題本（<span id="tab-wrong-badge">0</span>）</button>
-      <button type="button" class="portal-tab" data-tab="review">5. 帶回家複習＆進度存檔</button>
+      <button type="button" class="portal-tab" data-tab="wrong">4. 錯題本（<span id="tab-wrong-badge">0</span>）</button>
+      <button type="button" class="portal-tab" data-tab="submit">5. 正式繳交與收據（<span id="tab-sub-badge">0</span>）</button>
+      <button type="button" class="portal-tab" data-tab="review">6. 回家複習與備份</button>
     </nav>
 
     <!-- ==================== TAB 1: 32 CODE READING QUESTIONS ==================== -->
@@ -159,7 +168,47 @@
       <div class="q-grid" id="wrong-grid"></div>
     </section>
 
-    <!-- ==================== TAB 5: HOME REVIEW PACKET & PORTABLE JSON SYNC ==================== -->
+    <!-- ==================== TAB 5: FORMAL CLOUD SUBMISSIONS & RECEIPTS ==================== -->
+    <section class="portal-pane" id="pane-submit">
+      <div class="split-even">
+        <div class="w-card peach" style="gap:10px;">
+          <div class="num-pill">雲端正式繳交（不可竄改收據）</div>
+          <div class="card-h">繳交章節學習成果給講師批閱</div>
+          <p style="margin:0;font-size:13.5px;">完成一個章節的識讀題、Bebras 思考與 Python 實作後，可點擊下方送出正式繳交快照。伺服端會核發一組專屬收據編號，講師可直接於後台批改並回傳評語與分數。</p>
+          <div class="form-field" style="margin-top:4px;">
+            <label for="sub-chapter-select">選擇繳交章節</label>
+            <select id="sub-chapter-select" class="text-input">
+              <option value="ch1">Ch1 演算法與問題拆解</option>
+              <option value="ch2">Ch2 變數設值、型態與命名</option>
+              <option value="ch3">Ch3 布林邏輯、流程圖與抓 Bug</option>
+              <option value="ch4">Ch4 迴圈追蹤、矩陣與物理模擬</option>
+              <option value="ch5">Ch5 列表切片、2D 陣列與字典</option>
+              <option value="ch6">Ch6 除錯五步驟、排序與搜尋</option>
+              <option value="ch7">Ch7 函式設計與 AI 協作審查</option>
+              <option value="capstone">壓軸總成果整合繳交（全 7 章）</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="sub-note-input">給講師的學習心得或提問（選填）</label>
+            <textarea id="sub-note-input" class="text-area" style="min-height:66px;" placeholder="例：Ch3 折扣收銀機的 4 個 Silent Bug 我都修好了，但對 elif 順序想再確認！"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-submit-chapter">送出正式繳交並領取收據</button>
+          </div>
+          <div id="sub-status-msg" style="font-size:12.5px;font-weight:700;color:var(--mint);"></div>
+        </div>
+
+        <div class="w-card sky" style="gap:10px;">
+          <div class="num-pill sky">我的雲端繳交收據與講師回饋</div>
+          <div class="card-h">歷次正式繳交紀錄</div>
+          <div id="sub-receipts-list" style="display:flex;flex-direction:column;gap:10px;max-height:380px;overflow-y:auto;">
+            <p style="margin:0;font-size:13px;color:var(--ink-secondary);">尚未有正式雲端繳交紀錄。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: HOME REVIEW PACKET & PORTABLE JSON SYNC ==================== -->
     <section class="portal-pane" id="pane-review">
       <div class="split-even">
         <div class="w-card violet" style="gap:10px;">
@@ -209,9 +258,10 @@
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js" defer></script>
-  <script src="./highlight.js?v=12" defer></script>
-  <script src="./curriculum.js?v=12" defer></script>
-  <script src="./practice_bank.js?v=12" defer></script>
-  <script src="./student.js?v=12" defer></script>
+  <script src="./course-shell.js?v=1" defer></script>
+  <script src="./highlight.js?v=13" defer></script>
+  <script src="./curriculum.js?v=13" defer></script>
+  <script src="./practice_bank.js?v=13" defer></script>
+  <script src="./student.js?v=13" defer></script>
 </body>
 </html>
