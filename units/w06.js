@@ -4,9 +4,9 @@
   global.LP_COURSE.registerUnit({
     id: "w06-debug-algorithms-architecture",
     order: 6,
-    badge: "演算法、函式與專題",
-    shortTitle: "除錯、演算法、函式與專題",
-    title: "工程師升級：除錯、排序搜尋、函式工具箱與視覺迷你 App 專題",
+    badge: "Lesson 6",
+    shortTitle: "Lesson 6｜除錯、演算法、函式與專題",
+    title: "Lesson 6｜工程師升級：除錯、排序搜尋、函式工具箱與視覺迷你 App 專題",
     slides: [
       {
         id: "w06-debug-moth",
@@ -208,7 +208,7 @@
     ],
     assignment: {
       id: "hw-w06",
-      title: "壓軸專題作業｜設計你的三模組迷你 App × AI 協作與魔鬼邊界測試報告",
+      title: "Lesson 6 專題作業｜設計你的三模組迷你 App × AI 協作與魔鬼邊界測試報告",
       summary: "挑一個你真正想解決的小痛點（音樂歌單品味推薦、英文作文分析、密碼安全體檢、學習進度追蹤或自訂主題），親手切出 check_input / solve_core / render_output 三模組架構，帶著架構與 AI 協作擴充功能，最後用 5 張魔鬼邊界測試卡完成驗收並繳交！",
       scenario: "這是你的系統架構師畢業檢定：請先定好 3 條「裁判標準（防呆保護 / 核心演算法 / 清楚輸出）」，親手寫完三模組骨架與核心邏輯，再請 AI 幫你擴充 1 個亮點功能或報表排版——並務必在 AI 協作紀錄中寫下你對 AI 程式碼做的「逐行口譯審查」與「魔鬼測資測試紀錄」！",
       starterCode: `# 壓軸專題模板：三模組系統架構（可自由改造成你自己的專題主題！）\n\n# 模組 01：守門員（清洗與防呆）\ndef check_input(raw_records):\n    if not isinstance(raw_records, list) or len(raw_records) == 0:\n        return None, "請提供至少一筆有效資料"\n    cleaned = []\n    for item in raw_records:\n        if isinstance(item, dict) and "title" in item and "score" in item:\n            try:\n                val = float(item["score"])\n                if 0 <= val <= 100:\n                    cleaned.append({"title": str(item["title"]).strip(), "score": val})\n            except (TypeError, ValueError):\n                continue\n    if not cleaned:\n        return None, "所有資料皆格式異常或超出 0~100 範圍"\n    return cleaned, None\n\n# 模組 02：純邏輯核心（排序、統計與分級）\ndef solve_core(records):\n    ranked = sorted(records, key=lambda r: -r["score"])\n    avg = round(sum(r["score"] for r in ranked) / len(ranked), 1)\n    return {"count": len(ranked), "average": avg, "top": ranked[0], "ranked": ranked}\n\n# 模組 03：報表視覺呈現\ndef render_output(result):\n    lines = [f"=== 專題分析報告（共 {result['count']} 筆，平均 {result['average']}）==="]\n    for idx, r in enumerate(result["ranked"], 1):\n        bar = "#" * int(r["score"] // 10)\n        lines.append(f"  {idx}. {r['title']:<14} | {r['score']:5.1f} | {bar}")\n    return "\\n".join(lines)\n\n# 魔鬼邊界測資自動驗證\nsample_data = [\n    {"title": "  Python Lab ", "score": "95"},\n    {"title": "Algorithm", "score": 88},\n    {"title": "Bad Score", "score": -20},\n    {"title": "Garbage", "score": "oops"},\n]\nclean, err = check_input(sample_data)\nprint(err if err else render_output(solve_core(clean)))`,

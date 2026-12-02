@@ -4,9 +4,9 @@
   global.LP_COURSE.registerUnit({
     id: "w04-simulation-and-loops",
     order: 4,
-    badge: "迴圈與機率模擬",
-    shortTitle: "自動化迴圈與模擬實驗",
-    title: "自動化的魔法：for / while 迴圈、2D 物理與 10,000 次機率實驗",
+    badge: "Lesson 4",
+    shortTitle: "Lesson 4｜自動化迴圈與模擬實驗",
+    title: "Lesson 4｜自動化的魔法：for / while 迴圈、2D 物理與 10,000 次機率實驗",
     slides: [
       {
         id: "w04-loop-three",
@@ -136,7 +136,7 @@
     ],
     assignment: {
       id: "hw-w04",
-      title: "作業 04｜10,000 次蒙地卡羅機率實驗 vs AI 數學公式對決（AI 協作任務）",
+      title: "Lesson 4 作業｜10,000 次蒙地卡羅機率實驗 vs AI 數學公式對決（AI 協作任務）",
       summary: "任選一個反直覺機率題（生日悖論、三門問題 Monty Hall、或 1% 抽卡 100 抽保底分析），親手用 Python 跑 10,000 次模擬，再請 AI 給出嚴謹數學公式，對照兩者誤差並審查 AI 推導過程！",
       scenario: "很多遊戲玩家相信「1% 機率的卡抽 100 次就應該 100% 抽到」，或相信「三門問題換不換門機率都一樣是 50%」。請用 Python 的 random 模組寫出 10,000 次獨立隨機實驗，把實測勝率印出來，並與 AI 推導的數學理論值做定量比較（誤差應在 ±1.5% 以內）。",
       starterCode: `import random\n\n# 作業 04：三門問題（Monty Hall）或生日悖論 10,000 次蒙地卡羅實驗\ndef run_monty_hall(trials=10000, switch_door=True):\n    wins = 0\n    for _ in range(trials):\n        car = random.randint(0, 2)\n        pick = random.randint(0, 2)\n        # 主持人打開一扇「不是車、也沒被選中」的山羊門\n        # 若換門（switch_door=True）：只有原本「沒選中車」時換門才會贏！\n        if switch_door:\n            if pick != car:\n                wins += 1\n        else:\n            if pick == car:\n                wins += 1\n    return round((wins / trials) * 100, 2)\n\n# TODO：也可改寫成你感興趣的主題（例如生日悖論 / 抽卡模擬）並加入 random.seed(42) 讓結果可重現！\nprint("堅持不換門勝率:", run_monty_hall(10000, False), "%")\nprint("聽話換一扇勝率:", run_monty_hall(10000, True), "%")`,

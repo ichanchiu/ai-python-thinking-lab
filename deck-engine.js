@@ -1185,7 +1185,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         ? ""
         : `<div class="slide-top">
             <div>
-              <div class="slide-kicker">${esc(slide.kicker || slide._unitTitle)}</div>
+              <div class="slide-kicker">${slide._unitBadge ? `${esc(slide._unitBadge)} · ` : ""}${esc(slide.kicker || slide._unitTitle)}</div>
               <h2 class="slide-title">${slide.title}</h2>
             </div>
             ${slide.chip ? `<span class="role-chip ${esc(slide.chipKind || "teach")}">${esc(slide.chip)}</span>` : ""}
@@ -2761,6 +2761,22 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     const nav = $("sidebar-nav");
     if (!nav) return;
     const units = global.LP_COURSE.getUnits();
+    const curUnitId = allSlides[currentIdx]?._unitId || units[0]?.id;
+    const jumpBar = $("lesson-jump-bar");
+    if (jumpBar) {
+      jumpBar.innerHTML = units
+        .map(
+          (u) =>
+            `<button type="button" class="filter-pill ${u.id === curUnitId ? "active" : ""}" data-jump-lesson="${esc(u.id)}">${esc(u.badge || u.shortTitle)}</button>`,
+        )
+        .join("");
+      jumpBar.querySelectorAll("[data-jump-lesson]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const found = allSlides.findIndex((s) => s._unitId === btn.dataset.jumpLesson);
+          if (found >= 0) goToSlide(found);
+        }),
+      );
+    }
     let html = "";
     for (const u of units) {
       const uSlides = allSlides.filter((s) => s._unitId === u.id);

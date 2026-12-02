@@ -4,9 +4,9 @@
   global.LP_COURSE.registerUnit({
     id: "w01-ai-era-systems",
     order: 1,
-    badge: "暖身與啟動",
-    shortTitle: "暖身啟動與運算思維",
-    title: "讓程式碼唱歌作畫 × AI 時代的運算思維",
+    badge: "Lesson 1",
+    shortTitle: "Lesson 1｜暖身啟動與運算思維",
+    title: "Lesson 1｜讓程式碼唱歌作畫 × AI 時代的運算思維",
     slides: [
       {
         id: "w01-hero",
@@ -18,10 +18,10 @@
         headline: "先聽見 Python 唱歌、看懂每一行邏輯，<br />再親手寫程式並駕馭 AI！",
         lead: "所有觀念圖解、互動實驗室、電腦填空、選擇題庫、思考問答與 Python 實作全數整合在投影片中，作答紀錄自動雲端存檔；另設有獨立的課後作業與 AI 協作中心。",
         pillars: [
-          { tag: "先玩再學", title: "音樂合成與視覺魔法", desc: "改一行音符與角度，10 秒感受程式控制聲音與畫面的樂趣", tone: "peach", jumpUnit: "w01-ai-era-systems" },
-          { tag: "Python 基礎", title: "變數、判斷、迴圈與容器", desc: "從 print、運算子、if/elif、for/while 到 list、dict 與 try/except", tone: "sky", pillTone: "sky", jumpUnit: "w02-memory-and-data-traps" },
-          { tag: "思維演算法", title: "識讀追蹤、Bebras 與排搜", desc: "逐行追蹤記憶體、解國際運算思維題、手寫選擇排序與二分搜尋", tone: "violet", pillTone: "violet", jumpUnit: "w04-simulation-and-loops" },
-          { tag: "架構與 AI", title: "函式重構、審查與專題", desc: "切出三模組系統架構、抓出 AI 沉默漏洞、打造你的視覺迷你 App", tone: "mint", pillTone: "mint", jumpUnit: "w06-debug-algorithms-architecture" },
+          { tag: "Lesson 1", title: "音樂合成與運算思維", desc: "10 秒玩 Python 音樂與視覺魔法、演算法與 print() 起手式", tone: "peach", jumpUnit: "w01-ai-era-systems" },
+          { tag: "Lesson 2–3", title: "語法基礎與互動決策", desc: "變數型態、運算子、真值表、if/elif 與決策 App", tone: "sky", pillTone: "sky", jumpUnit: "w02-memory-and-data-traps" },
+          { tag: "Lesson 4–5", title: "迴圈模擬與資料結構", desc: "for/while、物理與 10,000 次機率、list/矩陣/dict 與防呆", tone: "violet", pillTone: "violet", jumpUnit: "w04-simulation-and-loops" },
+          { tag: "Lesson 6+", title: "演算法、函式與專題", desc: "除錯、選擇排序、二分搜尋、def 三模組架構與視覺迷你 App", tone: "mint", pillTone: "mint", jumpUnit: "w06-debug-algorithms-architecture" },
         ],
       },
       {
@@ -211,7 +211,7 @@
     ],
     assignment: {
       id: "hw-w01",
-      title: "作業 01｜拆解真實 App 演算法＋二進位分瓶器強化（AI 協作任務）",
+      title: "Lesson 1 作業｜拆解真實 App 演算法＋二進位分瓶器強化（AI 協作任務）",
       summary: "寫一個能接受任意 1～63 公升飲料、自動計算最少瓶數與 6 位二進位密碼的 Python 工具，並與 AI 合作挑戰 2 種邊界漏洞（例如輸入 0 公升、超過 63 公升或小數）。",
       scenario: "飲料店老闆覺得手動算 37L 太慢，請你寫一個 Python 計算程式，只要更改 liters 的數字，就能印出「需要拿哪幾個瓶子」、「總共幾瓶」以及「6 位二進位字串」。此外，請挑選一個你日常使用的 App，分析它的 Input / Algorithm / Output，並請 AI 幫你找出 1 個它最可能失靈的極端情境。",
       starterCode: `# 作業 01：任意公升數（1~63L）二進位最少瓶數計算器\ndef pack_bottles(liters):\n    # TODO 1：加入邊界檢查（若 liters < 1 或 liters > 63，回傳錯誤訊息字典）\n    # TODO 2：算出 32L, 16L, 8L, 4L, 2L, 1L 各需幾瓶，以及 6 位二進位字串\n    rem = liters\n    bits = []\n    used = []\n    for size in [32, 16, 8, 4, 2, 1]:\n        take = rem // size\n        rem = rem % size\n        bits.append(str(take))\n        if take == 1:\n            used.append(f"{size}L")\n    return {\n        "liters": liters,\n        "bottles": used,\n        "count": len(used),\n        "binary": "".join(bits),\n    }\n\n# 測試多組案例（請自行加上 0、64 等極端案例測試！）\nfor test_val in [37, 45, 63]:\n    print(pack_bottles(test_val))`,

@@ -15,7 +15,7 @@
 
   function unitLabel(id) {
     const u = catalogUnits().find((x) => x.id === id);
-    return u ? `${u.badge}｜${u.shortTitle}` : id;
+    return u ? (u.shortTitle || u.badge || id) : id;
   }
 
   function fmtTime(unixSec) {
@@ -44,7 +44,7 @@
     const sel = $("pulse-unit");
     const units = catalogUnits();
     sel.innerHTML = units
-      .map((u) => `<option value="${esc(u.id)}">${esc(u.badge)}｜${esc(u.shortTitle)}</option>`)
+      .map((u) => `<option value="${esc(u.id)}">${esc(u.shortTitle || u.title)}</option>`)
       .join("");
   }
 

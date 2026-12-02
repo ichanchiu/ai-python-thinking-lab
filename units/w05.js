@@ -4,9 +4,9 @@
   global.LP_COURSE.registerUnit({
     id: "w05-collections-dp-security",
     order: 5,
-    badge: "資料結構與資安防呆",
-    shortTitle: "列表、矩陣、字典與防呆",
-    title: "資料的貨架：列表、切片、二維矩陣、字典與防當機氣囊",
+    badge: "Lesson 5",
+    shortTitle: "Lesson 5｜列表、矩陣、字典與防呆",
+    title: "Lesson 5｜資料的貨架：列表、切片、二維矩陣、字典與防當機氣囊",
     slides: [
       {
         id: "w05-index-slice",
@@ -127,7 +127,7 @@
     ],
     assignment: {
       id: "hw-w05",
-      title: "作業 05｜英文作文詞彙雷達分析器 × 資安防呆審查（AI 協作任務）",
+      title: "Lesson 5 作業｜英文作文詞彙雷達分析器 × 資安防呆審查（AI 協作任務）",
       summary: "寫一個能分析英文短文的 Python 工具：自動清除標點符號與大小寫、過濾常見停用字（the, a, is, to, and），用 dict 算出高頻用字排行榜與詞彙多樣性比例，並請 AI 進行極端輸入與資安審查。",
       scenario: "寫英文 Essay 時最怕整篇一直重複用同一個字（例如一直用 very、good、important）！請寫一個 essay_radar(text) 工具，幫作者瞬間抓出最常重複的 Top 3 關鍵詞與詞彙豐富度分數，並能安全處理空文章、滿滿標點符號或夾雜數字的髒資料。",
       starterCode: `# 作業 05：英文 Essay 詞彙多樣性與高頻用字雷達\nSTOP_WORDS = {"the", "a", "an", "is", "are", "to", "of", "and", "in", "it", "for", "on"}\n\ndef essay_radar(text):\n    cleaned = ""\n    for ch in str(text).lower():\n        cleaned += ch if (ch.isalpha() or ch.isspace()) else " "\n    words = [w for w in cleaned.split() if w not in STOP_WORDS]\n    if not words:\n        return {"total_words": 0, "unique_words": 0, "diversity_pct": 0.0, "top3": []}\n\n    counts = {}\n    for w in words:\n        counts[w] = counts.get(w, 0) + 1\n\n    # TODO：依出現次數由高到低排序，取出前 3 名 (word, count)\n    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))\n    return {\n        "total_words": len(words),\n        "unique_words": len(counts),\n        "diversity_pct": round((len(counts) / len(words)) * 100, 1),\n        "top3": ranked[:3],\n    }\n\nsample_essay = """\nAI tools are very powerful, and AI helps students test very big ideas!\nHowever, students must verify AI code carefully because code bugs hide quietly.\n"""\nprint(essay_radar(sample_essay))`,

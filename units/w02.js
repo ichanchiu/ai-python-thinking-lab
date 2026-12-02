@@ -4,9 +4,9 @@
   global.LP_COURSE.registerUnit({
     id: "w02-memory-and-data-traps",
     order: 2,
-    badge: "基礎語法與資料",
-    shortTitle: "變數、型態與資料運算",
-    title: "Python 記憶核心：變數、型態、運算子與輸入轉型",
+    badge: "Lesson 2",
+    shortTitle: "Lesson 2｜變數、資料型態與運算",
+    title: "Lesson 2｜Python 記憶核心：變數、型態、運算子與輸入轉型",
     slides: [
       {
         id: "w02-assign-boxes",
@@ -145,7 +145,7 @@
     ],
     assignment: {
       id: "hw-w02",
-      title: "作業 02｜抗髒資料分帳計算器 × 浮點數精準度審查（AI 協作任務）",
+      title: "Lesson 2 作業｜抗髒資料分帳計算器 × 浮點數精準度審查（AI 協作任務）",
       summary: "設計一個社團聚餐分帳程式：輸入字串格式總金額、小費百分比與人數，處理浮點數誤差並計算每人應付金額與零頭差額；再用 AI 測試 5 組極端輸入。",
       scenario: "社團 3 個人吃飯共 1000 元，每人分攤 333.3333... 元，結果收起來變成 999.99 元少了 1 分錢！請寫一個分帳函式 split_bill(total_str, tip_pct_str, people_str)，先清理字串與轉型，再精準算出每人應付整數金額與「剩餘零頭」，絕不出現 0.30000000000000004 的醜陋輸出。",
       starterCode: `# 作業 02：精準分帳計算器（拒絕浮點數零頭蒸發！）\ndef split_bill(total_str, tip_pct_str, people_str):\n    # TODO 1：清理空白並轉換為數字（整數金額建議用 round 轉成整數處理）\n    total = int(float(str(total_str).strip()))\n    tip_pct = float(str(tip_pct_str).strip())\n    people = int(str(people_str).strip())\n\n    # TODO 2：防呆檢查（people <= 0 或 total < 0 時回傳 error 字典）\n    # TODO 3：計算含服務費總額 grand_total，再用 // 與 % 算出每人整數金額 per_person 與零頭 remainder\n    grand_total = round(total * (1 + tip_pct / 100))\n    per_person = grand_total // people\n    remainder = grand_total % people\n    return {\n        "grand_total": grand_total,\n        "per_person": per_person,\n        "remainder": remainder,\n        "check_sum": per_person * people + remainder == grand_total,\n    }\n\nprint(split_bill(" 1000 ", "10", "3"))`,

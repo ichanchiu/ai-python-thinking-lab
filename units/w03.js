@@ -4,9 +4,9 @@
   global.LP_COURSE.registerUnit({
     id: "w03-logic-and-silent-bugs",
     order: 3,
-    badge: "邏輯與條件決策",
-    shortTitle: "布林、條件與互動決策",
-    title: "決策的十字路口：真值表、條件分流與 AI 沉默漏洞",
+    badge: "Lesson 3",
+    shortTitle: "Lesson 3｜布林、條件與互動決策",
+    title: "Lesson 3｜決策的十字路口：真值表、條件分流與 AI 沉默漏洞",
     slides: [
       {
         id: "w03-bool-gates",
@@ -140,7 +140,7 @@
     ],
     assignment: {
       id: "hw-w03",
-      title: "作業 03｜設計你的互動決策系統＋全組合死路掃描（AI 協作任務）",
+      title: "Lesson 3 作業｜設計你的互動決策系統＋全組合死路掃描（AI 協作任務）",
       summary: "自選一個貼近你生活的決策主題（例如：選社團／挑讀書咖啡廳／週末活動推薦／遊戲配裝建議），寫出至少 3 個輸入條件、4 種以上結果的決策引擎，並寫迴圈自動掃描所有輸入組合證明沒有死路，再請 AI 幫你加 1 個隱藏彩蛋與找漏洞。",
       scenario: "很多新手寫完一堆 if/elif 後，根本不知道裡面有某條分支永遠不可能被觸發（Dead Branch）！請設計一個 recommend_plan(energy, budget, is_rainy)（或自訂參數）的決策引擎，並寫一小段「全組合掃描測試」，印出每個結局分別被觸發了幾次！",
       starterCode: `# 作業 03：互動決策引擎 ＋ 全組合死路掃描驗證\ndef recommend_plan(energy, budget, is_rainy):\n    # TODO：設計你的專屬規則（至少 4 種不同結局 + 1 個隱藏彩蛋 + 負數預算防呆！）\n    if budget < 0:\n        return "ERROR: 預算不能為負數"\n    if is_rainy and budget >= 300:\n        return "雨天質感咖啡廳刷題"\n    elif is_rainy:\n        return "居家手沖＋線上電影馬拉松"\n    elif energy == "high" and budget >= 500:\n        return "戶外探險＋特色早午餐"\n    else:\n        return "公園散步聽 Podcast"\n\n# 全組合自動掃描（證明每一種結局都能被觸發，沒有死路！）\nseen = {}\nfor e in ["low", "high"]:\n    for b in [-10, 100, 350, 600]:\n        for r in [False, True]:\n            res = recommend_plan(e, b, r)\n            seen[res] = seen.get(res, 0) + 1\n\nprint("共測試組合數:", sum(seen.values()), "| 觸發結局種數:", len(seen))\nfor k, v in seen.items():\n    print(f"  - {k}: {v} 次")`,
