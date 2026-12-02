@@ -130,51 +130,55 @@ export async function onRequest(context) {
 
     // Root entry smart redirect
     if (pathname === "/") {
-      if (!user) return redirectTo(context.request, "/account.html");
-      if (isInstructor) return redirectTo(context.request, "/teacher/index.html");
-      if (access === "approved") return redirectTo(context.request, "/student.html");
+      if (!user) return redirectTo(context.request, "/account");
+      if (isInstructor) return redirectTo(context.request, "/teacher/");
+      if (access === "approved") return redirectTo(context.request, "/student");
       if (access === "registration_required" || access === "pending_approval") {
-        return redirectTo(context.request, "/register.html");
+        return redirectTo(context.request, "/register");
       }
-      return redirectTo(context.request, "/account.html", { access });
+      return redirectTo(context.request, "/account", { access });
     }
 
     // Instructor-only area: /teacher/*
     if (pathname === "/teacher" || pathname.startsWith("/teacher/")) {
       if (!user) {
         if (wantsHtml(context.request)) {
-          return redirectTo(context.request, "/account.html", {
+          return redirectTo(context.request, "/account", {
             access: "instructor_signin_required",
-            return: pathname,
+            return: "/teacher/",
           });
         }
         return jsonResponse({ error: "unauthenticated", message: "請先登入講師帳號。" }, 401);
       }
       if (!isInstructor) {
         if (wantsHtml(context.request)) {
-          return redirectTo(context.request, "/account.html", { access: "instructor_required" });
+          return redirectTo(context.request, "/account", { access: "instructor_required" });
         }
         return jsonResponse({ error: "instructor_required", message: "僅限課程講師存取。" }, 403);
       }
-      // /teacher -> /teacher/index.html
-      if (pathname === "/teacher") {
-        return redirectTo(context.request, "/teacher/index.html");
+      // /teacher/deck.html -> /deck (clean root URL so ./assets/ resolve cleanly without Pretty-URL loops)
+      if (pathname === "/teacher/deck.html" || pathname === "/teacher/deck") {
+        return redirectTo(context.request, "/deck");
       }
-      // /teacher/deck.html cleanly redirects to /index.html so relative ./assets/ resolve cleanly
-      if (pathname === "/teacher/deck.html") {
-        return redirectTo(context.request, "/index.html");
+      // Serve /teacher/ directly (Cloudflare Pages serves teacher/index.html cleanly without 308 loop)
+      if (pathname === "/teacher") {
+        const teacherIndex = await context.env.ASSETS.fetch(
+          new Request(new URL("/teacher/", context.request.url).toString(), { method: context.request.method, headers: context.request.headers }),
+        );
+        return withPrivateHeaders(teacherIndex);
       }
       const res = await context.next();
       return withPrivateHeaders(res);
     }
 
-    // Instructor 54-slide deck (/index.html): instructor always allowed; students only if toggle enabled
-    if (pathname === "/index.html") {
+    // Instructor 54-slide deck (/deck, /deck.html, /index.html):
+    // Instructor always allowed; approved students only if allowStudentSlides is enabled
+    if (pathname === "/deck" || pathname === "/deck.html" || pathname === "/index.html") {
       if (!user) {
         if (wantsHtml(context.request)) {
-          return redirectTo(context.request, "/account.html", {
+          return redirectTo(context.request, "/account", {
             access: "signin_required",
-            return: "/index.html",
+            return: "/deck",
           });
         }
         return jsonResponse({ error: "unauthenticated" }, 401);
@@ -182,21 +186,24 @@ export async function onRequest(context) {
       if (!isInstructor) {
         const settings = await getCourseSettings(db);
         if (access !== "approved") {
-          return redirectTo(context.request, "/register.html");
+          return redirectTo(context.request, "/register");
         }
         if (!settings.allowStudentSlides) {
-          return redirectTo(context.request, "/student.html", { notice: "slides_instructor_only" });
+          return redirectTo(context.request, "/student", { notice: "slides_instructor_only" });
         }
       }
-      const res = await context.next();
-      return withPrivateHeaders(res);
+      // Fetch root "/" from ASSETS so Cloudflare Pages returns index.html with 200 OK (avoiding /index.html -> / 308 loop!)
+      const deckAsset = await context.env.ASSETS.fetch(
+        new Request(new URL("/", context.request.url).toString(), { method: context.request.method, headers: context.request.headers }),
+      );
+      return withPrivateHeaders(deckAsset);
     }
 
-    // All remaining course pages & JS assets (/student.html, /handouts.html, /curriculum.js, /practice_bank.js, etc.)
+    // All remaining course pages & JS assets (/student, /handouts, /curriculum.js, /practice_bank.js, etc.)
     if (!user) {
       if (wantsHtml(context.request)) {
         const reqUrl = new URL(context.request.url);
-        return redirectTo(context.request, "/account.html", {
+        return redirectTo(context.request, "/account", {
           access: "signin_required",
           return: `${reqUrl.pathname}${reqUrl.search}`,
         });
@@ -207,9 +214,9 @@ export async function onRequest(context) {
     if (access !== "approved") {
       if (wantsHtml(context.request)) {
         if (access === "registration_required" || access === "pending_approval") {
-          return redirectTo(context.request, "/register.html");
+          return redirectTo(context.request, "/register");
         }
-        return redirectTo(context.request, "/account.html", { access });
+        return redirectTo(context.request, "/account", { access });
       }
       return jsonResponse({ error: access, message: "帳號尚未核准進入課程。" }, 403);
     }

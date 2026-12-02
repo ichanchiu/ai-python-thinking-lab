@@ -206,7 +206,7 @@
     };
     syncStatus = "idle";
     emit();
-    global.location.href = "/account.html?signedOut=1";
+    global.location.href = "/account?signedOut=1";
   }
 
   function startGoogleSignIn(intent = "login", returnPath = "") {
@@ -239,20 +239,20 @@
 
     const links = [];
     if (isInst) {
-      links.push({ href: "/teacher/index.html", label: "講師主控台", key: "teacher", teacher: true });
-      links.push({ href: "/teacher/deck.html", label: "54 頁互動投影台", key: "deck", teacher: true });
-      links.push({ href: "/student.html", label: "學生視角", key: "student" });
-      links.push({ href: "/handouts.html", label: "8 頁學習單", key: "handouts" });
+      links.push({ href: "/teacher/", label: "講師主控台", key: "teacher", teacher: true });
+      links.push({ href: "/deck", label: "54 頁互動投影台", key: "deck", teacher: true });
+      links.push({ href: "/student", label: "學生視角", key: "student" });
+      links.push({ href: "/handouts", label: "8 頁學習單", key: "handouts" });
     } else if (approved) {
-      links.push({ href: "/student.html", label: "學習工作台", key: "student" });
+      links.push({ href: "/student", label: "學習工作台", key: "student" });
       if (allowSlides) {
-        links.push({ href: "/index.html", label: "54 頁觀念簡報", key: "deck" });
+        links.push({ href: "/deck", label: "54 頁觀念簡報", key: "deck" });
       }
-      links.push({ href: "/handouts.html", label: "8 頁學習單", key: "handouts" });
+      links.push({ href: "/handouts", label: "8 頁學習單", key: "handouts" });
     } else if (sessionData.authenticated) {
-      links.push({ href: "/register.html", label: "報到進度", key: "register" });
+      links.push({ href: "/register", label: "報到進度", key: "register" });
     }
-    links.push({ href: "/account.html", label: u ? "我的帳號" : "登入 / 註冊", key: "account" });
+    links.push({ href: "/account", label: u ? "我的帳號" : "登入 / 註冊", key: "account" });
 
     const syncLabel = !capabilities.available
       ? "本機模式"

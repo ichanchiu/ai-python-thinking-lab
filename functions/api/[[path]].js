@@ -75,20 +75,20 @@ function redirectWithHeaders(url, headersObj = {}) {
 
 function nextUrlForUser(user, env, requestedReturn) {
   if (isInstructorUser(user, env)) {
-    return requestedReturn && requestedReturn.startsWith("/teacher")
+    return requestedReturn && (requestedReturn.startsWith("/teacher") || requestedReturn === "/deck")
       ? requestedReturn
-      : "/teacher/index.html";
+      : "/teacher/";
   }
   const access = courseAccessStatus(user);
   if (access === "approved") {
     return requestedReturn && !requestedReturn.startsWith("/teacher")
       ? requestedReturn
-      : "/student.html";
+      : "/student";
   }
   if (access === "registration_required" || access === "pending_approval") {
-    return "/register.html";
+    return "/register";
   }
-  return `/account.html?access=${encodeURIComponent(access)}`;
+  return `/account?access=${encodeURIComponent(access)}`;
 }
 
 // ============================================================

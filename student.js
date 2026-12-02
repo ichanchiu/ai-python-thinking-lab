@@ -999,7 +999,7 @@ print("__DRILL_JSON__" + _json.dumps(_res, ensure_ascii=False))`;
       if (teacherLink) teacherLink.hidden = false;
       if (deckLink) {
         deckLink.hidden = false;
-        deckLink.href = "/teacher/deck.html";
+        deckLink.href = "/deck";
       }
     } else if (deckLink) {
       const allowSlides = Boolean(capabilities.allowStudentSlides || session.settings?.allowStudentSlides);
