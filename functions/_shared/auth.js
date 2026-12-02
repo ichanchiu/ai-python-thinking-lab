@@ -321,11 +321,30 @@ export function isApprovedCourseUser(user) {
   return courseAccessStatus(user) === "approved";
 }
 
+export function getInstructorEmails(env) {
+  const out = new Set();
+  const sources = [env?.INSTRUCTOR_EMAIL, env?.INSTRUCTOR_EMAILS];
+  for (const src of sources) {
+    if (!src) continue;
+    for (const part of String(src).split(/[\s,;]+/)) {
+      const clean = normalizeEmail(part);
+      if (clean && clean.includes("@")) out.add(clean);
+    }
+  }
+  return out;
+}
+
+export function isConfiguredInstructorEmail(email, env) {
+  const clean = normalizeEmail(email);
+  if (!clean) return false;
+  return getInstructorEmails(env).has(clean);
+}
+
 export function isInstructorUser(user, env) {
   if (!user || user.role !== "instructor") return false;
   if (user.registration_status === "revoked" || user.approval_status === "revoked") return false;
-  const configured = normalizeEmail(env?.INSTRUCTOR_EMAIL);
-  if (configured && normalizeEmail(user.email) !== configured) return false;
+  const allowlist = getInstructorEmails(env);
+  if (allowlist.size > 0 && !allowlist.has(normalizeEmail(user.email))) return false;
   return true;
 }
 
@@ -497,9 +516,14 @@ export async function revokeCurrentSession(request, db, now = nowSec()) {
 }
 
 export async function ensureInstructorAccount(db, env, details = {}) {
-  const email = normalizeEmail(env.INSTRUCTOR_EMAIL);
-  if (!email) {
-    throw new ApiError(503, "instructor_not_configured", "尚未設定講師信箱（INSTRUCTOR_EMAIL）。");
+  const allowlist = getInstructorEmails(env);
+  if (allowlist.size === 0) {
+    throw new ApiError(503, "instructor_not_configured", "尚未設定講師信箱（INSTRUCTOR_EMAIL / INSTRUCTOR_EMAILS）。");
+  }
+  const primaryEmail = normalizeEmail(env.INSTRUCTOR_EMAIL) || Array.from(allowlist)[0];
+  const email = normalizeEmail(details.email) || primaryEmail;
+  if (!allowlist.has(email)) {
+    throw new ApiError(403, "instructor_required", "此信箱不在授權講師名單中。");
   }
   const now = nowSec();
   let existing = await db
@@ -509,7 +533,8 @@ export async function ensureInstructorAccount(db, env, details = {}) {
 
   if (!existing) {
     const userId = crypto.randomUUID();
-    const displayName = sanitizeDisplayName(details.displayName) || "Telearn 課程講師";
+    const fallbackName = email.split("@")[0] || "Telearn 課程講師";
+    const displayName = sanitizeDisplayName(details.displayName) || fallbackName;
     const provider = details.googleSubject ? "google" : "password";
     await db
       .prepare(
@@ -517,7 +542,7 @@ export async function ensureInstructorAccount(db, env, details = {}) {
           user_id, email, username, google_subject, password_hash, auth_provider,
           display_name, student_id, role, registration_status, approval_status,
           approval_submitted_at, approval_decided_at, created_at, last_seen_at, registered_at
-        ) VALUES (?1, ?2, 'instructor', ?3, ?4, ?5, ?6, 'INSTRUCTOR', 'instructor', 'active', 'approved', ?7, ?7, ?7, ?7, ?7)`,
+        ) VALUES (?1, ?2, NULL, ?3, ?4, ?5, ?6, NULL, 'instructor', 'active', 'approved', ?7, ?7, ?7, ?7, ?7)`,
       )
       .bind(
         userId,
@@ -539,7 +564,7 @@ export async function ensureInstructorAccount(db, env, details = {}) {
   const nextName =
     existing.display_name && existing.display_name !== "Telearn 課程講師"
       ? existing.display_name
-      : sanitizeDisplayName(details.displayName) || existing.display_name || "Telearn 課程講師";
+      : sanitizeDisplayName(details.displayName) || existing.display_name || email.split("@")[0];
 
   await db
     .prepare(

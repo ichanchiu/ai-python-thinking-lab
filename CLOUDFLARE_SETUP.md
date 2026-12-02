@@ -29,7 +29,8 @@
 | 變數名稱 | 類型 | 說明 |
 | --- | --- | --- |
 | `COURSE_DB` | D1 Binding | `learn-python-db`（已綁定） |
-| `INSTRUCTOR_EMAIL` | Plain text | `ichanchiu@gmail.com`（講師授權信箱） |
+| `INSTRUCTOR_EMAIL` | Plain text | 主講師授權信箱（`ichanchiu@gmail.com`） |
+| `INSTRUCTOR_EMAILS` | Plain text | 多講師／助教授權名單（以逗號分隔，皆具完整講師後台權限） |
 | `COURSE_AUTH_SECRET` | Secret | 課程代碼 HMAC 簽章用高強度隨機金鑰（已設定） |
 | `INSTRUCTOR_PASSWORD` | Secret | 講師一般帳密登入初始密碼（登入後亦可於帳號中心自行變更） |
 | `GOOGLE_CLIENT_ID` | Plain text | Google OAuth Web Client ID（已預填） |

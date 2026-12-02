@@ -16,9 +16,11 @@ import {
   ensureInstructorAccount,
   errorResponse,
   getCourseSettings,
+  getInstructorEmails,
   getOptionalSessionUser,
   hashPassword,
   isApprovedCourseUser,
+  isConfiguredInstructorEmail,
   isInstructorUser,
   isValidEmail,
   isValidUsername,
@@ -247,15 +249,15 @@ async function handleGoogleCallback(context) {
     });
   }
 
-  const configuredInstructor = normalizeEmail(context.env.INSTRUCTOR_EMAIL);
   let user;
 
-  if (configuredInstructor && email === configuredInstructor) {
+  if (isConfiguredInstructorEmail(email, context.env)) {
     user = await ensureInstructorAccount(db, context.env, {
+      email,
       googleSubject: googleSub,
       displayName: googleName,
     });
-    structuredLog("info", "instructor_google_login", { userId: user.user_id });
+    structuredLog("info", "instructor_google_login", { userId: user.user_id, email });
   } else {
     // Student Google account lookup by stable Google subject first
     user = await db
@@ -350,9 +352,8 @@ async function handlePasswordSignup(context) {
     email = `${username}@student.telearn.local`;
   }
 
-  const configuredInstructor = normalizeEmail(context.env.INSTRUCTOR_EMAIL);
-  if (configuredInstructor && email === configuredInstructor) {
-    throw new ApiError(403, "reserved_instructor_email", "此信箱保留給課程講師，請使用講師登入。");
+  if (isConfiguredInstructorEmail(email, context.env)) {
+    throw new ApiError(403, "reserved_instructor_email", "此信箱保留給授權課程講師，請直接登入。");
   }
 
   const settings = await verifyEnrollmentCodeIfRequired(db, context.env, enrollmentCode);
@@ -440,20 +441,22 @@ async function handlePasswordLogin(context) {
   }
 
   const normalized = rawId.toLowerCase();
-  const configuredInstructorEmail = normalizeEmail(context.env.INSTRUCTOR_EMAIL);
+  const instructorEmails = getInstructorEmails(context.env);
+  const primaryInstructorEmail = normalizeEmail(context.env.INSTRUCTOR_EMAIL) || Array.from(instructorEmails)[0] || "";
   const configuredInstructorPassword = String(context.env.INSTRUCTOR_PASSWORD || "");
   const now = nowSec();
 
-  // Check Instructor Password Login (either via INSTRUCTOR_PASSWORD secret OR instructor's stored DB password_hash)
-  const isInstructorAttempt =
-    (configuredInstructorEmail && normalized === configuredInstructorEmail) ||
-    normalized === "instructor" ||
-    normalized === "teacher";
+  // Check Instructor Password Login for ANY configured instructor email (or 'instructor'/'teacher' alias)
+  const matchedInstructorEmail = instructorEmails.has(normalized)
+    ? normalized
+    : (normalized === "instructor" || normalized === "teacher") && primaryInstructorEmail
+      ? primaryInstructorEmail
+      : "";
 
-  if (isInstructorAttempt && configuredInstructorEmail) {
+  if (matchedInstructorEmail) {
     const existingInst = await db
       .prepare("SELECT * FROM lp_users WHERE email = ?1")
-      .bind(configuredInstructorEmail)
+      .bind(matchedInstructorEmail)
       .first();
 
     let verified = false;
@@ -468,10 +471,11 @@ async function handlePasswordLogin(context) {
     }
 
     const instructor = await ensureInstructorAccount(db, context.env, {
+      email: matchedInstructorEmail,
       passwordHash: existingInst?.password_hash || (await hashPassword(password)),
     });
     const session = await createSession(db, context.request, instructor.user_id, now);
-    structuredLog("info", "instructor_password_login", { userId: instructor.user_id });
+    structuredLog("info", "instructor_password_login", { userId: instructor.user_id, email: matchedInstructorEmail });
 
     return jsonResponse(
       {
