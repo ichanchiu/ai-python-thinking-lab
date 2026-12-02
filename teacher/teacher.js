@@ -1,22 +1,22 @@
-// Instructor Console Controller (teacher/index.html)
+// Dynamic Instructor Management Console Controller (teacher/index.html)
+// Zero hardcoded chapter or slide counts — adapts automatically to LP_COURSE.getUnits()!
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => (window.LPShell ? window.LPShell.escapeHTML(s) : String(s ?? ""));
 
-  const CH_LABELS = {
-    ch1: "Ch1 演算法拆解",
-    ch2: "Ch2 變數設值",
-    ch3: "Ch3 布林流程圖",
-    ch4: "Ch4 迴圈與物理",
-    ch5: "Ch5 陣列與字典",
-    ch6: "Ch6 除錯排搜",
-    ch7: "Ch7 函式審查",
-  };
-
   let rosterCache = [];
   let activeStudentId = null;
   let pulseTimer = null;
+
+  function catalogUnits() {
+    return window.LP_COURSE ? window.LP_COURSE.getUnits() : [];
+  }
+
+  function unitLabel(id) {
+    const u = catalogUnits().find((x) => x.id === id);
+    return u ? `${u.badge}｜${u.shortTitle}` : id;
+  }
 
   function fmtTime(unixSec) {
     if (!unixSec) return "—";
@@ -40,6 +40,14 @@
     el.hidden = false;
   }
 
+  function populatePulseSelect() {
+    const sel = $("pulse-unit");
+    const units = catalogUnits();
+    sel.innerHTML = units
+      .map((u) => `<option value="${esc(u.id)}">${esc(u.badge)}｜${esc(u.shortTitle)}</option>`)
+      .join("");
+  }
+
   async function loadStatus() {
     const data = await LPShell.apiJson("/teacher/api/status");
     const inst = data.instructor;
@@ -58,27 +66,28 @@
     $("queue-count-badge").textContent = `${c.pending ?? 0} 待審核`;
     $("needs-attention-badge").textContent = `需關注：${c.needsAttention ?? 0}`;
 
-    // Cohort heatmap
     const avg = data.cohort?.avgMastery ?? 0;
     $("cohort-ring").style.setProperty("--pct", String(avg));
     $("cohort-avg-text").textContent = `${avg}%`;
-    const heat = data.cohort?.chapterHeatmap || [];
-    $("chapter-heatmap").innerHTML = heat
-      .map(
-        (h) => `<div class="t-heat-row">
-          <span>${CH_LABELS[h.chapterId] || h.chapterId}</span>
-          <div class="t-bar-track"><div class="t-bar-fill" style="width:${h.avgPct}%;"></div></div>
-          <span style="text-align:right;color:var(--lp-plum);">${h.avgPct}%</span>
-        </div>`,
-      )
+
+    // Merge registered catalog units with any dynamic heat entries from D1
+    const heatMap = Object.fromEntries((data.cohort?.unitHeatmap || []).map((h) => [h.unitId, h.avgPct]));
+    const units = catalogUnits();
+    $("chapter-heatmap").innerHTML = units
+      .map((u) => {
+        const pct = heatMap[u.id] ?? 0;
+        return `<div class="t-heat-row">
+          <span title="${esc(u.title)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.shortTitle)}</span>
+          <div class="t-bar-track"><div class="t-bar-fill" style="width:${pct}%;"></div></div>
+          <span style="text-align:right;color:var(--lp-plum);">${pct}%</span>
+        </div>`;
+      })
       .join("");
 
-    // Settings
     const s = data.settings || {};
     $("set-enrollment-open").checked = Boolean(s.enrollmentOpen);
     $("set-require-code").checked = Boolean(s.requireEnrollmentCode);
     $("set-auto-approve").checked = Boolean(s.autoApprove);
-    $("set-allow-slides").checked = Boolean(s.allowStudentSlides);
     $("code-hint-text").textContent = s.enrollmentCodeConfigured
       ? `已設定（尾碼：••••${s.enrollmentCodeHint || ""}）`
       : "尚未設定課程代碼";
@@ -112,22 +121,15 @@
         </div>`,
       )
       .join("");
-
-    box.querySelectorAll("[data-decide]").forEach((btn) => {
-      btn.addEventListener("click", () => handleDecision(btn.dataset.uid, btn.dataset.decide));
-    });
+    box.querySelectorAll("[data-decide]").forEach((btn) =>
+      btn.addEventListener("click", () => handleDecision(btn.dataset.uid, btn.dataset.decide)),
+    );
   }
 
   function statusBadge(u) {
-    if (u.approvalStatus === "approved" && u.registrationStatus === "active") {
-      return `<span class="lp-badge approved">已核准</span>`;
-    }
-    if (u.approvalStatus === "revoked" || u.registrationStatus === "revoked") {
-      return `<span class="lp-badge revoked">已停權</span>`;
-    }
-    if (u.approvalStatus === "rejected") {
-      return `<span class="lp-badge rejected">已婉拒</span>`;
-    }
+    if (u.approvalStatus === "approved" && u.registrationStatus === "active") return `<span class="lp-badge approved">已核准</span>`;
+    if (u.approvalStatus === "revoked" || u.registrationStatus === "revoked") return `<span class="lp-badge revoked">已停權</span>`;
+    if (u.approvalStatus === "rejected") return `<span class="lp-badge rejected">已婉拒</span>`;
     return `<span class="lp-badge pending">待審核</span>`;
   }
 
@@ -167,7 +169,7 @@
           <td>${statusBadge(u)}</td>
           <td><strong style="color:var(--lp-plum);font-size:15px;">${p.masteryPct ?? 0}%</strong></td>
           <td style="font-family:var(--lp-mono);font-size:12px;">
-            讀 ${p.readingCorrect ?? 0}/32 · B ${p.bebrasDone ?? 0}/7 · 碼 ${p.drillsPassed ?? 0}/31
+            識讀 ${p.readingCorrect ?? 0} · 思考 ${p.bebrasDone ?? 0} · 實作 ${p.drillsPassed ?? 0}
           </td>
           <td><strong>${u.submissionCount ?? 0}</strong> 筆</td>
           <td style="font-size:12px;color:var(--lp-ink-soft);">${fmtTime(u.stateUpdatedAt || u.lastSeenAt)}</td>
@@ -185,12 +187,8 @@
       })
       .join("");
 
-    tbody.querySelectorAll("[data-inspect]").forEach((b) =>
-      b.addEventListener("click", () => inspectStudent(b.dataset.inspect)),
-    );
-    tbody.querySelectorAll("[data-decide]").forEach((b) =>
-      b.addEventListener("click", () => handleDecision(b.dataset.uid, b.dataset.decide)),
-    );
+    tbody.querySelectorAll("[data-inspect]").forEach((b) => b.addEventListener("click", () => inspectStudent(b.dataset.inspect)));
+    tbody.querySelectorAll("[data-decide]").forEach((b) => b.addEventListener("click", () => handleDecision(b.dataset.uid, b.dataset.decide)));
   }
 
   async function handleDecision(userId, action) {
@@ -215,11 +213,12 @@
   }
 
   async function loadPulse() {
-    const ch = $("pulse-chapter").value;
+    const unitId = $("pulse-unit").value;
+    if (!unitId) return;
     try {
-      const data = await LPShell.apiJson(`/teacher/api/pulse?chapter=${encodeURIComponent(ch)}`);
+      const data = await LPShell.apiJson(`/teacher/api/pulse?unit=${encodeURIComponent(unitId)}`);
       $("pulse-meta").textContent =
-        `${CH_LABELS[ch] || ch} ｜ 已同步學員 ${data.syncedCount} / ${data.totalApproved} 人 ｜ 本章平均精熟度 ${data.avgChapterPct}% ｜ 更新於 ${new Date().toLocaleTimeString("zh-TW")}`;
+        `${unitLabel(unitId)} ｜ 已同步學員 ${data.syncedCount} / ${data.totalApproved} 人 ｜ 本主題平均完成度 ${data.avgUnitPct ?? 0}% ｜ 更新於 ${new Date().toLocaleTimeString("zh-TW")}`;
 
       const renderList = (items, okKey, emptyMsg) => {
         if (!items || !items.length) return `<p style="margin:0;font-size:12.5px;color:var(--lp-ink-muted);">${emptyMsg}</p>`;
@@ -228,8 +227,8 @@
             const ok = it[okKey] || 0;
             const pct = it.attempted ? Math.round((ok / it.attempted) * 100) : 0;
             return `<div class="t-pulse-row">
-              <span style="font-family:var(--lp-mono);font-weight:700;">${esc(it.id)}</span>
-              <span>${ok} / ${it.attempted} (${pct}%)</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:66%;font-weight:700;">${esc(it.title || it.id)}</span>
+              <span style="font-family:var(--lp-mono);">${ok}/${it.attempted} (${pct}%)</span>
             </div>`;
           })
           .join("");
@@ -237,16 +236,16 @@
 
       $("pulse-grid").innerHTML = `
         <div class="t-pulse-col">
-          <h3>程式碼識讀答對率</h3>
-          ${renderList(data.reading, "correct", "尚無此章節識讀作答紀錄")}
+          <h3>投影片程式碼識讀</h3>
+          ${renderList(data.reading, "correct", "尚無此主題識讀作答紀錄")}
         </div>
         <div class="t-pulse-col">
-          <h3>Bebras 運算思考</h3>
-          ${renderList(data.bebras, "correct", "尚無此章節 Bebras 紀錄")}
+          <h3>運算思考挑戰</h3>
+          ${renderList(data.bebras, "correct", "尚無此主題思考挑戰紀錄")}
         </div>
         <div class="t-pulse-col">
-          <h3>Python 實作通關數</h3>
-          ${renderList(data.drills, "passed", "尚無此章節 Python 實作紀錄")}
+          <h3>投影片 Python 實作</h3>
+          ${renderList(data.drills, "passed", "尚無此主題實作紀錄")}
         </div>
       `;
     } catch (err) {
@@ -267,71 +266,70 @@
       const p = data.progress || {};
       const state = data.state || {};
       $("insp-title").textContent = `${st.displayName}${st.studentId ? ` (${st.studentId})` : ""}`;
-      $("insp-sub").textContent = `${st.username || st.email} ｜ 總精熟度 ${p.masteryPct}% ｜ 識讀 ${p.readingCorrect}/32 ｜ Bebras ${p.bebrasDone}/7 ｜ 實作 ${p.drillsPassed}/31`;
+      $("insp-sub").textContent = `${st.username || st.email} ｜ 總完成度 ${p.masteryPct}% ｜ 投影片識讀 ${p.readingCorrect} 題 ｜ 思考挑戰 ${p.bebrasDone} 題 ｜ 實作通關 ${p.drillsPassed} 關`;
 
-      // Submissions with grading form
+      // Formal Homework & AI Collaboration Submissions
       const subsHtml = (data.submissions || []).length
         ? data.submissions
-            .map(
-              (sub) => `<div style="padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--lp-border);margin-bottom:10px;">
+            .map((sub) => {
+              const snap = sub.snapshot || {};
+              return `<div style="padding:13px 15px;border-radius:12px;background:#fff;border:1px solid var(--lp-border);margin-bottom:12px;">
                 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                   <strong>${esc(sub.title)}</strong>
                   <span style="font-family:var(--lp-mono);font-size:12px;color:var(--lp-plum);font-weight:800;">${esc(sub.submissionId)} · ${fmtTime(sub.submittedAt)}</span>
                 </div>
-                <div style="font-size:12.5px;color:var(--lp-ink-soft);margin-top:4px;">
-                  自動精熟度：<strong>${sub.scorePct ?? 0}%</strong>
-                  ${sub.summary?.note ? ` ｜ 學生備註：${esc(sub.summary.note)}` : ""}
-                </div>
-                <form class="grade-sub-form" data-subid="${esc(sub.submissionId)}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+                ${snap.aiPrompt ? `<div style="margin-top:8px;font-size:12.5px;"><strong>1. 學生給 AI 的規格與 Prompt：</strong><div style="color:var(--lp-ink-soft);white-space:pre-wrap;">${esc(snap.aiPrompt)}</div></div>` : ""}
+                ${snap.aiSummary ? `<div style="margin-top:6px;font-size:12.5px;"><strong>2. AI 建議摘要／連結：</strong><div style="color:var(--lp-ink-soft);white-space:pre-wrap;">${esc(snap.aiSummary)}</div></div>` : ""}
+                ${snap.humanAudit ? `<div style="margin-top:6px;font-size:12.5px;background:#fff8ea;padding:8px 10px;border-radius:8px;"><strong>3. 學生逐行審查與抓錯紀錄：</strong><div style="white-space:pre-wrap;">${esc(snap.humanAudit)}</div></div>` : ""}
+                ${snap.code ? `<details style="margin-top:8px;"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--lp-sky);">展開作業程式碼與實跑輸出</summary><pre class="t-code-pre">${esc(snap.code)}</pre>${snap.output ? `<pre class="t-code-pre" style="background:#172a24;color:#d6ffef;">輸出：\n${esc(snap.output)}</pre>` : ""}</details>` : ""}
+                <form class="grade-sub-form" data-subid="${esc(sub.submissionId)}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
                   <input type="number" min="0" max="100" name="score" value="${sub.teacherScore ?? ""}" placeholder="分數(0-100)" style="width:105px;padding:6px 9px;border-radius:8px;border:1px solid var(--lp-border-strong);font-size:12.5px;">
                   <input type="text" name="feedback" value="${esc(sub.teacherFeedback || "")}" placeholder="填寫給學生的批閱評語..." style="flex:1;min-width:200px;padding:6px 10px;border-radius:8px;border:1px solid var(--lp-border-strong);font-size:12.5px;">
                   <button type="submit" class="lp-btn lp-btn-plum lp-btn-sm">儲存評語</button>
                 </form>
-              </div>`,
-            )
+              </div>`;
+            })
             .join("")
-        : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚無正式章節繳交紀錄。</p>`;
+        : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚無正式課後作業繳交紀錄。</p>`;
 
-      // Code drills saved
-      const drillEntries = Object.entries(state.drills || {}).filter(([, rec]) => rec && rec.code);
-      const drillsHtml = drillEntries.length
-        ? drillEntries
-            .slice(0, 12)
+      const labsObj = state.labs || state.drills || {};
+      const labEntries = Object.entries(labsObj).filter(([, rec]) => rec && rec.code);
+      const labsHtml = labEntries.length
+        ? labEntries
+            .slice(0, 14)
             .map(
               ([dk, rec]) => `<div style="margin-bottom:10px;">
-                <span class="lp-badge ${rec.passed ? "approved" : "pending"}">${esc(dk)} · ${rec.passed ? "PASS" : "草稿"} (嘗試 ${rec.attempts || 0} 次)</span>
+                <span class="lp-badge ${rec.passed ? "approved" : "pending"}">${esc(rec.title || dk)} · ${rec.passed ? "PASS" : "草稿"} (嘗試 ${rec.attempts || 0} 次)</span>
                 <pre class="t-code-pre">${esc(rec.code)}</pre>
               </div>`,
             )
             .join("")
-        : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚無 Python 程式碼草稿。</p>`;
+        : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚無投影片 Python 實作草稿。</p>`;
 
-      // Bebras notes
       const noteEntries = Object.entries(state.bebras || {}).filter(([, rec]) => rec && rec.note && rec.note.trim());
       const notesHtml = noteEntries.length
         ? noteEntries
             .map(
               ([bk, rec]) => `<div style="padding:9px 12px;border-radius:10px;background:#fff;border:1px solid var(--lp-border);margin-bottom:8px;font-size:13px;">
-                <strong>${esc(bk)} (${rec.correct ? "答對" : "思考中"})：</strong>${esc(rec.note)}
+                <strong>${esc(rec.title || bk)} (${rec.correct ? "已解開" : "思考中"})：</strong>${esc(rec.note)}
               </div>`,
             )
             .join("")
-        : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚未填寫 Bebras 思路筆記。</p>`;
+        : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚未填寫思考挑戰筆記。</p>`;
 
       $("insp-body").innerHTML = `
         <div class="t-grid-2" style="margin-bottom:14px;">
           <div>
-            <h3 style="margin:0 0 8px;font-size:15px;">正式繳交與講師批閱</h3>
+            <h3 style="margin:0 0 8px;font-size:15px;">課後作業與 AI 協作審查紀錄</h3>
             ${subsHtml}
-            <h3 style="margin:14px 0 8px;font-size:15px;">Bebras 解題思考筆記</h3>
+            <h3 style="margin:14px 0 8px;font-size:15px;">投影片思考挑戰筆記</h3>
             ${notesHtml}
-            ${state.diaryNote ? `<h3 style="margin:14px 0 8px;font-size:15px;">學生個人複習心得</h3><div style="padding:10px 12px;background:#fff;border-radius:10px;border:1px solid var(--lp-border);font-size:13px;">${esc(state.diaryNote)}</div>` : ""}
           </div>
           <div>
-            <h3 style="margin:0 0 8px;font-size:15px;">錯題本待加強項目</h3>
+            <h3 style="margin:0 0 8px;font-size:15px;">待加強錯題清單</h3>
             <p style="font-size:13px;color:var(--lp-coral);font-family:var(--lp-mono);margin:0 0 14px;">${(state.wrongBook || []).length ? esc(state.wrongBook.join(", ")) : "目前零錯題！"}</p>
-            <h3 style="margin:0 0 8px;font-size:15px;">近期 Python 程式碼作品（最多顯示 12 題）</h3>
-            ${drillsHtml}
+            <h3 style="margin:0 0 8px;font-size:15px;">投影片 Python 實作程式碼（近期紀錄）</h3>
+            ${labsHtml}
           </div>
         </div>
       `;
@@ -347,7 +345,7 @@
               method: "POST",
               body: JSON.stringify({ score: score === "" ? null : Number(score), feedback }),
             });
-            LPShell.toast("評分與評語已儲存，學生端立即同步可見！");
+            LPShell.toast("評分與評語已儲存，學生在作業中心立即看得到！");
           } catch (err) {
             LPShell.toast("儲存失敗：" + err.message);
           }
@@ -366,7 +364,6 @@
           enrollmentOpen: $("set-enrollment-open").checked,
           requireEnrollmentCode: $("set-require-code").checked,
           autoApprove: $("set-auto-approve").checked,
-          allowStudentSlides: $("set-allow-slides").checked,
         }),
       });
       LPShell.toast("課程設定已更新。");
@@ -381,12 +378,13 @@
     try {
       await Promise.all([loadStatus(), loadRoster(), loadPulse()]);
     } catch (err) {
-      showAlert(err.message || "無法載入講師後台資料。");
+      showAlert(err.message || "無法載入講師管理後台資料。");
     }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    for (const id of ["set-enrollment-open", "set-require-code", "set-auto-approve", "set-allow-slides"]) {
+    populatePulseSelect();
+    for (const id of ["set-enrollment-open", "set-require-code", "set-auto-approve"]) {
       $(id).addEventListener("change", saveSettings);
     }
 
@@ -394,7 +392,7 @@
       try {
         const res = await LPShell.apiJson("/teacher/api/enrollment-code", { method: "POST", body: JSON.stringify({}) });
         const banner = $("new-code-banner");
-        banner.textContent = `新課程代碼：${res.code}（請投影或複製給學生，離開後僅顯示尾碼）`;
+        banner.textContent = `新課程代碼：${res.code}（請投影或複製給學生）`;
         banner.hidden = false;
         $("code-hint-text").textContent = `已設定（尾碼：••••${res.hint}）`;
         LPShell.toast("已產生新課程代碼！");
@@ -432,7 +430,7 @@
       }
     });
 
-    $("pulse-chapter").addEventListener("change", loadPulse);
+    $("pulse-unit").addEventListener("change", loadPulse);
     $("btn-pulse-refresh").addEventListener("click", loadPulse);
     $("pulse-auto").addEventListener("change", (e) => {
       clearInterval(pulseTimer);
@@ -469,9 +467,9 @@
     $("btn-reset-local-demo").addEventListener("click", () => {
       if (!window.confirm("確定要清除這台電腦瀏覽器上的本機示範進度嗎？（不會影響任何學生的雲端資料）")) return;
       try {
-        localStorage.removeItem("telearn_student_profiles_v1");
         const u = LPShell.getSession().user;
-        if (u) localStorage.removeItem(`telearn_cloud_user_${u.userId}_v1`);
+        if (u) localStorage.removeItem(`telearn_lp_v2_${u.userId}`);
+        localStorage.removeItem("telearn_lp_v2_guest");
       } catch {}
       LPShell.toast("已重置本機示範快取。");
     });

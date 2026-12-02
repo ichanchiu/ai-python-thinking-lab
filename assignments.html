@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>課後作業與 AI 協作中心｜Telearn 得能教育</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
+  <link rel="stylesheet" href="/platform.css?v=2">
+  <link rel="stylesheet" href="/workshop.css?v=1">
+  <style>
+    .as-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .as-list { display: grid; gap: 10px; }
+    .as-item {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--lp-border);
+      background: #fff;
+      cursor: pointer;
+      font-family: var(--lp-font);
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .as-item:hover { background: var(--lp-surface-soft); }
+    .as-item.is-active { border-color: var(--lp-plum); background: var(--lp-plum-soft); }
+    .as-item strong { display: block; font-size: 14px; margin: 3px 0; color: var(--lp-ink); }
+    .as-item small { display: block; font-size: 12px; color: var(--lp-ink-soft); }
+    .as-ai-box {
+      background: linear-gradient(135deg, #fbf8ff 0%, #fffaf2 100%);
+      border: 1.5px solid #dcccfb;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-top: 16px;
+    }
+    .as-receipt {
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: #fff;
+      border: 1px solid var(--lp-border);
+      margin-bottom: 10px;
+    }
+    @media (max-width: 920px) { .as-layout { grid-template-columns: 1fr; } }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+  <script defer src="/course-shell.js?v=2"></script>
+  <script defer src="/units/catalog.js?v=1"></script>
+  <script defer src="/units/w01.js?v=1"></script>
+  <script defer src="/units/w02.js?v=1"></script>
+  <script defer src="/units/w03.js?v=1"></script>
+  <script defer src="/units/w04.js?v=1"></script>
+  <script defer src="/units/w05.js?v=1"></script>
+  <script defer src="/units/w06.js?v=1"></script>
+  <script defer src="/assignments.js?v=1"></script>
+</head>
+<body data-page="assignments">
+  <header id="lp-shell-header"></header>
+
+  <main class="lp-main" style="max-width:1240px;">
+    <section class="lp-hero-card" style="margin-bottom:22px;">
+      <div>
+        <p class="lp-eyebrow coral">ASSIGNMENTS &amp; AI COLLABORATION STUDIO</p>
+        <h1>課後實作作業 × AI 協作審查中心</h1>
+        <p>投影片內的即時練習屬於課堂練功；這裡則是獨立的<strong>主題課後作業與 AI 協作專區</strong>。你可以先寫出核心程式、記錄與 AI 討論與抓錯的過程，再正式繳交領取雲端不可竄改收據並查看講師回饋。</p>
+      </div>
+      <div class="lp-identity-box">
+        <div class="lp-avatar" id="as-avatar">HW</div>
+        <div>
+          <small>HOMEWORK STATUS</small>
+          <h2 id="as-sub-count">已繳交 0 筆收據</h2>
+          <p id="as-draft-status">草稿自動同步至你的雲端帳號</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="as-layout">
+      <aside>
+        <p class="lp-eyebrow">SELECT ASSIGNMENT</p>
+        <div class="as-list" id="as-unit-list"></div>
+      </aside>
+
+      <section style="display:grid;gap:18px;min-width:0;">
+        <article class="lp-card" id="as-workspace"></article>
+
+        <article class="lp-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <p class="lp-eyebrow mint">OFFICIAL RECEIPTS &amp; FEEDBACK</p>
+              <h2 style="margin:0;font-size:19px;">我的雲端繳交收據與講師批閱回饋</h2>
+            </div>
+            <button type="button" class="lp-btn lp-btn-secondary lp-btn-sm" id="as-refresh-subs">重新整理回饋</button>
+          </div>
+          <div id="as-receipts-list"></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer id="lp-shell-footer"></footer>
+</body>
+</html>

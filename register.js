@@ -31,8 +31,8 @@
     }
     if (session.isInstructor) {
       setStepState(4);
-      $("reg-enter-btn").href = "/teacher/index.html";
-      $("reg-enter-btn").textContent = "進入講師主控台";
+      $("reg-enter-btn").href = "/course";
+      $("reg-enter-btn").textContent = "進入課程地圖 →";
       showOnly("reg-approved");
       return;
     }

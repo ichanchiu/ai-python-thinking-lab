@@ -1,9 +1,9 @@
 // Fail-closed edge authorization middleware for learn-python.telearn.best
-// Mirrors ichan.tw/investment_management security boundary on Cloudflare Pages Functions.
+// Unified course landing (/course) for BOTH approved students and instructors;
+// /teacher/* strictly instructor-only; all course pages & APIs dynamically extensible.
 
 import {
   courseAccessStatus,
-  getCourseSettings,
   getOptionalSessionUser,
   isInstructorUser,
   jsonResponse,
@@ -87,9 +87,8 @@ export async function onRequest(context) {
     return new Response("Invalid path", { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
-  // Friendly /login alias -> /account.html
   if (pathname === "/login") {
-    return redirectTo(context.request, "/account.html");
+    return redirectTo(context.request, "/account");
   }
 
   // API endpoints authenticate themselves explicitly
@@ -128,18 +127,17 @@ export async function onRequest(context) {
     const access = courseAccessStatus(user);
     const isInstructor = isInstructorUser(user, context.env);
 
-    // Root entry smart redirect
+    // Root entry: BOTH approved students AND instructors enter the unified Course Map (/course)!
     if (pathname === "/") {
       if (!user) return redirectTo(context.request, "/account");
-      if (isInstructor) return redirectTo(context.request, "/teacher/");
-      if (access === "approved") return redirectTo(context.request, "/student");
+      if (isInstructor || access === "approved") return redirectTo(context.request, "/course");
       if (access === "registration_required" || access === "pending_approval") {
         return redirectTo(context.request, "/register");
       }
       return redirectTo(context.request, "/account", { access });
     }
 
-    // Instructor-only area: /teacher/*
+    // Instructor-only administration area: /teacher/*
     if (pathname === "/teacher" || pathname.startsWith("/teacher/")) {
       if (!user) {
         if (wantsHtml(context.request)) {
@@ -154,16 +152,17 @@ export async function onRequest(context) {
         if (wantsHtml(context.request)) {
           return redirectTo(context.request, "/account", { access: "instructor_required" });
         }
-        return jsonResponse({ error: "instructor_required", message: "僅限課程講師存取。" }, 403);
+        return jsonResponse({ error: "instructor_required", message: "僅限授權講師存取管理後台。" }, 403);
       }
-      // /teacher/deck.html -> /deck (clean root URL so ./assets/ resolve cleanly without Pretty-URL loops)
       if (pathname === "/teacher/deck.html" || pathname === "/teacher/deck") {
-        return redirectTo(context.request, "/deck");
+        return redirectTo(context.request, "/course");
       }
-      // Serve /teacher/ directly (Cloudflare Pages serves teacher/index.html cleanly without 308 loop)
       if (pathname === "/teacher") {
         const teacherIndex = await context.env.ASSETS.fetch(
-          new Request(new URL("/teacher/", context.request.url).toString(), { method: context.request.method, headers: context.request.headers }),
+          new Request(new URL("/teacher/", context.request.url).toString(), {
+            method: context.request.method,
+            headers: context.request.headers,
+          }),
         );
         return withPrivateHeaders(teacherIndex);
       }
@@ -171,35 +170,21 @@ export async function onRequest(context) {
       return withPrivateHeaders(res);
     }
 
-    // Instructor 54-slide deck (/deck, /deck.html, /index.html):
-    // Instructor always allowed; approved students only if allowStudentSlides is enabled
+    // Legacy /deck or /index.html redirects cleanly into unified /course (or /workshop)
     if (pathname === "/deck" || pathname === "/deck.html" || pathname === "/index.html") {
       if (!user) {
         if (wantsHtml(context.request)) {
-          return redirectTo(context.request, "/account", {
-            access: "signin_required",
-            return: "/deck",
-          });
+          return redirectTo(context.request, "/account", { access: "signin_required", return: "/course" });
         }
         return jsonResponse({ error: "unauthenticated" }, 401);
       }
-      if (!isInstructor) {
-        const settings = await getCourseSettings(db);
-        if (access !== "approved") {
-          return redirectTo(context.request, "/register");
-        }
-        if (!settings.allowStudentSlides) {
-          return redirectTo(context.request, "/student", { notice: "slides_instructor_only" });
-        }
+      if (!isInstructor && access !== "approved") {
+        return redirectTo(context.request, "/register");
       }
-      // Fetch root "/" from ASSETS so Cloudflare Pages returns index.html with 200 OK (avoiding /index.html -> / 308 loop!)
-      const deckAsset = await context.env.ASSETS.fetch(
-        new Request(new URL("/", context.request.url).toString(), { method: context.request.method, headers: context.request.headers }),
-      );
-      return withPrivateHeaders(deckAsset);
+      return redirectTo(context.request, "/course");
     }
 
-    // All remaining course pages & JS assets (/student, /handouts, /curriculum.js, /practice_bank.js, etc.)
+    // Protected course pages (/course, /workshop, /assignments, /handouts, /student) & course JS
     if (!user) {
       if (wantsHtml(context.request)) {
         const reqUrl = new URL(context.request.url);
@@ -211,7 +196,7 @@ export async function onRequest(context) {
       return jsonResponse({ error: "unauthenticated", message: "請先登入課程帳號。" }, 401);
     }
 
-    if (access !== "approved") {
+    if (!isInstructor && access !== "approved") {
       if (wantsHtml(context.request)) {
         if (access === "registration_required" || access === "pending_approval") {
           return redirectTo(context.request, "/register");
@@ -229,7 +214,7 @@ export async function onRequest(context) {
       message: err instanceof Error ? err.message : String(err),
     });
     if (wantsHtml(context.request)) {
-      return redirectTo(context.request, "/account.html", { access: "service_unavailable" });
+      return redirectTo(context.request, "/account", { access: "service_unavailable" });
     }
     return jsonResponse({ error: "service_unavailable", message: "權限驗證服務暫時無法使用。" }, 503);
   }

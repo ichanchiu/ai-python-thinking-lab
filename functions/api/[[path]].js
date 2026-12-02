@@ -48,7 +48,8 @@ import {
 } from "../_shared/auth.js";
 
 const API_PREFIX = "/api";
-const CHAPTER_ID_RE = /^(ch[1-7]|capstone|all)$/;
+// Accept any extensible unit slug (e.g. m01-ai-architect, m08-web-apis, capstone, all)
+const UNIT_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 function routeOf(request) {
   const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
@@ -76,16 +77,16 @@ function redirectWithHeaders(url, headersObj = {}) {
 }
 
 function nextUrlForUser(user, env, requestedReturn) {
+  // Both instructor and approved students land on the unified course workspace (/course),
+  // unless an explicit return path (e.g. /teacher/ or /workshop?id=...) was requested.
   if (isInstructorUser(user, env)) {
-    return requestedReturn && (requestedReturn.startsWith("/teacher") || requestedReturn === "/deck")
-      ? requestedReturn
-      : "/teacher/";
+    return requestedReturn || "/course";
   }
   const access = courseAccessStatus(user);
   if (access === "approved") {
     return requestedReturn && !requestedReturn.startsWith("/teacher")
       ? requestedReturn
-      : "/student";
+      : "/course";
   }
   if (access === "registration_required" || access === "pending_approval") {
     return "/register";
@@ -111,7 +112,7 @@ async function handleGoogleStart(context) {
   const intent = reqUrl.searchParams.get("intent") === "instructor" ? "instructor" : "login";
   const returnTo = sanitizeReturnPath(
     reqUrl.searchParams.get("return"),
-    intent === "instructor" ? "/teacher/index.html" : "/student.html",
+    intent === "instructor" ? "/teacher/" : "/course",
   );
 
   const state = randomToken(24);
@@ -845,15 +846,18 @@ async function handleSubmissions(context) {
 
   assertSameOrigin(context.request);
   const body = await readJsonBody(context.request, MAX_SUBMISSION_BYTES);
-  const chapterId = String(body.chapterId || "all").trim();
-  const kind = ["chapter", "capstone", "drill"].includes(body.kind) ? body.kind : "chapter";
-  const title = sanitizeDisplayName(body.title) || `章節成果繳交 (${chapterId})`;
+  const unitId = String(body.unitId || body.chapterId || "general").trim().toLowerCase();
+  const kind = ["chapter", "capstone", "drill", "assignment", "ai-collab"].includes(body.kind)
+    ? (body.kind === "assignment" || body.kind === "ai-collab" ? "chapter" : body.kind)
+    : "chapter";
+  const title = sanitizeDisplayName(body.title) || `作業繳交 (${unitId})`;
 
-  if (!CHAPTER_ID_RE.test(chapterId)) {
-    throw new ApiError(400, "invalid_chapter", "無效的章節代碼。");
+  if (!UNIT_ID_RE.test(unitId)) {
+    throw new ApiError(400, "invalid_unit", "無效的主題單元代碼。");
   }
 
   const summary = body.summary && typeof body.summary === "object" ? body.summary : {};
+  if (body.kind) summary.submissionKind = body.kind;
   const snapshot = body.snapshot && typeof body.snapshot === "object" ? body.snapshot : {};
   const scorePct = Number.isFinite(Number(body.scorePct))
     ? Math.max(0, Math.min(100, Math.round(Number(body.scorePct))))
@@ -873,18 +877,19 @@ async function handleSubmissions(context) {
         submission_id, user_id, chapter_id, kind, title, summary_json, snapshot_json, score_pct, submitted_at
       ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
     )
-    .bind(submissionId, user.user_id, chapterId, kind, title, summaryJson, snapshotJson, scorePct, now)
+    .bind(submissionId, user.user_id, unitId, kind, title, summaryJson, snapshotJson, scorePct, now)
     .run();
 
-  structuredLog("info", "submission_recorded", { userId: user.user_id, submissionId, chapterId });
+  structuredLog("info", "submission_recorded", { userId: user.user_id, submissionId, unitId });
 
   return jsonResponse(
     {
       ok: true,
       receipt: {
         submissionId,
-        chapterId,
-        kind,
+        unitId,
+        chapterId: unitId,
+        kind: body.kind || kind,
         title,
         summary,
         scorePct,

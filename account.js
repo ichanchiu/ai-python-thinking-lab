@@ -46,13 +46,14 @@
 
   function summarizeState(state) {
     const s = state && typeof state === "object" ? state : {};
-    const readingCorrect = Object.values(s.reading || {}).filter((r) => r && r.correct).length;
+    const checks = s.checks || s.reading || {};
+    const labs = s.labs || s.drills || {};
+    const readingCorrect = Object.values(checks).filter((r) => r && (r.correct || r.ok)).length;
     const bebrasDone = Object.values(s.bebras || {}).filter(
-      (b) => b && (b.selected !== undefined || (b.note && String(b.note).trim())),
+      (b) => b && (b.selected !== undefined || b.pick !== undefined || (b.note && String(b.note).trim())),
     ).length;
-    const bebrasCorrect = Object.values(s.bebras || {}).filter((b) => b && b.correct).length;
-    const drillsPassed = Object.values(s.drills || {}).filter((d) => d && d.passed).length;
-    const mastery = Math.min(100, Math.round(((readingCorrect + bebrasCorrect + drillsPassed) / 70) * 100));
+    const drillsPassed = Object.values(labs).filter((d) => d && d.passed).length;
+    const mastery = Number.isFinite(Number(s.overallPct)) ? Math.round(Number(s.overallPct)) : 0;
     return { readingCorrect, bebrasDone, drillsPassed, mastery };
   }
 
@@ -105,25 +106,24 @@
       $("status-title").textContent = "目前為本機靜態預覽模式";
       $("status-copy").textContent = "尚未連接 Cloudflare D1 後端，所有練習進度將儲存在此瀏覽器本機。";
       $("btn-enter-course").hidden = false;
-      $("btn-enter-deck").hidden = false;
-      $("btn-enter-deck").href = "/index.html";
+      $("btn-enter-hw").hidden = false;
       return;
     }
 
     if (user) {
       $("btn-signout").hidden = false;
       $("btn-enter-teacher").hidden = !isInst;
-      $("btn-enter-deck").hidden = !isInst;
       $("btn-enter-course").hidden = !approved;
+      $("btn-enter-hw").hidden = !approved;
       $("btn-go-register").hidden = approved || isInst;
       $("btn-recheck").hidden = approved || isInst;
 
       if (isInst) {
         $("status-title").textContent = "已以課程講師身分登入";
-        $("status-copy").textContent = "你可以管理學生申請、查看全班即時答題脈動，或開啟 54 頁互動教學投影台。";
+        $("status-copy").textContent = "你可以直接進入課程地圖瀏覽與投影所有互動投影片，或前往「講師管理後台」管理學員與批閱作業。";
       } else if (approved) {
         $("status-title").textContent = "課程權限已核准 · 雲端同步已啟用";
-        $("status-copy").textContent = `目前雲端紀錄版本 Rev.${session.revision || 0}，所有練習與繳交將自動備份至 Cloudflare D1。`;
+        $("status-copy").textContent = `目前雲端紀錄版本 Rev.${session.revision || 0}，所有投影片練習與作業草稿皆自動備份至 Cloudflare D1。`;
       } else if (session.accessStatus === "registration_required") {
         $("status-title").textContent = "尚未完成學生報到資料";
         $("status-copy").textContent = "請前往報到頁面填寫顯示姓名與班級代號，送出後即可等待講師審核。";
@@ -135,15 +135,14 @@
         $("status-copy").textContent = user.approvalNote || "你的申請尚未核准或權限已停用，請洽講師確認。";
       }
 
-      // Stats summary
+      // Stats summary (zero hardcoded chapter/question limits!)
       const stats = summarizeState(session.state);
       $("stat-mastery").textContent = `${stats.mastery}%`;
-      $("stat-reading").textContent = `${stats.readingCorrect} / 32`;
-      $("stat-bebras").textContent = `${stats.bebrasDone} / 7`;
-      $("stat-drills").textContent = `${stats.drillsPassed} / 31`;
-      $("stat-subs").textContent = `正式收據 ${(session.submissions || []).length} 筆`;
+      $("stat-reading").textContent = `${stats.readingCorrect} 題`;
+      $("stat-bebras").textContent = `${stats.bebrasDone} 題`;
+      $("stat-drills").textContent = `${stats.drillsPassed} 關`;
+      $("stat-subs").textContent = `課後作業收據 ${(session.submissions || []).length} 筆`;
 
-      // Password change form hint
       $("current-pw-wrap").hidden = !user.hasPassword;
     }
   }
@@ -183,12 +182,12 @@
     tabLogin.addEventListener("click", () => switchTab("login"));
     tabSignup.addEventListener("click", () => switchTab("signup"));
 
-    // Google buttons
+    // Google buttons (both land on unified /course unless explicit returnTo was given!)
     $("btn-google-signin").addEventListener("click", () => {
-      LPShell.startGoogleSignIn("login", returnTo || "/student.html");
+      LPShell.startGoogleSignIn("login", returnTo || "/course");
     });
     $("btn-instructor-google").addEventListener("click", () => {
-      LPShell.startGoogleSignIn("instructor", "/teacher/index.html");
+      LPShell.startGoogleSignIn("login", "/course");
     });
     $("btn-instructor-pw-focus").addEventListener("click", () => {
       switchTab("login");

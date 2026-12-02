@@ -28,7 +28,7 @@ import {
 } from "../../_shared/auth.js";
 
 const API_PREFIX = "/teacher/api";
-const CHAPTER_IDS = ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7"];
+const UNIT_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 function routeOf(request) {
   const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
@@ -54,21 +54,22 @@ function parseStateSafe(raw) {
   }
 }
 
-// Compute uniform student progress summary from synced state_json
+// Compute dynamic student progress summary across ANY number of units & exercises (extensible!)
 function summarizeStudentState(state) {
   const s = state && typeof state === "object" ? state : {};
-  const reading = s.reading && typeof s.reading === "object" ? s.reading : {};
+  const checks = s.checks && typeof s.checks === "object" ? s.checks : (s.reading && typeof s.reading === "object" ? s.reading : {});
   const bebras = s.bebras && typeof s.bebras === "object" ? s.bebras : {};
-  const drills = s.drills && typeof s.drills === "object" ? s.drills : {};
+  const labs = s.labs && typeof s.labs === "object" ? s.labs : (s.drills && typeof s.drills === "object" ? s.drills : {});
   const wrongBook = Array.isArray(s.wrongBook) ? s.wrongBook : [];
-  const chapters = s.chapters && typeof s.chapters === "object" ? s.chapters : {};
+  const units = s.units && typeof s.units === "object" ? s.units : (s.chapters && typeof s.chapters === "object" ? s.chapters : {});
+  const unitMeta = s.unitMeta && typeof s.unitMeta === "object" ? s.unitMeta : {};
 
   let readingDone = 0;
   let readingCorrect = 0;
-  for (const val of Object.values(reading)) {
+  for (const val of Object.values(checks)) {
     if (val && typeof val === "object") {
-      if (val.answered !== undefined || val.selected !== undefined) readingDone += 1;
-      if (val.correct === true) readingCorrect += 1;
+      if (val.answered !== undefined || val.selected !== undefined || val.pick !== undefined) readingDone += 1;
+      if (val.correct === true || val.ok === true) readingCorrect += 1;
     }
   }
 
@@ -76,14 +77,14 @@ function summarizeStudentState(state) {
   let bebrasCorrect = 0;
   for (const val of Object.values(bebras)) {
     if (val && typeof val === "object") {
-      if (val.selected !== undefined || (val.note && String(val.note).trim())) bebrasDone += 1;
-      if (val.correct === true) bebrasCorrect += 1;
+      if (val.selected !== undefined || val.pick !== undefined || (val.note && String(val.note).trim())) bebrasDone += 1;
+      if (val.correct === true || val.ok === true) bebrasCorrect += 1;
     }
   }
 
   let drillsAttempted = 0;
   let drillsPassed = 0;
-  for (const val of Object.values(drills)) {
+  for (const val of Object.values(labs)) {
     if (val && typeof val === "object") {
       if (Number(val.attempts || 0) > 0 || val.passed || (val.code && String(val.code).trim())) {
         drillsAttempted += 1;
@@ -92,9 +93,14 @@ function summarizeStudentState(state) {
     }
   }
 
-  // Total curriculum items: 32 reading + 7 Bebras + 31 drills = 70
-  const totalPassed = readingCorrect + bebrasCorrect + drillsPassed;
-  const masteryPct = Math.min(100, Math.round((totalPassed / 70) * 100));
+  const totalItems = Math.max(1, Number(s.totalCatalogItems || 0) || Object.keys(units).length * 10 || 1);
+  const unitPcts = Object.values(units).map((v) => Number(v || 0)).filter((n) => Number.isFinite(n));
+  const masteryPct =
+    Number.isFinite(Number(s.overallPct))
+      ? Math.max(0, Math.min(100, Math.round(Number(s.overallPct))))
+      : unitPcts.length
+        ? Math.round(unitPcts.reduce((a, b) => a + b, 0) / unitPcts.length)
+        : Math.min(100, Math.round(((readingCorrect + bebrasCorrect + drillsPassed) / totalItems) * 100));
 
   return {
     readingDone,
@@ -105,12 +111,13 @@ function summarizeStudentState(state) {
     drillsPassed,
     wrongCount: wrongBook.length,
     masteryPct,
-    chapterPct: chapters,
+    unitPct: units,
+    unitMeta,
   };
 }
 
 // ============================================================
-// 1. STATUS & OVERVIEW KPIs
+// 1. STATUS & OVERVIEW KPIs (Dynamic across all registered units!)
 // ============================================================
 async function handleStatus(context, db, instructor) {
   if (context.request.method !== "GET") return methodNotAllowed(["GET"]);
@@ -127,9 +134,7 @@ async function handleStatus(context, db, instructor) {
     )
     .all();
 
-  const subCountRow = await db
-    .prepare("SELECT COUNT(*) AS cnt FROM lp_submissions")
-    .first();
+  const subCountRow = await db.prepare("SELECT COUNT(*) AS cnt FROM lp_submissions").first();
 
   let pending = 0;
   let approved = 0;
@@ -138,7 +143,8 @@ async function handleStatus(context, db, instructor) {
   let activeWeek = 0;
   let totalMastery = 0;
   let needsAttention = 0;
-  const chapterSums = Object.fromEntries(CHAPTER_IDS.map((c) => [c, 0]));
+  const unitSums = {};
+  const unitTitles = {};
 
   for (const r of usersRes.results || []) {
     const status = courseAccessStatus({ ...r, role: "student" });
@@ -153,18 +159,23 @@ async function handleStatus(context, db, instructor) {
       if (sum.wrongCount >= 5 || (sum.masteryPct < 20 && Number(r.last_seen_at || 0) < weekCutoff)) {
         needsAttention += 1;
       }
-      for (const ch of CHAPTER_IDS) {
-        chapterSums[ch] += Number(sum.chapterPct?.[ch] || 0);
+      for (const [uid, pct] of Object.entries(sum.unitPct || {})) {
+        unitSums[uid] = (unitSums[uid] || 0) + Number(pct || 0);
+        if (sum.unitMeta?.[uid]) unitTitles[uid] = sum.unitMeta[uid];
       }
     } else if (status === "rejected") rejected += 1;
     else if (status === "revoked") revoked += 1;
   }
 
   const avgMastery = approved > 0 ? Math.round(totalMastery / approved) : 0;
-  const chapterHeatmap = CHAPTER_IDS.map((ch) => ({
-    chapterId: ch,
-    avgPct: approved > 0 ? Math.round(chapterSums[ch] / approved) : 0,
-  }));
+  const unitHeatmap = Object.keys(unitSums)
+    .sort()
+    .map((uid) => ({
+      unitId: uid,
+      chapterId: uid,
+      title: unitTitles[uid] || uid,
+      avgPct: approved > 0 ? Math.round(unitSums[uid] / approved) : 0,
+    }));
 
   return jsonResponse({
     instructor: serializeUser(instructor),
@@ -188,7 +199,8 @@ async function handleStatus(context, db, instructor) {
     },
     cohort: {
       avgMastery,
-      chapterHeatmap,
+      unitHeatmap,
+      chapterHeatmap: unitHeatmap,
     },
   });
 }
@@ -240,14 +252,14 @@ async function handleRoster(context, db) {
 }
 
 // ============================================================
-// 3. LIVE CLASS PULSE (Aggregated by Chapter)
+// 3. LIVE CLASS PULSE (Dynamic for any extensible unit slug!)
 // ============================================================
 async function handlePulse(context, db) {
   if (context.request.method !== "GET") return methodNotAllowed(["GET"]);
   const reqUrl = new URL(context.request.url);
-  const chapter = String(reqUrl.searchParams.get("chapter") || "ch1").trim();
-  if (!CHAPTER_IDS.includes(chapter)) {
-    throw new ApiError(400, "invalid_chapter", "無效的章節代碼（需為 ch1–ch7）。");
+  const unitId = String(reqUrl.searchParams.get("unit") || reqUrl.searchParams.get("chapter") || "").trim().toLowerCase();
+  if (!unitId || !UNIT_ID_RE.test(unitId)) {
+    throw new ApiError(400, "invalid_unit", "請提供有效的主題單元代碼。");
   }
 
   const rows = await db
@@ -264,47 +276,51 @@ async function handlePulse(context, db) {
   const bebrasStats = {};
   const drillStats = {};
   let syncedCount = 0;
-  let chapterSum = 0;
+  let unitSum = 0;
+
+  const belongsToUnit = (rec) => {
+    const tag = String(rec.unitId || rec.chapter || "").toLowerCase();
+    return !tag || tag === unitId;
+  };
 
   for (const r of rows.results || []) {
     const st = parseStateSafe(r.state_json);
     if (!st) continue;
     syncedCount += 1;
-    chapterSum += Number(st.chapters?.[chapter] || 0);
+    const unitMap = st.units || st.chapters || {};
+    unitSum += Number(unitMap[unitId] || 0);
 
-    // Reading items tagged with chapter or matched via prefix
-    for (const [rid, rec] of Object.entries(st.reading || {})) {
-      if (!rec || typeof rec !== "object") continue;
-      if (rec.chapter && rec.chapter !== chapter) continue;
-      if (!readingStats[rid]) readingStats[rid] = { id: rid, attempted: 0, correct: 0 };
+    for (const [rid, rec] of Object.entries(st.checks || st.reading || {})) {
+      if (!rec || typeof rec !== "object" || !belongsToUnit(rec)) continue;
+      if (!readingStats[rid]) readingStats[rid] = { id: rid, title: rec.title || rid, attempted: 0, correct: 0 };
       readingStats[rid].attempted += 1;
-      if (rec.correct) readingStats[rid].correct += 1;
+      if (rec.correct || rec.ok) readingStats[rid].correct += 1;
     }
 
     for (const [bid, rec] of Object.entries(st.bebras || {})) {
-      if (!rec || typeof rec !== "object") continue;
-      if (rec.chapter && rec.chapter !== chapter) continue;
-      if (!bebrasStats[bid]) bebrasStats[bid] = { id: bid, attempted: 0, correct: 0, notes: 0 };
+      if (!rec || typeof rec !== "object" || !belongsToUnit(rec)) continue;
+      if (!bebrasStats[bid]) bebrasStats[bid] = { id: bid, title: rec.title || bid, attempted: 0, correct: 0, notes: 0 };
       bebrasStats[bid].attempted += 1;
-      if (rec.correct) bebrasStats[bid].correct += 1;
+      if (rec.correct || rec.ok) bebrasStats[bid].correct += 1;
       if (rec.note && String(rec.note).trim()) bebrasStats[bid].notes += 1;
     }
 
-    for (const [did, rec] of Object.entries(st.drills || {})) {
-      if (!rec || typeof rec !== "object") continue;
-      if (rec.chapter && rec.chapter !== chapter) continue;
-      if (!drillStats[did]) drillStats[did] = { id: did, attempted: 0, passed: 0 };
+    for (const [did, rec] of Object.entries(st.labs || st.drills || {})) {
+      if (!rec || typeof rec !== "object" || !belongsToUnit(rec)) continue;
+      if (!drillStats[did]) drillStats[did] = { id: did, title: rec.title || did, attempted: 0, passed: 0 };
       if (Number(rec.attempts || 0) > 0 || rec.passed) drillStats[did].attempted += 1;
       if (rec.passed) drillStats[did].passed += 1;
     }
   }
 
   return jsonResponse({
-    chapter,
+    unitId,
+    chapter: unitId,
     generatedAt: nowSec(),
     totalApproved,
     syncedCount,
-    avgChapterPct: syncedCount > 0 ? Math.round(chapterSum / syncedCount) : 0,
+    avgUnitPct: syncedCount > 0 ? Math.round(unitSum / syncedCount) : 0,
+    avgChapterPct: syncedCount > 0 ? Math.round(unitSum / syncedCount) : 0,
     reading: Object.values(readingStats),
     bebras: Object.values(bebrasStats),
     drills: Object.values(drillStats),
@@ -694,11 +710,11 @@ async function handleExportCsv(context, db) {
     "登入方式",
     "審核狀態",
     "總精熟度(%)",
-    "程式碼識讀答對(/32)",
-    "Bebras完成(/7)",
-    "Python實作通過(/31)",
+    "投影片識讀答對",
+    "思考挑戰完成",
+    "投影片實作通關",
     "錯題本題數",
-    "正式繳交次數",
+    "作業繳交次數",
     "最後活躍時間(UTC)",
   ];
   const lines = [header.map(csvCell).join(",")];

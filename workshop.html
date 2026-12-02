@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>互動投影片工作坊｜Telearn 得能教育</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
+  <link rel="stylesheet" href="/platform.css?v=2">
+  <link rel="stylesheet" href="/workshop.css?v=1">
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+  <script defer src="/course-shell.js?v=2"></script>
+  <script defer src="/units/catalog.js?v=1"></script>
+  <script defer src="/units/w01.js?v=1"></script>
+  <script defer src="/units/w02.js?v=1"></script>
+  <script defer src="/units/w03.js?v=1"></script>
+  <script defer src="/units/w04.js?v=1"></script>
+  <script defer src="/units/w05.js?v=1"></script>
+  <script defer src="/units/w06.js?v=1"></script>
+  <script defer src="/workshop.js?v=1"></script>
+</head>
+<body data-page="workshop">
+  <header id="lp-shell-header"></header>
+
+  <div class="ws-shell">
+    <aside class="ws-sidebar" aria-label="主題與投影片目錄">
+      <select id="ws-unit-select" class="ws-unit-switcher" aria-label="切換主題工作坊"></select>
+      <div class="ws-side-prog">
+        <div style="display:flex;justify-content:space-between;">
+          <span id="ws-unit-prog-label">本主題練習進度</span>
+          <span id="ws-unit-prog-pct" style="color:var(--lp-plum);">0%</span>
+        </div>
+        <div class="ws-side-bar"><div id="ws-unit-prog-fill" style="width:0%;"></div></div>
+      </div>
+      <nav class="ws-outline" id="ws-outline"></nav>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--lp-border-strong);display:grid;gap:8px;">
+        <a id="ws-hw-link" href="/assignments" class="lp-btn lp-btn-plum lp-btn-sm lp-btn-full">前往本主題課後 AI 作業 →</a>
+        <a href="/course" class="lp-btn lp-btn-secondary lp-btn-sm lp-btn-full">返回課程地圖</a>
+      </div>
+    </aside>
+
+    <main class="ws-stage-wrap">
+      <div class="ws-toolbar">
+        <div class="ws-toolbar-group">
+          <span class="lp-badge password" id="ws-py-badge">Python 引擎待命</span>
+          <span class="lp-badge approved" id="ws-save-badge">雲端同步就緒</span>
+        </div>
+        <div class="ws-toolbar-group">
+          <button type="button" class="lp-btn lp-btn-secondary lp-btn-sm" id="ws-teacher-mode-btn" hidden>顯示講師引導與解析</button>
+          <button type="button" class="lp-btn lp-btn-secondary lp-btn-sm" id="ws-sync-btn" hidden>立即同步雲端</button>
+          <button type="button" class="lp-btn lp-btn-secondary lp-btn-sm" id="ws-present-btn" title="快捷鍵 F 切換全螢幕投影">全螢幕投影 (F)</button>
+        </div>
+      </div>
+
+      <article class="ws-slide-card" id="ws-stage"></article>
+
+      <div class="ws-footer-nav">
+        <button type="button" class="lp-btn lp-btn-secondary" id="ws-prev-btn">← 上一頁</button>
+        <span id="ws-counter" style="font-weight:800;font-size:13.5px;color:var(--lp-ink-soft);">1 / 1</span>
+        <button type="button" class="lp-btn lp-btn-primary" id="ws-next-btn">下一頁 →</button>
+      </div>
+    </main>
+  </div>
+
+  <footer id="lp-shell-footer"></footer>
+</body>
+</html>

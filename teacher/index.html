@@ -4,14 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>講師主控台與班級儀表板｜Telearn 得能教育</title>
+  <title>講師管理後台｜Telearn 得能教育</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/platform.css?v=1">
-  <link rel="stylesheet" href="/teacher/teacher.css?v=1">
-  <script defer src="/course-shell.js?v=1"></script>
-  <script defer src="/teacher/teacher.js?v=1"></script>
+  <link rel="stylesheet" href="/platform.css?v=2">
+  <link rel="stylesheet" href="/teacher/teacher.css?v=2">
+  <script defer src="/course-shell.js?v=2"></script>
+  <script defer src="/units/catalog.js?v=1"></script>
+  <script defer src="/units/w01.js?v=1"></script>
+  <script defer src="/units/w02.js?v=1"></script>
+  <script defer src="/units/w03.js?v=1"></script>
+  <script defer src="/units/w04.js?v=1"></script>
+  <script defer src="/units/w05.js?v=1"></script>
+  <script defer src="/units/w06.js?v=1"></script>
+  <script defer src="/teacher/teacher.js?v=2"></script>
 </head>
 <body data-page="teacher">
   <header id="lp-shell-header"></header>
@@ -22,13 +29,13 @@
     <!-- Instructor Hero -->
     <section class="lp-hero-card">
       <div>
-        <p class="lp-eyebrow coral">TEACHING CONSOLE · INSTRUCTOR ONLY</p>
-        <h1>講師主控台與班級學習儀表板</h1>
-        <p style="margin-bottom:16px;">一鍵開啟 54 頁互動投影台、審核新學員申請、檢視 Live Class Pulse 全班即時答題脈動，並管理課程代碼與學生進度。</p>
+        <p class="lp-eyebrow coral">TEACHING ADMIN · INSTRUCTOR ONLY</p>
+        <h1>講師管理後台與班級學習儀表板</h1>
+        <p style="margin-bottom:16px;">審核學生帳號申請、檢視全班在投影片上的即時練習脈動（Live Class Pulse）、批閱課後 AI 協作作業，並可隨時切回一般課程視角進行課堂投影教學。</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a href="/deck" class="lp-btn lp-btn-primary">開啟 54 頁互動投影台</a>
-          <a href="/student" class="lp-btn lp-btn-plum">以學生視角檢視</a>
-          <a href="/handouts" target="_blank" rel="noopener" class="lp-btn lp-btn-secondary">8 頁圖文學習單</a>
+          <a href="/course" class="lp-btn lp-btn-primary">返回課程地圖與互動投影片 →</a>
+          <a href="/assignments" class="lp-btn lp-btn-plum">檢視課後 AI 作業區</a>
+          <a href="/handouts" target="_blank" rel="noopener" class="lp-btn lp-btn-secondary">圖文學習單</a>
           <a href="/teacher/api/export.csv" class="lp-btn lp-btn-secondary">下載全班 CSV 報表</a>
           <button type="button" class="lp-btn lp-btn-ghost lp-btn-sm" id="btn-reset-local-demo">重置本機示範進度</button>
         </div>
@@ -54,21 +61,21 @@
       <article class="lp-stat-card">
         <span>已核准學員</span>
         <b id="kpi-approved" style="color:var(--lp-mint);">—</b>
-        <small>可存取課程與雲端同步</small>
+        <small>可進入課程並雲端同步</small>
       </article>
       <article class="lp-stat-card">
         <span>本週活躍學員</span>
         <b id="kpi-active" style="color:var(--lp-sky);">—</b>
-        <small>近 7 天有登入或同步紀錄</small>
+        <small>近 7 天有登入或練習紀錄</small>
       </article>
       <article class="lp-stat-card">
-        <span>雲端正式繳交</span>
+        <span>課後作業正式收據</span>
         <b id="kpi-subs" style="color:var(--lp-plum);">—</b>
-        <small>D1 不可竄改章節收據</small>
+        <small>D1 雲端作業與 AI 審查紀錄</small>
       </article>
     </section>
 
-    <!-- Operations Grid: Approval Queue + Cohort Heatmap -->
+    <!-- Operations Grid: Approval Queue + Dynamic Cohort Heatmap -->
     <section class="t-grid-2">
       <article class="lp-card">
         <div class="t-panel-head">
@@ -88,16 +95,16 @@
         <div class="t-panel-head">
           <div>
             <p class="lp-eyebrow">COHORT PULSE</p>
-            <h2>全班 7 章學習精熟度熱力圖</h2>
-            <p>根據已核准學員同步至雲端的進度即時統計。</p>
+            <h2>各主題工作坊完成度熱力圖</h2>
+            <p>自動隨已註冊的主題工作坊動態擴充統計。</p>
           </div>
           <span class="lp-badge approved" id="needs-attention-badge">需關注：0</span>
         </div>
         <div class="t-cohort-top">
           <div class="t-ring" id="cohort-ring" style="--pct:0;"><span id="cohort-avg-text">0%</span></div>
           <div>
-            <strong style="font-size:15px;">全班平均總精熟度</strong>
-            <p style="margin:3px 0 0;font-size:13px;color:var(--lp-ink-soft);" id="cohort-caption">橫跨 32 題識讀、7 題 Bebras 與 31 關 Python 實作。</p>
+            <strong style="font-size:15px;">全班平均總完成度</strong>
+            <p style="margin:3px 0 0;font-size:13px;color:var(--lp-ink-soft);">整合所有互動投影片內的識讀、思考挑戰與實作紀錄。</p>
           </div>
         </div>
         <div class="t-heatmap" id="chapter-heatmap"></div>
@@ -111,7 +118,7 @@
           <div>
             <p class="lp-eyebrow">ENROLLMENT &amp; ACCESS POLICY</p>
             <h2>課程報到與權限開關</h2>
-            <p>隨時調整是否需要課程代碼、自動核准或開放學生查看投影簡報。</p>
+            <p>隨時調整是否需要課程代碼或開放新學生自動核准。</p>
           </div>
         </div>
         <div class="t-toggle-list">
@@ -124,12 +131,8 @@
             <input type="checkbox" id="set-require-code">
           </label>
           <label class="t-toggle-row">
-            <div><strong>新註冊自動核准進入</strong><small>適合 1 對 1 或現場工作坊；關閉則比照大學模式需講師審核。</small></div>
+            <div><strong>新註冊自動核准進入</strong><small>適合 1 對 1 或現場工作坊；關閉則需講師後台審核。</small></div>
             <input type="checkbox" id="set-auto-approve">
-          </label>
-          <label class="t-toggle-row">
-            <div><strong>開放學生瀏覽 54 頁觀念簡報</strong><small>關閉時 54 頁投影台僅供講師開啟，學生專注於練習站。</small></div>
-            <input type="checkbox" id="set-allow-slides">
           </label>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -147,7 +150,7 @@
           <div>
             <p class="lp-eyebrow mint">QUICK ENROLLMENT</p>
             <h2>講師直接建立學生帳號（免等待審核）</h2>
-            <p>幫沒有 Google 帳號或現場上課的學生 3 秒建好一般帳號並直接啟用。</p>
+            <p>幫沒有 Google 帳號或現場上課的學生快速建好一般帳號並直接啟用。</p>
           </div>
         </div>
         <div id="create-stu-msg" class="lp-alert info" hidden></div>
@@ -169,7 +172,7 @@
             </div>
             <div class="lp-field">
               <label for="cs-pw">初始密碼（至少 8 碼）</label>
-              <input id="cs-pw" type="text" placeholder="例如：telearn2026" required>
+              <input id="cs-pw" type="text" placeholder="至少 8 個字元" required>
             </div>
           </div>
           <button type="submit" class="lp-btn lp-btn-mint lp-btn-full" id="btn-create-student">建立並立即核准學生帳號</button>
@@ -177,24 +180,16 @@
       </article>
     </section>
 
-    <!-- Live Class Pulse -->
+    <!-- Live Class Pulse (Dynamic unit dropdown!) -->
     <section class="lp-card" style="margin-bottom:22px;">
       <div class="t-panel-head">
         <div>
           <p class="lp-eyebrow">LIVE CLASS PULSE</p>
-          <h2>課堂即時答題脈動（可安心投影）</h2>
-          <p>選擇目前授課章節，即時檢視全班匿名彙整的識讀正確率、Bebras 解題與 Python 實作通關進度。</p>
+          <h2>課堂即時答題脈動（匿名彙整、可安心投影）</h2>
+          <p>選擇目前正在上的主題工作坊，即時查看全班在投影片上的識讀正確率、思考挑戰與實作通關進度。</p>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <select id="pulse-chapter" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--lp-border-strong);font-weight:700;font-family:var(--lp-font);">
-            <option value="ch1">Ch1 演算法與問題拆解</option>
-            <option value="ch2">Ch2 變數設值、型態與命名</option>
-            <option value="ch3">Ch3 布林邏輯、流程圖與抓 Bug</option>
-            <option value="ch4">Ch4 迴圈追蹤與物理模擬</option>
-            <option value="ch5">Ch5 列表切片、2D 陣列與字典</option>
-            <option value="ch6">Ch6 除錯、排序與二分搜尋</option>
-            <option value="ch7">Ch7 函式設計與 AI 審查</option>
-          </select>
+          <select id="pulse-unit" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--lp-border-strong);font-weight:700;font-family:var(--lp-font);"></select>
           <button type="button" class="lp-btn lp-btn-secondary lp-btn-sm" id="btn-pulse-refresh">立即更新</button>
           <label style="font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="pulse-auto"> 每 10 秒自動更新
@@ -209,9 +204,9 @@
     <section class="lp-card">
       <div class="t-panel-head">
         <div>
-          <p class="lp-eyebrow">LEARNER ROSTER &amp; INSPECTOR</p>
-          <h2>全班學員名單與個別批閱</h2>
-          <p>點選任何學生列的「檢視詳情」，即可查看其 7 章進度、錯題本、Python 程式碼作品與正式繳交批改。</p>
+          <p class="lp-eyebrow">LEARNER ROSTER &amp; GRADING</p>
+          <h2>全班學員名單、投影片紀錄與 AI 作業批閱</h2>
+          <p>點選「檢視詳情」即可查看該生在各投影片留下的程式碼與筆記，以及批閱課後 AI 協作作業收據。</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <input id="roster-search" type="search" placeholder="搜尋姓名、帳號或學號..." style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--lp-border-strong);font-family:var(--lp-font);font-size:13px;">
@@ -232,9 +227,9 @@
               <th>學員姓名 / 代號</th>
               <th>登入帳號</th>
               <th>狀態</th>
-              <th>總精熟度</th>
-              <th>識讀 / Bebras / 實作</th>
-              <th>繳交</th>
+              <th>總完成度</th>
+              <th>投影片練習（識讀 / 思考 / 實作）</th>
+              <th>作業收據</th>
               <th>最後活躍</th>
               <th>操作</th>
             </tr>

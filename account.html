@@ -21,8 +21,8 @@
     <section class="lp-hero-card">
       <div>
         <p class="lp-eyebrow">TELEARN COURSE ACCOUNT</p>
-        <h1>運算思維 × Python × AI 學院</h1>
-        <p>登入課程帳號後，你的 32 題程式碼識讀、7 題 Bebras 挑戰、31 題 Python 實作、錯題本與正式繳交紀錄都會即時同步到雲端，跨電腦與回家複習無縫銜接。</p>
+        <h1>運算思維 × Python × AI 實作學院</h1>
+        <p>登入課程帳號後，你在互動投影片上完成的所有程式碼識讀、運算思考筆記、Python 實作練習，以及課後 AI 協作作業與講師回饋都會自動同步雲端。</p>
       </div>
       <div class="lp-identity-box" id="identity-card">
         <div class="lp-avatar" id="identity-avatar">PY</div>
@@ -41,9 +41,9 @@
         <p id="status-copy">正在連線課程雲端伺服器。</p>
       </div>
       <div class="lp-status-actions">
-        <a class="lp-btn lp-btn-plum" id="btn-enter-teacher" href="/teacher/" hidden>進入講師主控台</a>
-        <a class="lp-btn lp-btn-primary" id="btn-enter-deck" href="/deck" hidden>開啟 54 頁互動投影台</a>
-        <a class="lp-btn lp-btn-primary" id="btn-enter-course" href="/student" hidden>進入學生學習工作台</a>
+        <a class="lp-btn lp-btn-primary" id="btn-enter-course" href="/course" hidden>進入互動課程地圖 →</a>
+        <a class="lp-btn lp-btn-secondary" id="btn-enter-hw" href="/assignments" hidden>課後作業與 AI 協作</a>
+        <a class="lp-btn lp-btn-plum" id="btn-enter-teacher" href="/teacher/" hidden>講師管理後台</a>
         <a class="lp-btn lp-btn-secondary" id="btn-go-register" href="/register" hidden>前往報到與審核進度</a>
         <button class="lp-btn lp-btn-secondary" id="btn-recheck" type="button" hidden>重新檢查狀態</button>
         <button class="lp-btn lp-btn-danger" id="btn-signout" type="button" hidden>登出帳號</button>
@@ -143,24 +143,24 @@
     <section id="signed-in-summary" hidden>
       <div class="lp-stat-grid">
         <article class="lp-stat-card">
-          <span>總精熟度</span>
+          <span>總體完成度</span>
           <b id="stat-mastery">0%</b>
-          <small>橫跨 7 大核心章節</small>
+          <small>所有已開放主題工作坊</small>
         </article>
         <article class="lp-stat-card">
-          <span>程式碼識讀</span>
-          <b id="stat-reading">0 / 32</b>
-          <small>已答對題數</small>
+          <span>投影片識讀答對</span>
+          <b id="stat-reading">0 題</b>
+          <small>已通過識讀檢核</small>
         </article>
         <article class="lp-stat-card">
-          <span>Bebras 運算思考</span>
-          <b id="stat-bebras">0 / 7</b>
-          <small>已完成挑戰</small>
+          <span>運算思考挑戰</span>
+          <b id="stat-bebras">0 題</b>
+          <small>已完成思考與筆記</small>
         </article>
         <article class="lp-stat-card">
-          <span>Python 實作與繳交</span>
-          <b id="stat-drills">0 / 31</b>
-          <small id="stat-subs">正式收據 0 筆</small>
+          <span>投影片實作與作業</span>
+          <b id="stat-drills">0 關</b>
+          <small id="stat-subs">課後作業收據 0 筆</small>
         </article>
       </div>
 
@@ -187,12 +187,12 @@
       </article>
     </section>
 
-    <!-- Instructor Entry Strip (mirrors investment_management/account.html) -->
+    <!-- Instructor Entry Strip -->
     <section class="lp-instructor-card" id="instructor-entry">
       <div>
         <p class="lp-eyebrow coral">FOR THE INSTRUCTOR</p>
         <h3>講師專屬入口</h3>
-        <p>開啟 54 頁互動教學投影台、審核學生申請、查看全班即時答題脈動（Live Class Pulse）與匯出成績報告。</p>
+        <p>登入後與學生一樣可直接進入所有互動工作坊與全螢幕投影，並可隨時切換至「講師管理後台」審核學生、查看課堂即時脈動與批閱 AI 協作作業。</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button type="button" class="lp-btn lp-btn-google lp-btn-sm" id="btn-instructor-google">

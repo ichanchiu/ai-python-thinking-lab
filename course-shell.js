@@ -238,17 +238,13 @@
     const allowSlides = isInst || Boolean(capabilities.allowStudentSlides || sessionData.settings?.allowStudentSlides);
 
     const links = [];
-    if (isInst) {
-      links.push({ href: "/teacher/", label: "講師主控台", key: "teacher", teacher: true });
-      links.push({ href: "/deck", label: "54 頁互動投影台", key: "deck", teacher: true });
-      links.push({ href: "/student", label: "學生視角", key: "student" });
-      links.push({ href: "/handouts", label: "8 頁學習單", key: "handouts" });
-    } else if (approved) {
-      links.push({ href: "/student", label: "學習工作台", key: "student" });
-      if (allowSlides) {
-        links.push({ href: "/deck", label: "54 頁觀念簡報", key: "deck" });
+    if (isInst || approved) {
+      links.push({ href: "/course", label: "課程地圖", key: "course" });
+      links.push({ href: "/assignments", label: "課後作業與 AI 協作", key: "assignments" });
+      links.push({ href: "/handouts", label: "圖文學習單", key: "handouts" });
+      if (isInst) {
+        links.push({ href: "/teacher/", label: "講師管理後台", key: "teacher", teacher: true });
       }
-      links.push({ href: "/handouts", label: "8 頁學習單", key: "handouts" });
     } else if (sessionData.authenticated) {
       links.push({ href: "/register", label: "報到進度", key: "register" });
     }
@@ -278,7 +274,7 @@
     host.className = "lp-header";
     host.innerHTML = `
       <div class="lp-header-inner">
-        <a class="lp-brand" href="${isInst ? "/teacher/index.html" : approved ? "/student.html" : "/account.html"}">
+        <a class="lp-brand" href="${isInst || approved ? "/course" : "/account"}">
           <span class="lp-brand-mark">PY</span>
           <span class="lp-brand-text">
             <strong>Telearn 得能教育</strong>
