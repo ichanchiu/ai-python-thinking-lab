@@ -10,7 +10,7 @@
 
 ## 2. 啟用 Google 一鍵登入（2 分鐘設定）
 
-在 [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials) 開啟既有的 OAuth 2.0 Web Client（`936059716769-l49p9ijtck07u9flt09m9ln7c33v3nrk.apps.googleusercontent.com`）或建立新的 Web Client：
+在 [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials) 開啟 OAuth 2.0 Web Client（`470046694376-msgnfg6rn1kveo4e2ggomk85g0sji398.apps.googleusercontent.com`）：
 
 1. **已授權的 JavaScript 來源（Authorized JavaScript origins）** 新增：
    ```text
