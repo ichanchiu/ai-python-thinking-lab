@@ -36,20 +36,18 @@
         <text x="91" y="99" text-anchor="middle" fill="#5d536b" font-size="11.5">使用者輸入、感測器、</text>
         <text x="91" y="117" text-anchor="middle" fill="#5d536b" font-size="11.5">檔案或清單內容</text>
 
-        <path d="M180 80 L218 80" stroke="#f45d48" stroke-width="3.2" stroke-linecap="round" class="svg-flow-line"/>
+        <path d="M180 80 L218 80" stroke="#f45d48" stroke-width="3.2" stroke-linecap="round"/>
         <polygon points="226,80 214,72 214,88" fill="#f45d48"/>
-        <circle r="4.5" fill="#ff7a59"><animateMotion dur="1.5s" repeatCount="indefinite" path="M180,80 L220,80"/></circle>
 
-        <rect x="232" y="14" width="176" height="132" rx="20" fill="#f3f0ff" stroke="#7c3aed" stroke-width="2.4" class="svg-pulse-box"/>
+        <rect x="232" y="14" width="176" height="132" rx="20" fill="#f3f0ff" stroke="#7c3aed" stroke-width="2.4"/>
         <rect x="252" y="28" width="96" height="22" rx="11" fill="url(#gSky)"/>
         <text x="300" y="43" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">ALGORITHM</text>
         <text x="320" y="76" text-anchor="middle" fill="#221f33" font-size="15.5" font-weight="900">明確步驟處理</text>
         <text x="320" y="98" text-anchor="middle" fill="#5d536b" font-size="11.5">順序 · 判斷 · 迴圈</text>
         <text x="320" y="117" text-anchor="middle" fill="#7c3aed" font-size="11.5" font-weight="800">明確 / 有限 / 有效</text>
 
-        <path d="M414 80 L452 80" stroke="#059669" stroke-width="3.2" stroke-linecap="round" class="svg-flow-line"/>
+        <path d="M414 80 L452 80" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>
         <polygon points="460,80 448,72 448,88" fill="#059669"/>
-        <circle r="4.5" fill="#10b981"><animateMotion dur="1.5s" begin="0.45s" repeatCount="indefinite" path="M414,80 L454,80"/></circle>
 
         <rect x="466" y="18" width="166" height="124" rx="18" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
         <rect x="482" y="30" width="72" height="22" rx="11" fill="url(#gMint)"/>
@@ -83,9 +81,8 @@
         <text x="401" y="130" text-anchor="middle" fill="#5d536b" font-size="10.5">必有「是」與「否」兩出口</text>
 
         <rect x="488" y="16" width="140" height="124" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
-        <line x1="518" y1="50" x2="588" y2="50" stroke="#059669" stroke-width="4" stroke-linecap="round" class="svg-flow-line"/>
+        <line x1="518" y1="50" x2="588" y2="50" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
         <polygon points="600,50 584,40 584,60" fill="#059669"/>
-        <circle r="4.5" fill="#10b981"><animateMotion dur="1.4s" repeatCount="indefinite" path="M518,50 L590,50"/></circle>
         <text x="558" y="94" text-anchor="middle" fill="#221f33" font-size="13" font-weight="900">方向箭頭線</text>
         <text x="558" y="114" text-anchor="middle" fill="#5d536b" font-size="11">串起先後順序與回圈</text>
         <text x="558" y="130" text-anchor="middle" fill="#5d536b" font-size="10.5">箭頭不能斷頭無路可走</text>
@@ -113,14 +110,12 @@
         <rect x="340" y="52" width="90" height="42" rx="10" fill="#fdecf4" stroke="#e11d74" stroke-width="1.5"/>
         <text x="385" y="71" text-anchor="middle" fill="#e11d74" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800">"2026"</text>
         <text x="385" y="86" text-anchor="middle" fill="#5d536b" font-size="10.5">str 文字</text>
-        <path d="M434 73 L458 73" stroke="#0284c7" stroke-width="2.5" class="svg-flow-line"/>
+        <path d="M434 73 L458 73" stroke="#0284c7" stroke-width="2.5"/>
         <polygon points="464,73 455,67 455,79" fill="#0284c7"/>
-        <circle r="4" fill="#0ea5e9"><animateMotion dur="1.4s" repeatCount="indefinite" path="M434,73 L460,73"/></circle>
-        <rect x="468" y="52" width="66" height="42" rx="10" fill="#7c3aed" class="svg-pulse-box"/>
+        <rect x="468" y="52" width="66" height="42" rx="10" fill="#7c3aed"/>
         <text x="501" y="77" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800">int()</text>
-        <path d="M538 73 L558 73" stroke="#059669" stroke-width="2.5" class="svg-flow-line"/>
+        <path d="M538 73 L558 73" stroke="#059669" stroke-width="2.5"/>
         <polygon points="564,73 555,67 555,79" fill="#059669"/>
-        <circle r="4" fill="#10b981"><animateMotion dur="1.4s" begin="0.5s" repeatCount="indefinite" path="M538,73 L560,73"/></circle>
         <rect x="568" y="52" width="50" height="42" rx="10" fill="#e6f9f1" stroke="#059669" stroke-width="1.6"/>
         <text x="593" y="71" text-anchor="middle" fill="#059669" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800">2026</text>
         <text x="593" y="86" text-anchor="middle" fill="#5d536b" font-size="10">int</text>
@@ -234,17 +229,15 @@
         <text x="85" y="99" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13.5" font-weight="800" fill="#221f33">weight = 50</text>
         <text x="85" y="125" text-anchor="middle" fill="#5d536b" font-size="11">放進食譜的材料</text>
 
-        <path d="M166 80 L204 80" stroke="#f45d48" stroke-width="3" class="svg-flow-line"/><polygon points="212,80 201,73 201,87" fill="#f45d48"/>
-        <circle r="4.5" fill="#f45d48"><animateMotion dur="1.5s" repeatCount="indefinite" path="M166,80 L206,80"/></circle>
+        <path d="M166 80 L204 80" stroke="#f45d48" stroke-width="3"/><polygon points="212,80 201,73 201,87" fill="#f45d48"/>
 
-        <rect x="218" y="14" width="204" height="134" rx="18" fill="#f2ecfe" stroke="#7c3aed" stroke-width="2.2" class="svg-pulse-box"/>
+        <rect x="218" y="14" width="204" height="134" rx="18" fill="#f2ecfe" stroke="#7c3aed" stroke-width="2.2"/>
         <text x="320" y="40" text-anchor="middle" fill="#7c3aed" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="900">def bmi_calculator(h, w):</text>
         <text x="320" y="68" text-anchor="middle" fill="#221f33" font-family="JetBrains Mono,monospace" font-size="12">m = h / 100</text>
         <text x="320" y="90" text-anchor="middle" fill="#059669" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="800">return w / (m ** 2)</text>
         <text x="320" y="124" text-anchor="middle" fill="#5d536b" font-size="11">沒寫 return → 預設回傳 None</text>
 
-        <path d="M428 80 L466 80" stroke="#059669" stroke-width="3" class="svg-flow-line"/><polygon points="474,80 463,73 463,87" fill="#059669"/>
-        <circle r="4.5" fill="#10b981"><animateMotion dur="1.5s" begin="0.55s" repeatCount="indefinite" path="M428,80 L468,80"/></circle>
+        <path d="M428 80 L466 80" stroke="#059669" stroke-width="3"/><polygon points="474,80 463,73 463,87" fill="#059669"/>
 
         <rect x="480" y="20" width="150" height="122" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
         <text x="555" y="46" text-anchor="middle" fill="#059669" font-size="12" font-weight="900">回傳值傳送帶</text>
@@ -261,17 +254,15 @@
         <text x="102" y="92" text-anchor="middle" fill="#5d536b" font-size="11.5">擋掉 0 天、負數、空清單</text>
         <text x="102" y="112" text-anchor="middle" fill="#5d536b" font-size="11.5">先清洗髒資料再放行</text>
 
-        <path d="M200 78 L222 78" stroke="#f45d48" stroke-width="3" class="svg-flow-line"/><polygon points="228,78 218,72 218,84" fill="#f45d48"/>
-        <circle r="4" fill="#f45d48"><animateMotion dur="1.4s" repeatCount="indefinite" path="M200,78 L224,78"/></circle>
+        <path d="M200 78 L222 78" stroke="#f45d48" stroke-width="3"/><polygon points="228,78 218,72 218,84" fill="#f45d48"/>
 
-        <rect x="232" y="18" width="176" height="120" rx="16" fill="#eef8ff" stroke="#0284c7" stroke-width="2" class="svg-pulse-box"/>
+        <rect x="232" y="18" width="176" height="120" rx="16" fill="#eef8ff" stroke="#0284c7" stroke-width="2"/>
         <text x="320" y="44" text-anchor="middle" fill="#0284c7" font-family="JetBrains Mono,monospace" font-size="13" font-weight="900">2. solve_core()</text>
         <text x="320" y="68" text-anchor="middle" fill="#221f33" font-size="13" font-weight="800">核心演算法大腦</text>
         <text x="320" y="92" text-anchor="middle" fill="#5d536b" font-size="11.5">排序、加權、統計或搜尋</text>
         <text x="320" y="112" text-anchor="middle" fill="#5d536b" font-size="11.5">只回傳乾淨結構化資料</text>
 
-        <path d="M414 78 L436 78" stroke="#059669" stroke-width="3" class="svg-flow-line"/><polygon points="442,78 432,72 432,84" fill="#059669"/>
-        <circle r="4" fill="#10b981"><animateMotion dur="1.4s" begin="0.5s" repeatCount="indefinite" path="M414,78 L438,78"/></circle>
+        <path d="M414 78 L436 78" stroke="#059669" stroke-width="3"/><polygon points="442,78 432,72 432,84" fill="#059669"/>
 
         <rect x="446" y="18" width="184" height="120" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
         <text x="538" y="44" text-anchor="middle" fill="#059669" font-family="JetBrains Mono,monospace" font-size="13" font-weight="900">3. render_card()</text>

@@ -1280,61 +1280,62 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             .join("")}
         </div>`;
 
-      // Interactive sunlit prism particles & flowing wave ribbon on Hero canvas
+      // Calm at rest; emits soft golden/mint prism ripples ONLY when hovering/clicking the hero!
       const hCanvas = $("hero-fx-canvas");
       const hBox = $("hero-stage-box");
       if (hCanvas && hBox) {
         const ctx = hCanvas.getContext("2d");
-        let mx = 0.5, my = 0.4;
-        const pts = Array.from({ length: 28 }, (_, i) => ({
-          x: Math.random(),
-          y: Math.random(),
-          r: 2 + Math.random() * 4.2,
-          vx: (Math.random() - 0.5) * 0.0007,
-          vy: -0.0003 - Math.random() * 0.0006,
-          col: ["#ffd57e", "#ff9ec7", "#7de8d0", "#bae6fd", "#ffffff"][i % 5],
-        }));
-        hBox.addEventListener("mousemove", (ev) => {
+        const ripples = [];
+        let running = false;
+        let lastMove = 0;
+        const spawnRipple = (clientX, clientY, big) => {
           const rect = hBox.getBoundingClientRect();
-          mx = (ev.clientX - rect.left) / Math.max(1, rect.width);
-          my = (ev.clientY - rect.top) / Math.max(1, rect.height);
-        });
-        let t = 0;
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+          const colors = ["#ffd57e", "#7de8d0", "#ff9ec7", "#bae6fd"];
+          ripples.push({
+            x,
+            y,
+            r: big ? 10 : 6,
+            maxR: big ? 140 : 62,
+            a: big ? 0.52 : 0.28,
+            col: colors[ripples.length % colors.length],
+          });
+          if (!running) {
+            running = true;
+            activeRafs.push(requestAnimationFrame(tickHero));
+          }
+        };
         const tickHero = () => {
-          if (!hCanvas.isConnected) return;
+          if (!hCanvas.isConnected) { running = false; return; }
           const w = hCanvas.clientWidth || 800;
           const h = hCanvas.clientHeight || 300;
           if (hCanvas.width !== w || hCanvas.height !== h) { hCanvas.width = w; hCanvas.height = h; }
           ctx.clearRect(0, 0, w, h);
-          t += 0.018;
-          // Soft animated luminous wave ribbons
-          for (let band = 0; band < 2; band++) {
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.r += (rp.maxR - rp.r) * 0.1 + 1.1;
+            rp.a -= 0.018;
+            if (rp.a <= 0 || rp.r >= rp.maxR) { ripples.splice(i, 1); continue; }
             ctx.beginPath();
-            for (let x = 0; x <= w; x += 18) {
-              const nx = x / w;
-              const y = h * (0.28 + band * 0.22) + Math.sin(nx * 5 + t + band * 1.6) * (14 + my * 12) + Math.cos(nx * 3 - t * 0.7) * 8;
-              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            }
-            ctx.strokeStyle = band === 0 ? "rgba(255, 213, 126, 0.24)" : "rgba(125, 232, 208, 0.2)";
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = rp.col;
+            ctx.globalAlpha = rp.a;
             ctx.lineWidth = 2.2;
             ctx.stroke();
-          }
-          // Floating sunlit orbs + proximity links
-          for (const p of pts) {
-            p.x = (p.x + p.vx + (mx - 0.5) * 0.0005 + 1) % 1;
-            p.y = (p.y + p.vy + 1) % 1;
-            const px = p.x * w, py = p.y * h;
-            ctx.beginPath();
-            ctx.arc(px, py, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.col;
-            ctx.globalAlpha = 0.55;
-            ctx.fill();
             ctx.globalAlpha = 1;
           }
-          const rid = requestAnimationFrame(tickHero);
-          activeRafs.push(rid);
+          if (ripples.length > 0) {
+            activeRafs.push(requestAnimationFrame(tickHero));
+          } else {
+            running = false;
+          }
         };
-        activeRafs.push(requestAnimationFrame(tickHero));
+        hBox.addEventListener("mousemove", (ev) => {
+          const now = performance.now();
+          if (now - lastMove > 140) { lastMove = now; spawnRipple(ev.clientX, ev.clientY, false); }
+        });
+        hBox.addEventListener("click", (ev) => spawnRipple(ev.clientX, ev.clientY, true));
       }
 
       $("hero-start-btn").addEventListener("click", () => goToSlide(currentIdx + 1));
@@ -1687,12 +1688,18 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div id="knuth-explain" style="padding:12px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line-strong);font-size:13.8px;font-weight:700;color:var(--ink);"></div>
         </div>
         ${slide.diagram ? `<div class="concept-svg-wrap">${DIAG.render(slide.diagram)}</div>` : ""}`;
-      const showK = (i) => {
+      const showK = (i, animate = false) => {
         body.querySelectorAll("#knuth-tabs .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
-        $("knuth-explain").textContent = CASES[i];
+        const ex = $("knuth-explain");
+        ex.textContent = CASES[i];
+        if (animate) {
+          ex.classList.remove("panel-pop");
+          void ex.offsetWidth;
+          ex.classList.add("panel-pop");
+        }
       };
-      body.querySelectorAll("#knuth-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showK(Number(b.dataset.kn))));
-      showK(0);
+      body.querySelectorAll("#knuth-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showK(Number(b.dataset.kn), true)));
+      showK(0, false);
       return;
     }
 
@@ -1734,22 +1741,23 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div id="ad-qa"></div>
           </div>
         </div>`;
-      const showAD = (k) => {
+      const showAD = (k, animate = false) => {
         body.querySelectorAll("#ad-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.ad === k));
         const d = DECOMP[k];
-        $("ad-view").innerHTML = `
-          <div>
-            <div class="card-h" style="color:var(--violet);font-size:16px;">${d.title}</div>
+        const v = $("ad-view");
+        v.innerHTML = `
+          <div class="${animate ? "panel-pop" : ""}">
+            <div class="card-h" style="color:var(--violet);">${d.title}</div>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-              <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--coral);"><strong>1. 輸入 (Input)：</strong>${d.inp}</div>
-              <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--sky);"><strong>2. 演算法 (Algorithm)：</strong>${d.algo}</div>
-              <div style="padding:8px 11px;border-radius:10px;background:#fff;border-left:4px solid var(--mint);"><strong>3. 輸出 (Output)：</strong>${d.out}</div>
+              <div style="padding:9px 12px;border-radius:10px;background:#fff;border-left:4px solid var(--coral);"><strong>1. 輸入 (Input)：</strong>${d.inp}</div>
+              <div style="padding:9px 12px;border-radius:10px;background:#fff;border-left:4px solid var(--sky);"><strong>2. 演算法 (Algorithm)：</strong>${d.algo}</div>
+              <div style="padding:9px 12px;border-radius:10px;background:#fff;border-left:4px solid var(--mint);"><strong>3. 輸出 (Output)：</strong>${d.out}</div>
             </div>
           </div>
-          <div style="margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--amber-soft);font-size:12.5px;font-weight:800;color:var(--amber);">潛在漏洞思考：${d.trap}</div>`;
+          <div class="${animate ? "panel-pop" : ""}" style="margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-weight:800;color:var(--amber);">潛在漏洞思考：${d.trap}</div>`;
       };
-      body.querySelectorAll("#ad-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showAD(b.dataset.ad)));
-      showAD("maps");
+      body.querySelectorAll("#ad-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showAD(b.dataset.ad, true)));
+      showAD("maps", false);
       if (slide.qa) mountQABlock($("ad-qa"), slide.qa, uid);
       return;
     }
@@ -1784,19 +1792,19 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div class="visual-stage" id="as-view" style="flex:1;min-height:175px;"></div>
           </div>
         </div>`;
-      const showAS = (i) => {
+      const showAS = (i, animate = false) => {
         body.querySelectorAll("#as-btns .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
         const s = STEPS[i];
-        $("as-view").innerHTML = `<div style="width:100%;">
+        $("as-view").innerHTML = `<div style="width:100%;" class="${animate ? "panel-pop" : ""}">
           ${renderCodeStatic(s.code)}
           <div class="trace-vars" style="margin-top:10px;">
-            ${s.boxes.map((b) => `<div class="var-chip" style="font-size:15px;"><span>${b.name} =</span>${b.val} <small style="color:var(--muted);font-family:var(--font-sans);margin-left:6px;">${b.old}</small></div>`).join("")}
+            ${s.boxes.map((b) => `<div class="var-chip ${animate ? "box-drop-in changed" : ""}" style="font-size:16px;"><span>${b.name} =</span><strong>${b.val}</strong> <small style="color:var(--muted);font-family:var(--font-sans);margin-left:6px;">${b.old}</small></div>`).join("")}
           </div>
-          <p style="margin:6px 0 0;font-weight:800;color:var(--ink);">${s.note}</p>
+          <p style="margin:8px 0 0;font-weight:800;color:var(--ink);">${s.note}</p>
         </div>`;
       };
-      body.querySelectorAll("#as-btns .pill-btn").forEach((b) => b.addEventListener("click", () => showAS(Number(b.dataset.as))));
-      showAS(0);
+      body.querySelectorAll("#as-btns .pill-btn").forEach((b) => b.addEventListener("click", () => showAS(Number(b.dataset.as), true)));
+      showAS(0, false);
       return;
     }
 
@@ -1827,19 +1835,31 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         </div>`;
       const presets = C.COLLIDER_PRESETS || [];
       $("col-tabs").innerHTML = presets.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-ci="${i}">${esc(p.label)}</button>`).join("");
-      const showCol = (i) => {
+      const showCol = (i, animate = false) => {
         const p = presets[i];
         if (!p) return;
         body.querySelectorAll("#col-tabs .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
-        $("col-left").textContent = p.left;
+        const leftEl = $("col-left"), rightEl = $("col-right"), outEl = $("col-out"), exEl = $("col-explain");
+        leftEl.textContent = p.left;
         $("col-op").textContent = p.op;
-        $("col-right").textContent = p.right;
-        $("col-out").textContent = p.out;
-        $("col-out").style.color = p.ok ? "#7de8d0" : "#ff9ec7";
-        $("col-explain").textContent = p.explain;
+        rightEl.textContent = p.right;
+        outEl.textContent = p.out;
+        outEl.style.color = p.ok ? "#7de8d0" : "#ff9ec7";
+        exEl.textContent = p.explain;
+        if (animate) {
+          leftEl.classList.remove("anim-collide-left");
+          rightEl.classList.remove("anim-collide-right");
+          outEl.classList.remove("anim-collide-burst", "anim-shake-err");
+          exEl.classList.remove("panel-pop");
+          void leftEl.offsetWidth;
+          leftEl.classList.add("anim-collide-left");
+          rightEl.classList.add("anim-collide-right");
+          outEl.classList.add(p.ok ? "anim-collide-burst" : "anim-shake-err");
+          exEl.classList.add("panel-pop");
+        }
       };
-      body.querySelectorAll("#col-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showCol(Number(b.dataset.ci))));
-      showCol(0);
+      body.querySelectorAll("#col-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showCol(Number(b.dataset.ci), true)));
+      showCol(0, false);
       if (slide.quizKey) mountInlineQuiz($("dt-quiz"), slide.quizKey, uid);
       return;
     }
@@ -2102,21 +2122,22 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
         </div>`;
       let flowGood = false, flowAmt = 3500;
-      const drawFlow = () => {
+      const drawFlow = (animate = false) => {
         $("flow-amt-val").textContent = flowAmt.toLocaleString();
         const h1 = flowGood ? flowAmt >= 3000 : flowAmt >= 1000;
         const h2 = !h1 && (flowGood ? flowAmt >= 1000 : flowAmt >= 3000);
         const h3 = !h1 && !h2;
         const badHit = !flowGood && flowAmt >= 3000;
-        $("flow-svg-stage").innerHTML = `<svg viewBox="0 0 420 156" style="width:100%;max-height:156px;">
+        const stage = $("flow-svg-stage");
+        stage.innerHTML = `<svg viewBox="0 0 420 156" style="width:100%;max-height:156px;">
           <rect x="125" y="8" width="170" height="26" rx="8" fill="#fff" stroke="#f45d48" stroke-width="1.5"/><text x="210" y="25" text-anchor="middle" fill="#221f33" font-size="12" font-weight="800">amount = ${flowAmt}</text>
           <line x1="210" y1="34" x2="210" y2="48" stroke="#f45d48" stroke-width="2"/>
-          <rect x="42" y="48" width="336" height="27" rx="8" fill="${h1 ? (badHit ? "#fdecf4" : "#e6f9f1") : "#fff"}" stroke="${h1 ? (badHit ? "#e11d74" : "#059669") : "#cbd5e1"}" stroke-width="2"/>
+          <rect x="42" y="48" width="336" height="27" rx="8" fill="${h1 ? (badHit ? "#fdecf4" : "#e6f9f1") : "#fff"}" stroke="${h1 ? (badHit ? "#e11d74" : "#059669") : "#cbd5e1"}" stroke-width="${h1 ? 2.6 : 1.6}"/>
           <text x="210" y="66" text-anchor="middle" fill="#221f33" font-size="11.5" font-family="JetBrains Mono,monospace">${flowGood ? "if amount >= 3000 → 75 折" : "if amount >= 1000 → 9 折"}</text>
           <line x1="210" y1="75" x2="210" y2="88" stroke="${h1 ? "#cbd5e1" : "#f45d48"}" stroke-width="2"/>
-          <rect x="42" y="88" width="336" height="27" rx="8" fill="${h2 ? "#e6f9f1" : "#fff"}" stroke="${h2 ? "#059669" : "#cbd5e1"}" stroke-width="2"/>
+          <rect x="42" y="88" width="336" height="27" rx="8" fill="${h2 ? "#e6f9f1" : "#fff"}" stroke="${h2 ? "#059669" : "#cbd5e1"}" stroke-width="${h2 ? 2.6 : 1.6}"/>
           <text x="210" y="106" text-anchor="middle" fill="#221f33" font-size="11.5" font-family="JetBrains Mono,monospace">${flowGood ? "elif amount >= 1000 → 9 折" : "elif amount >= 3000 → 75 折"}</text>
-          <rect x="118" y="124" width="184" height="24" rx="8" fill="${h3 ? "#e8f6fe" : "#fff"}" stroke="${h3 ? "#0284c7" : "#cbd5e1"}" stroke-width="1.5"/>
+          <rect x="118" y="124" width="184" height="24" rx="8" fill="${h3 ? "#e8f6fe" : "#fff"}" stroke="${h3 ? "#0284c7" : "#cbd5e1"}" stroke-width="${h3 ? 2.4 : 1.5}"/>
           <text x="210" y="140" text-anchor="middle" fill="#4e4a66" font-size="11">else → 原價無折扣</text>
         </svg>`;
         const note = $("flow-result-note");
@@ -2128,11 +2149,16 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             : h2
               ? "命中 9 折！"
               : "原價結帳。";
+        if (animate) {
+          note.classList.remove("panel-pop", "anim-shake-err");
+          void note.offsetWidth;
+          note.classList.add(badHit ? "anim-shake-err" : "panel-pop");
+        }
       };
-      $("flow-amt-slider").addEventListener("input", (e) => { flowAmt = Number(e.target.value); drawFlow(); });
-      $("flow-bad-btn").addEventListener("click", () => { flowGood = false; drawFlow(); });
-      $("flow-good-btn").addEventListener("click", () => { flowGood = true; drawFlow(); });
-      drawFlow();
+      $("flow-amt-slider").addEventListener("input", (e) => { flowAmt = Number(e.target.value); drawFlow(false); });
+      $("flow-bad-btn").addEventListener("click", () => { flowGood = false; drawFlow(true); });
+      $("flow-good-btn").addEventListener("click", () => { flowGood = true; drawFlow(true); });
+      drawFlow(false);
       return;
     }
 
@@ -2452,20 +2478,34 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       $("idx-strip").querySelectorAll(".array-cell").forEach((cell) =>
         cell.addEventListener("click", () => {
           const i = Number(cell.dataset.ii);
-          $("idx-strip").querySelectorAll(".array-cell").forEach((c, idx) => c.classList.toggle("active", idx === i));
-          $("idx-out").textContent = `songs[${i}] == songs[${i - SONGS.length}] == "${SONGS[i]}"`;
+          $("idx-strip").querySelectorAll(".array-cell").forEach((c, idx) => {
+            c.classList.toggle("active", idx === i);
+            c.classList.remove("slice-pop");
+            if (idx === i) { void c.offsetWidth; c.classList.add("slice-pop"); }
+          });
+          const out = $("idx-out");
+          out.textContent = `songs[${i}] == songs[${i - SONGS.length}] == "${SONGS[i]}"`;
+          out.classList.remove("panel-pop"); void out.offsetWidth; out.classList.add("panel-pop");
         }),
       );
-      const drawSl = (mi) => {
+      const drawSl = (mi, animate = false) => {
         const m = SLICE_MODES[mi];
         body.querySelectorAll("#sl-tabs .pill-btn").forEach((b, i) => b.classList.toggle("active", i === mi));
-        const hit = new Set(m.idxs);
-        $("sl-strip").innerHTML = SLICE_ARR.map((v, i) => `<div class="array-cell ${hit.has(i) ? "active" : ""}" style="flex:1 1 48px;opacity:${hit.has(i) ? 1 : 0.38};padding:6px 3px;"><div class="array-idx">[${i}]</div><div class="array-val" style="font-size:13.5px;">${v}</div></div>`).join("");
+        const orderMap = new Map(m.idxs.map((idx, seq) => [idx, seq]));
+        $("sl-strip").innerHTML = SLICE_ARR.map((v, i) => {
+          const seq = orderMap.get(i);
+          const isHit = seq !== undefined;
+          const animStyle = animate && isHit ? `animation-delay:${seq * 48}ms;` : "";
+          return `<div class="array-cell ${isHit ? "active" : ""} ${animate && isHit ? "slice-pop" : ""}" style="flex:1 1 48px;opacity:${isHit ? 1 : 0.35};padding:6px 3px;${animStyle}"><div class="array-idx">[${i}]</div><div class="array-val" style="font-size:13.5px;">${v}</div></div>`;
+        }).join("");
         $("sl-expr").textContent = `${m.expr} → ${JSON.stringify(m.idxs.map((i) => SLICE_ARR[i]))}`;
         $("sl-desc").textContent = m.desc;
+        if (animate) {
+          $("sl-expr").classList.remove("panel-pop"); void $("sl-expr").offsetWidth; $("sl-expr").classList.add("panel-pop");
+        }
       };
-      body.querySelectorAll("#sl-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => drawSl(Number(b.dataset.sl))));
-      drawSl(0);
+      body.querySelectorAll("#sl-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => drawSl(Number(b.dataset.sl), true)));
+      drawSl(0, false);
       if (slide.quizKey) mountInlineQuiz($("sl-quiz"), slide.quizKey, uid);
       return;
     }
@@ -2485,23 +2525,26 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div id="md-quiz"></div>
         </div>`;
       let mr = 1, mc = 2;
-      const drawM = () => {
+      const drawM = (animate = false) => {
         let html = `<div style="font-size:11px;font-weight:800;color:var(--muted);padding-top:8px;text-align:center;">r \\ c</div>`;
         for (let c = 0; c < 3; c++) html += `<div style="font-size:11.5px;font-weight:800;color:var(--violet);padding-top:8px;text-align:center;">col ${c}</div>`;
         for (let r = 0; r < 3; r++) {
           html += `<div style="font-size:11.5px;font-weight:800;color:var(--coral);padding-top:10px;text-align:center;">row ${r}</div>`;
           for (let c = 0; c < 3; c++) {
-            const cls = r === mr && c === mc ? "picked" : r === mr || c === mc ? "rc-glow" : "";
+            const picked = r === mr && c === mc;
+            const cls = picked ? `picked${animate ? " slice-pop" : ""}` : r === mr || c === mc ? "rc-glow" : "";
             html += `<button type="button" class="mat-cell ${cls}" data-r="${r}" data-c="${c}">${MAT[r][c]}</button>`;
           }
         }
         $("mat2d-grid").innerHTML = html;
-        $("mat2d-out").textContent = `arr[${mr}][${mc}] == ${MAT[mr][mc]}（第 ${mr} 列、第 ${mc} 欄）`;
+        const out = $("mat2d-out");
+        out.textContent = `arr[${mr}][${mc}] == ${MAT[mr][mc]}（第 ${mr} 列、第 ${mc} 欄）`;
+        if (animate) { out.classList.remove("panel-pop"); void out.offsetWidth; out.classList.add("panel-pop"); }
         $("mat2d-grid").querySelectorAll(".mat-cell").forEach((btn) =>
-          btn.addEventListener("click", () => { mr = Number(btn.dataset.r); mc = Number(btn.dataset.c); drawM(); }),
+          btn.addEventListener("click", () => { mr = Number(btn.dataset.r); mc = Number(btn.dataset.c); drawM(true); }),
         );
       };
-      drawM();
+      drawM(false);
       if (slide.quizKey) mountInlineQuiz($("md-quiz"), slide.quizKey, uid);
       return;
     }
@@ -2802,9 +2845,26 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
         </div>`;
       $("draw-atk-btn").addEventListener("click", () => {
-        const idxs = (C.ATTACK_CARDS || []).map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 2);
-        body.querySelectorAll(".attack-card").forEach((el, i) => el.classList.toggle("highlighted", idxs.includes(i)));
-        showToast(`抽中 ${C.ATTACK_CARDS[idxs[0]].num} 與 ${C.ATTACK_CARDS[idxs[1]].num}！`);
+        const allCards = Array.from(body.querySelectorAll(".attack-card"));
+        const finalIdxs = (C.ATTACK_CARDS || []).map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 2);
+        let ticks = 0;
+        const spin = setInterval(() => {
+          ticks += 1;
+          if (ticks < 6) {
+            const tmp = allCards.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 2);
+            allCards.forEach((el, i) => el.classList.toggle("highlighted", tmp.includes(i)));
+          } else {
+            clearInterval(spin);
+            allCards.forEach((el, i) => {
+              const hit = finalIdxs.includes(i);
+              el.classList.toggle("highlighted", hit);
+              el.classList.remove("panel-pop");
+              if (hit) { void el.offsetWidth; el.classList.add("panel-pop"); }
+            });
+            showToast(`抽中 ${C.ATTACK_CARDS[finalIdxs[0]].num} 與 ${C.ATTACK_CARDS[finalIdxs[1]].num}！`);
+          }
+        }, 72);
+        activeIntervals.push(spin);
       });
       if (slide.qa) mountQABlock($("ar-qa"), slide.qa, uid);
       $("ar-export-html").addEventListener("click", exportOfflineHandbook);
@@ -2966,7 +3026,84 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
         </div>`;
 
-      const drawCC = () => {
+      const cx = 90, cy = 83, R = 56;
+      const labels = ["觀察", "創意", "設計", "邏輯", "AI協作", "驗證"];
+      const ptAt = (i, r) => {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+        return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+      };
+      const curRadii = PILLARS.map(() => R);
+      let curDispPct = 100;
+      let radarRaf = 0;
+
+      // Build static radar grid ONCE so polygon vertices smoothly morph in-place on click!
+      const outerPts = PILLARS.map((_, i) => ptAt(i, R).map((n) => n.toFixed(1)).join(",")).join(" ");
+      const midPts = PILLARS.map((_, i) => ptAt(i, R * 0.52).map((n) => n.toFixed(1)).join(",")).join(" ");
+      $("cc-radar").innerHTML = `
+        <polygon points="${outerPts}" fill="#fff" stroke="#ddd4ec" stroke-width="1.4"/>
+        <polygon points="${midPts}" fill="none" stroke="#ece6f7" stroke-width="1" stroke-dasharray="3 3"/>
+        ${PILLARS.map((_, i) => {
+          const [x, y] = ptAt(i, R);
+          return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ece6f7" stroke-width="1"/>`;
+        }).join("")}
+        <polygon id="cc-radar-poly" points="${outerPts}" fill="rgba(16,185,129,0.28)" stroke="#059669" stroke-width="2.4"/>
+        ${PILLARS.map((_, i) => {
+          const [vx, vy] = ptAt(i, R);
+          const [lx, ly] = ptAt(i, R + 16);
+          return `<circle id="cc-dot-${i}" cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="4.2" fill="#059669"/>
+            <text id="cc-lbl-${i}" x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#221f33">${labels[i]}</text>`;
+        }).join("")}`;
+
+      const animateRadar = (animate) => {
+        const targetRadii = PILLARS.map((p) => (onMap[p.key] ? R : R * 0.18));
+        const onCount = PILLARS.filter((p) => onMap[p.key]).length;
+        const targetPct = Math.round((onCount / PILLARS.length) * 100);
+        const polyFill = onCount === 6 ? "rgba(16,185,129,0.28)" : onCount >= 4 ? "rgba(124,58,237,0.24)" : "rgba(244,93,72,0.28)";
+        const polyStroke = onCount === 6 ? "#059669" : onCount >= 4 ? "#7c3aed" : "#f45d48";
+
+        const applyFrame = (radii, pctNum) => {
+          const poly = $("cc-radar-poly");
+          if (!poly) return;
+          poly.setAttribute("points", radii.map((r, i) => ptAt(i, r).map((n) => n.toFixed(1)).join(",")).join(" "));
+          poly.setAttribute("fill", polyFill);
+          poly.setAttribute("stroke", polyStroke);
+          radii.forEach((r, i) => {
+            const [vx, vy] = ptAt(i, r);
+            const dot = $(`cc-dot-${i}`);
+            const lbl = $(`cc-lbl-${i}`);
+            if (dot) { dot.setAttribute("cx", vx.toFixed(1)); dot.setAttribute("cy", vy.toFixed(1)); dot.setAttribute("fill", onMap[PILLARS[i].key] ? polyStroke : "#d1c7e0"); }
+            if (lbl) lbl.setAttribute("fill", onMap[PILLARS[i].key] ? "#221f33" : "#b91c1c");
+          });
+          if ($("cc-score-txt")) {
+            $("cc-score-txt").textContent = `${Math.round(pctNum)}%`;
+            $("cc-score-txt").style.color = onCount === 6 ? "#047857" : onCount >= 4 ? "#7c3aed" : "#c93326";
+          }
+        };
+
+        if (radarRaf) cancelAnimationFrame(radarRaf);
+        if (!animate) {
+          targetRadii.forEach((v, i) => { curRadii[i] = v; });
+          curDispPct = targetPct;
+          applyFrame(curRadii, curDispPct);
+          return;
+        }
+        const startRadii = curRadii.slice();
+        const startPct = curDispPct;
+        const t0 = performance.now();
+        const dur = 320;
+        const step = (now) => {
+          const u = Math.min(1, (now - t0) / dur);
+          const ease = 1 - Math.pow(1 - u, 3);
+          for (let i = 0; i < PILLARS.length; i++) curRadii[i] = startRadii[i] + (targetRadii[i] - startRadii[i]) * ease;
+          curDispPct = startPct + (targetPct - startPct) * ease;
+          applyFrame(curRadii, curDispPct);
+          if (u < 1) { radarRaf = requestAnimationFrame(step); activeRafs.push(radarRaf); }
+        };
+        radarRaf = requestAnimationFrame(step);
+        activeRafs.push(radarRaf);
+      };
+
+      const drawCC = (animate = false) => {
         $("cc-grid").innerHTML = PILLARS.map((p) => {
           const isOn = onMap[p.key];
           return `<button type="button" class="pillar-tile ${isOn ? "" : "is-off"}" data-pk="${p.key}">
@@ -2979,43 +3116,12 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </button>`;
         }).join("");
 
-        // Live 6-Axis Morphing Radar SVG
-        const cx = 90, cy = 83, R = 56;
-        const labels = ["觀察", "創意", "設計", "邏輯", "AI協作", "驗證"];
-        const ptAt = (i, r) => {
-          const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
-          return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
-        };
-        const outerPts = PILLARS.map((_, i) => ptAt(i, R).map((n) => n.toFixed(1)).join(",")).join(" ");
-        const midPts = PILLARS.map((_, i) => ptAt(i, R * 0.52).map((n) => n.toFixed(1)).join(",")).join(" ");
-        const valPts = PILLARS.map((p, i) => ptAt(i, onMap[p.key] ? R : R * 0.18).map((n) => n.toFixed(1)).join(",")).join(" ");
-        const onCount = PILLARS.filter((p) => onMap[p.key]).length;
-        const pct = Math.round((onCount / PILLARS.length) * 100);
-        const polyFill = onCount === 6 ? "rgba(16,185,129,0.28)" : onCount >= 4 ? "rgba(124,58,237,0.24)" : "rgba(244,93,72,0.28)";
-        const polyStroke = onCount === 6 ? "#059669" : onCount >= 4 ? "#7c3aed" : "#f45d48";
-        $("cc-radar").innerHTML = `
-          <polygon points="${outerPts}" fill="#fff" stroke="#ddd4ec" stroke-width="1.4"/>
-          <polygon points="${midPts}" fill="none" stroke="#ece6f7" stroke-width="1" stroke-dasharray="3 3"/>
-          ${PILLARS.map((_, i) => {
-            const [x, y] = ptAt(i, R);
-            return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ece6f7" stroke-width="1"/>`;
-          }).join("")}
-          <polygon class="radar-poly" points="${valPts}" fill="${polyFill}" stroke="${polyStroke}" stroke-width="2.4"/>
-          ${PILLARS.map((p, i) => {
-            const [vx, vy] = ptAt(i, onMap[p.key] ? R : R * 0.18);
-            const [lx, ly] = ptAt(i, R + 16);
-            return `<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="4" fill="${onMap[p.key] ? polyStroke : "#d1c7e0"}"/>
-              <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${onMap[p.key] ? "#221f33" : "#b91c1c"}">${labels[i]}</text>`;
-          }).join("")}`;
-        if ($("cc-score-txt")) {
-          $("cc-score-txt").textContent = `${pct}%`;
-          $("cc-score-txt").style.color = onCount === 6 ? "#047857" : onCount >= 4 ? "#7c3aed" : "#c93326";
-        }
+        animateRadar(animate);
 
         const missing = PILLARS.filter((p) => !onMap[p.key]);
         const om = $("cc-outcome");
         if (!missing.length) {
-          om.className = "outcome-meter";
+          om.className = `outcome-meter${animate ? " panel-pop" : ""}`;
           om.innerHTML = `<div style="display:flex;align-items:center;gap:11px;">
             <img src="/assets/ico-verify.jpg" class="craft-ico sm" alt="" />
             <div>
@@ -3024,7 +3130,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             </div>
           </div>`;
         } else {
-          om.className = "outcome-meter warn";
+          om.className = `outcome-meter warn${animate ? " panel-pop" : ""}`;
           om.innerHTML = `<div style="display:flex;align-items:flex-start;gap:11px;">
             <img src="/assets/ico-killswitch.jpg" class="craft-ico sm" alt="" />
             <div>
@@ -3039,15 +3145,15 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         $("cc-grid").querySelectorAll("[data-pk]").forEach((btn) =>
           btn.addEventListener("click", () => {
             onMap[btn.dataset.pk] = !onMap[btn.dataset.pk];
-            drawCC();
+            drawCC(true);
           }),
         );
       };
       $("cc-reset-all").addEventListener("click", () => {
         PILLARS.forEach((p) => { onMap[p.key] = true; });
-        drawCC();
+        drawCC(true);
       });
-      drawCC();
+      drawCC(false);
       if (slide.qa) mountQABlock($("cc-qa"), slide.qa, uid);
       return;
     }
@@ -3123,7 +3229,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
         </div>`;
 
-      const drawAG = () => {
+      const drawAG = (fireBurst = false) => {
         $("ag-tabs").innerHTML = MODES.map(
           (m, i) => `<button type="button" class="guard-tab ${i === activeM ? "active" : ""}" data-agi="${i}">
             <img src="${esc(m.img)}" class="craft-ico sm" alt="" />
@@ -3131,7 +3237,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </button>`,
         ).join("");
         $("ag-tabs").querySelectorAll("[data-agi]").forEach((b) =>
-          b.addEventListener("click", () => { activeM = Number(b.dataset.agi); shieldOn = false; drawAG(); }),
+          b.addEventListener("click", () => { activeM = Number(b.dataset.agi); shieldOn = false; drawAG(true); }),
         );
 
         const m = MODES[activeM];
@@ -3142,69 +3248,54 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <div class="btn-row" style="margin:0;">
                 <button type="button" class="btn btn-sm ${!shieldOn ? "btn-primary" : ""}" id="ag-off-btn">模擬未防護</button>
                 <button type="button" class="btn btn-sm ${shieldOn ? "btn-mint" : ""}" id="ag-on-btn">${m.id === "kill" ? "啟動緊急煞車" : "開啟防護設計"}</button>
+                <button type="button" class="btn btn-sm btn-violet" id="ag-fire-btn">發射測試封包 ▶</button>
               </div>
             </div>
             <div class="card-h" style="margin-top:10px;">${esc(m.question)}</div>
-            <div class="live-canvas-stage" style="height:152px;margin:10px 0;border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};">
+            <div class="live-canvas-stage" style="height:152px;margin:10px 0;border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};" title="點擊畫布執行一次封包攔截測試">
               <canvas id="ag-live-canvas"></canvas>
             </div>
-            <div class="console-box ${shieldOn ? "" : "has-error"}" style="margin-top:0;">${esc(shieldOn ? m.onLog : m.offLog)}</div>
+            <div class="console-box ${shieldOn ? "" : "has-error"}" id="ag-console-box" style="margin-top:0;">${esc(shieldOn ? m.onLog : m.offLog)}</div>
           </div>
           <div style="padding:10px 14px;border-radius:10px;background:var(--violet-soft);font-weight:800;color:var(--violet);">關鍵收穫：${esc(m.takeaway)}</div>`;
 
-        // Live 60fps animated packet-flow & shield-interception simulation
+        // Calm at rest; fires ONE crisp 3-packet wave on click and settles cleanly!
         const agCanvas = $("ag-live-canvas");
         if (agCanvas) {
           const ctx = agCanvas.getContext("2d");
-          const packets = Array.from({ length: 7 }, (_, i) => ({
-            x: 0.14 + (i / 7) * 0.72,
-            yOff: (i % 3 - 1) * 14,
-            isThreat: i % 2 === 0,
-            speed: 0.0055 + (i % 3) * 0.0014,
-            bounced: false,
-            vx: 0,
-            vy: 0,
-            alpha: 1,
-          }));
-          const ripples = [];
-          let pulseT = 0;
-          const runAgLoop = () => {
-            if (!agCanvas.isConnected) return;
-            const w = agCanvas.clientWidth || 520;
-            const h = agCanvas.clientHeight || 152;
-            if (agCanvas.width !== w || agCanvas.height !== h) { agCanvas.width = w; agCanvas.height = h; }
-            pulseT += 0.05;
-            ctx.clearRect(0, 0, w, h);
+          let burstPackets = [];
+          let ripples = [];
+          let agRaf = 0;
+          let statusCaption = fireBurst ? "測試封包發射中…" : "點擊畫布或按「發射測試封包 ▶」執行單次攔截模擬";
 
-            // Soft tint background
+          const renderStaticFrame = (w, h, shieldFlash) => {
+            ctx.clearRect(0, 0, w, h);
             const bg = ctx.createLinearGradient(0, 0, w, h);
             bg.addColorStop(0, shieldOn ? "#ecfdf5" : "#fff1ee");
             bg.addColorStop(1, shieldOn ? "#eef8ff" : "#fdecf4");
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, w, h);
 
-            const leftX = w * 0.14, midX = w * 0.5, rightX = w * 0.86, midY = h * 0.52;
-            // Track line
-            ctx.save();
-            ctx.setLineDash([8, 6]);
-            ctx.lineDashOffset = -pulseT * 14;
-            ctx.strokeStyle = shieldOn ? "rgba(5,150,105,0.35)" : "rgba(244,93,72,0.45)";
+            const leftX = w * 0.14, midX = w * 0.5, rightX = w * 0.86, midY = h * 0.54;
+
+            // Calm steady track line (zero marching!)
+            ctx.strokeStyle = shieldOn ? "rgba(5,150,105,0.28)" : "rgba(244,93,72,0.34)";
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(leftX + 36, midY);
-            ctx.lineTo(rightX - 36, midY);
+            ctx.moveTo(leftX + 44, midY);
+            ctx.lineTo(rightX - 44, midY);
             ctx.stroke();
-            ctx.restore();
 
-            // Center Shield Barrier
+            // Center Shield Module
             if (shieldOn) {
-              const glow = 26 + Math.sin(pulseT) * 4;
+              if (shieldFlash > 0) {
+                ctx.beginPath();
+                ctx.arc(midX, midY, 32 + shieldFlash * 12, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(16,185,129,${0.25 * shieldFlash})`;
+                ctx.fill();
+              }
               ctx.beginPath();
-              ctx.arc(midX, midY, glow + 10, 0, Math.PI * 2);
-              ctx.fillStyle = "rgba(16,185,129,0.14)";
-              ctx.fill();
-              ctx.beginPath();
-              ctx.arc(midX, midY, 26, 0, Math.PI * 2);
+              ctx.arc(midX, midY, 27, 0, Math.PI * 2);
               ctx.fillStyle = "#ffffff";
               ctx.strokeStyle = "#059669";
               ctx.lineWidth = 3;
@@ -3220,7 +3311,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               ctx.strokeStyle = "#f45d48";
               ctx.lineWidth = 2.4;
               ctx.beginPath();
-              ctx.arc(midX, midY, 24, 0, Math.PI * 2);
+              ctx.arc(midX, midY, 25, 0, Math.PI * 2);
               ctx.stroke();
               ctx.restore();
               ctx.fillStyle = "#b91c1c";
@@ -3229,64 +3320,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               ctx.fillText("無防護!", midX, midY + 4);
             }
 
-            // Animate Packets
-            for (const p of packets) {
-              if (!p.bounced) {
-                p.x += p.speed;
-                if (shieldOn && p.isThreat && p.x >= 0.45) {
-                  p.bounced = true;
-                  p.vx = -0.008;
-                  p.vy = (Math.random() > 0.5 ? 1 : -1) * 1.9;
-                  ripples.push({ x: midX - 24, y: midY + p.yOff * 0.4, r: 4, col: "#059669", a: 0.9 });
-                } else if (p.x >= 0.84) {
-                  if (!shieldOn && p.isThreat) {
-                    ripples.push({ x: rightX, y: midY, r: 8, col: "#f45d48", a: 0.9 });
-                  }
-                  p.x = 0.14;
-                }
-              } else {
-                p.x += p.vx;
-                p.yOff += p.vy;
-                p.alpha -= 0.04;
-                if (p.alpha <= 0) {
-                  p.x = 0.14;
-                  p.yOff = (Math.random() - 0.5) * 24;
-                  p.bounced = false;
-                  p.alpha = 1;
-                }
-              }
-              const px = p.x * w;
-              const py = midY + p.yOff * (p.bounced ? 1 : 0.45);
-              ctx.save();
-              ctx.globalAlpha = Math.max(0, p.alpha);
-              ctx.beginPath();
-              ctx.arc(px, py, p.isThreat ? 7 : 5.5, 0, Math.PI * 2);
-              ctx.fillStyle = p.isThreat ? "#f43f5e" : "#10b981";
-              ctx.fill();
-              ctx.strokeStyle = "#fff";
-              ctx.lineWidth = 1.8;
-              ctx.stroke();
-              ctx.restore();
-            }
-
-            // Expanding Ripples
-            for (let i = ripples.length - 1; i >= 0; i--) {
-              const rp = ripples[i];
-              rp.r += 1.6;
-              rp.a -= 0.035;
-              if (rp.a <= 0) { ripples.splice(i, 1); continue; }
-              ctx.beginPath();
-              ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-              ctx.strokeStyle = rp.col;
-              ctx.globalAlpha = rp.a;
-              ctx.lineWidth = 2.4;
-              ctx.stroke();
-              ctx.globalAlpha = 1;
-            }
-
             // Endpoint Nodes
-            const drawNode = (x, label, sub, stroke, fill) => {
-              ctx.fillStyle = fill;
+            const drawNode = (x, label, sub, stroke) => {
+              ctx.fillStyle = "#ffffff";
               ctx.strokeStyle = stroke;
               ctx.lineWidth = 2.2;
               ctx.beginPath();
@@ -3301,24 +3337,121 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               ctx.font = "800 10.5px 'Noto Sans TC', sans-serif";
               ctx.fillText(sub, x, midY + 15);
             };
-            drawNode(leftX, "AI Agent", "自動執行", "#7c3aed", "#ffffff");
-            drawNode(rightX, shieldOn ? "系統安全" : "風險爆發!", shieldOn ? "僅放行綠點" : "紅點直闖!", shieldOn ? "#059669" : "#e11d48", "#ffffff");
+            drawNode(leftX, "AI Agent", "送出動作", "#7c3aed");
+            drawNode(rightX, shieldOn ? "系統安全" : "風險爆發!", shieldOn ? "只放行合法" : "紅點直闖!", shieldOn ? "#059669" : "#e11d48");
 
-            // Legend top-left
+            // Top caption
             ctx.fillStyle = "#5d536b";
-            ctx.font = "800 11px 'Noto Sans TC', sans-serif";
+            ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
             ctx.textAlign = "left";
-            ctx.fillText("綠點＝合法操作   紅點＝惡意／失控動作（即時動畫模擬）", 12, 20);
-
-            activeRafs.push(requestAnimationFrame(runAgLoop));
+            ctx.fillText(statusCaption, 12, 21);
           };
-          activeRafs.push(requestAnimationFrame(runAgLoop));
+
+          let shieldFlash = 0;
+          const runBurstFrame = () => {
+            if (!agCanvas.isConnected) return;
+            const w = agCanvas.clientWidth || 520;
+            const h = agCanvas.clientHeight || 152;
+            if (agCanvas.width !== w || agCanvas.height !== h) { agCanvas.width = w; agCanvas.height = h; }
+            const midX = w * 0.5, rightX = w * 0.86, midY = h * 0.54;
+
+            shieldFlash = Math.max(0, shieldFlash - 0.045);
+            renderStaticFrame(w, h, shieldFlash);
+
+            let activeCount = 0;
+            for (const p of burstPackets) {
+              if (p.done) continue;
+              if (p.delay > 0) { p.delay -= 1; activeCount += 1; continue; }
+              activeCount += 1;
+              if (!p.bounced) {
+                p.x += p.speed;
+                if (shieldOn && p.isThreat && p.x >= 0.45) {
+                  p.bounced = true;
+                  p.vx = -0.011;
+                  p.vy = p.dir * 2.3;
+                  shieldFlash = 1;
+                  ripples.push({ x: midX - 24, y: midY + p.yOff * 0.4, r: 5, col: "#059669", a: 0.95 });
+                } else if (p.x >= 0.82) {
+                  p.done = true;
+                  ripples.push({ x: rightX, y: midY, r: 8, col: p.isThreat ? "#f43f5e" : "#10b981", a: 0.95 });
+                }
+              } else {
+                p.x += p.vx;
+                p.yOff += p.vy;
+                p.alpha -= 0.045;
+                if (p.alpha <= 0) p.done = true;
+              }
+              if (!p.done) {
+                const px = p.x * w;
+                const py = midY + p.yOff * (p.bounced ? 1 : 0.4);
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.beginPath();
+                ctx.arc(px, py, p.isThreat ? 7.5 : 6, 0, Math.PI * 2);
+                ctx.fillStyle = p.isThreat ? "#f43f5e" : "#10b981";
+                ctx.fill();
+                ctx.strokeStyle = "#fff";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+
+            for (let i = ripples.length - 1; i >= 0; i--) {
+              const rp = ripples[i];
+              rp.r += 2.0;
+              rp.a -= 0.04;
+              if (rp.a <= 0) { ripples.splice(i, 1); continue; }
+              ctx.beginPath();
+              ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+              ctx.strokeStyle = rp.col;
+              ctx.globalAlpha = rp.a;
+              ctx.lineWidth = 2.6;
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+
+            if (activeCount > 0 || ripples.length > 0 || shieldFlash > 0) {
+              agRaf = requestAnimationFrame(runBurstFrame);
+              activeRafs.push(agRaf);
+            } else {
+              statusCaption = shieldOn
+                ? "[測試完畢] 攔截 2 筆紅點異常動作，放行 1 筆綠點合法請求（點畫布可重測）"
+                : "[測試完畢] 無防護！2 筆紅點惡意動作已直闖目標系統（快按上方開啟防護！）";
+              renderStaticFrame(w, h, 0);
+            }
+          };
+
+          const launchOneBurst = () => {
+            if (agRaf) cancelAnimationFrame(agRaf);
+            statusCaption = "單次模擬進行中：綠點＝合法請求、紅點＝異常／失控動作";
+            burstPackets = [
+              { x: 0.16, yOff: -10, isThreat: false, speed: 0.013, delay: 0, bounced: false, vx: 0, vy: 0, dir: -1, alpha: 1, done: false },
+              { x: 0.16, yOff: 0, isThreat: true, speed: 0.014, delay: 16, bounced: false, vx: 0, vy: 0, dir: -1, alpha: 1, done: false },
+              { x: 0.16, yOff: 11, isThreat: true, speed: 0.0135, delay: 32, bounced: false, vx: 0, vy: 0, dir: 1, alpha: 1, done: false },
+            ];
+            ripples = [];
+            shieldFlash = 0;
+            const con = $("ag-console-box");
+            if (con) { con.classList.remove("panel-pop"); void con.offsetWidth; con.classList.add("panel-pop"); }
+            agRaf = requestAnimationFrame(runBurstFrame);
+            activeRafs.push(agRaf);
+          };
+
+          // Initial crisp calm render (or single burst if triggered by user click!)
+          const w0 = agCanvas.clientWidth || 520;
+          const h0 = agCanvas.clientHeight || 152;
+          agCanvas.width = w0; agCanvas.height = h0;
+          renderStaticFrame(w0, h0, 0);
+          if (fireBurst) launchOneBurst();
+          agCanvas.addEventListener("click", launchOneBurst);
+          $("ag-fire-btn").addEventListener("click", launchOneBurst);
         }
 
-        $("ag-off-btn").addEventListener("click", () => { shieldOn = false; drawAG(); });
-        $("ag-on-btn").addEventListener("click", () => { shieldOn = true; fireConfetti(); drawAG(); });
+        $("ag-off-btn").addEventListener("click", () => { shieldOn = false; drawAG(true); });
+        $("ag-on-btn").addEventListener("click", () => { shieldOn = true; fireConfetti(); drawAG(true); });
       };
-      drawAG();
+      drawAG(false);
       if (slide.qa) mountQABlock($("ag-qa"), slide.qa, uid);
       return;
     }
@@ -3535,31 +3668,33 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
         </div>`;
 
-      const drawAP = () => {
+      const drawAP = (animate = false) => {
         const c = CASES[curCase];
         $("ap-chips").innerHTML = c.specs
           .map((sp) => `<button type="button" class="spec-chip ${onSpecs[sp.k] ? "on" : ""}" data-spk="${sp.k}">${esc(sp.label)}</button>`)
           .join("");
         $("ap-chips").querySelectorAll("[data-spk]").forEach((b) =>
-          b.addEventListener("click", () => { onSpecs[b.dataset.spk] = !onSpecs[b.dataset.spk]; drawAP(); }),
+          b.addEventListener("click", () => { onSpecs[b.dataset.spk] = !onSpecs[b.dataset.spk]; drawAP(true); }),
         );
         const active = c.specs.filter((sp) => onSpecs[sp.k]);
         const fullPrompt = [c.base, ...active.map((sp, i) => `${i + 1}. ${sp.add}`)].join("\n");
-        $("ap-preview").textContent = fullPrompt;
+        const prev = $("ap-preview");
+        prev.textContent = fullPrompt;
 
         const qEl = $("ap-quality");
-        qEl.className = active.length >= 3 ? "outcome-meter" : "outcome-meter warn";
+        qEl.className = `${active.length >= 3 ? "outcome-meter" : "outcome-meter warn"}${animate ? " panel-pop" : ""}`;
         qEl.innerHTML = `<strong style="color:${active.length >= 3 ? "#047857" : "#b91c1c"};">${esc(c.outputs[active.length])}</strong>`;
+        if (animate) { prev.classList.remove("panel-pop"); void prev.offsetWidth; prev.classList.add("panel-pop"); }
       };
 
       body.querySelectorAll("#ap-case-tabs .pill-btn").forEach((b) =>
         b.addEventListener("click", () => {
           curCase = b.dataset.apc;
           body.querySelectorAll("#ap-case-tabs .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
-          drawAP();
+          drawAP(true);
         }),
       );
-      drawAP();
+      drawAP(false);
       if (slide.qa) mountQABlock($("ap-qa"), slide.qa, uid);
       return;
     }
@@ -3691,7 +3826,10 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="pill-bar" id="op-presets">
           ${PRESETS.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-opi="${i}">${esc(p.label)}</button>`).join("")}
         </div>
-        <div class="pipe-track" id="op-track"></div>
+        <div class="pipe-wrap">
+          <div class="pipe-track" id="op-track"></div>
+          <div class="pipe-orb" id="op-orb"></div>
+        </div>
         <div class="split-2">
           <div class="w-card" style="justify-content:space-between;gap:10px;">
             <div>
@@ -3774,6 +3912,14 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         litStage = 0;
         drawPipe();
         const res = computePipe();
+        const orb = $("op-orb");
+        const stops = ["12%", "38%", "63%", "88%"];
+        const moveOrb = (idx, isEnd) => {
+          if (!orb) return;
+          orb.className = `pipe-orb show${isEnd ? (res.err ? " err" : " ok") : ""}`;
+          orb.style.left = stops[idx];
+        };
+        moveOrb(0, false);
         const logs = [
           `[1/4] 鍵盤 input() 永遠先讀成文字字串 "${curRaw}"`,
           useCast ? `[2/4] 通過 .strip() 去掉前後空白 → int() 轉型為整數 ${res.valInt}` : `[2/4] 警告！未經 int() 轉型，保留字串型態！`,
@@ -3785,12 +3931,17 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         let step = 0;
         const t = setInterval(() => {
           step += 1;
-          if (step > 3) { clearInterval(t); return; }
+          if (step > 3) {
+            clearInterval(t);
+            if (orb) setTimeout(() => orb.classList.remove("show"), 320);
+            return;
+          }
           litStage = step;
           drawPipe();
+          moveOrb(step, step === 3);
           $("op-log").classList.toggle("has-error", step === 3 && res.err);
           $("op-log").textContent = logs[step];
-        }, 480);
+        }, 420);
         activeIntervals.push(t);
       };
 
@@ -3984,7 +4135,10 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <div class="pill-bar" id="ts-ammo-bar">
                 ${AMMOS.map((a, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-tsi="${i}">${esc(a.label)}</button>`).join("")}
               </div>
-              <div class="pipe-track" id="ts-track" style="grid-template-columns:1fr auto 1fr auto 1fr;margin-top:8px;"></div>
+              <div class="pipe-wrap" style="margin-top:8px;">
+                <div class="pipe-track" id="ts-track" style="grid-template-columns:1fr auto 1fr auto 1fr;"></div>
+                <div class="pipe-orb" id="ts-orb"></div>
+              </div>
               <div class="console-box" id="ts-log" style="margin-top:10px;">點上方任一測試按鈕發射輸入，比較 eval() 與 try/except ValueError 的天壤之別！</div>
             </div>
             <div>${renderCodeStatic(`try:\n    nums = list(map(int, raw.split()))\n    print("總分：", sum(nums))\nexcept ValueError:\n    print("含有非整數內容，請重新輸入。")`)}</div>
@@ -4023,16 +4177,30 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
 
       const fireTS = () => {
         const a = AMMOS[curAmmo];
-        litPos = 0; drawTS();
+        const orb = $("ts-orb");
+        const stops = ["16%", "50%", "84%"];
+        const hitErr = !shieldMode;
+        const moveOrb = (idx) => {
+          if (!orb) return;
+          orb.className = `pipe-orb show${a.threat ? " err" : " ok"}`;
+          orb.style.left = stops[idx];
+        };
+        litPos = 0; drawTS(); moveOrb(0);
         let st = 0;
         const t = setInterval(() => {
           st += 1;
-          if (st > 2) { clearInterval(t); return; }
-          litPos = st; drawTS();
+          if (st > 2) {
+            clearInterval(t);
+            if (orb) setTimeout(() => orb.classList.remove("show"), 280);
+            return;
+          }
+          litPos = st; drawTS(); moveOrb(st);
           if (st === 2) {
+            if (orb && shieldMode) orb.className = "pipe-orb show ok";
             const con = $("ts-log");
-            con.classList.toggle("has-error", !shieldMode);
+            con.classList.toggle("has-error", hitErr);
             con.textContent = shieldMode ? a.safeMsg : a.dangerMsg;
+            con.classList.remove("panel-pop"); void con.offsetWidth; con.classList.add("panel-pop");
           }
         }, 360);
         activeIntervals.push(t);
@@ -4068,7 +4236,10 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="pill-bar" id="fm-tabs">
           ${Object.entries(RECIPES).map(([k, v], i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-fmk="${k}">${esc(v.label)}</button>`).join("")}
         </div>
-        <div class="pipe-track" id="fm-track" style="grid-template-columns:1fr auto 1.25fr auto 1fr auto 1.15fr;"></div>
+        <div class="pipe-wrap">
+          <div class="pipe-track" id="fm-track" style="grid-template-columns:1fr auto 1.25fr auto 1fr auto 1.15fr;"></div>
+          <div class="pipe-orb" id="fm-orb"></div>
+        </div>
         <div class="conveyor-belt" id="fm-belt"></div>
         <div class="split-2" style="margin-top:8px;">
           <div class="w-card" style="justify-content:space-between;gap:10px;">
@@ -4124,21 +4295,35 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const fireFM = () => {
         const r = RECIPES[recKey];
         const out = r.calc(inVal);
+        const orb = $("fm-orb");
+        const stops = ["11%", "37%", "63%", "88%"];
+        const moveOrb = (idx) => {
+          if (!orb) return;
+          const errCls = idx >= 2 && !useReturn ? " err" : idx >= 2 && useReturn ? " ok" : "";
+          orb.className = `pipe-orb show${errCls}`;
+          orb.style.left = stops[idx];
+        };
         $("fm-belt").classList.add("running");
-        stageStep = 0; drawFM();
+        stageStep = 0; drawFM(); moveOrb(0);
         let st = 0;
         const t = setInterval(() => {
           st += 1;
-          if (st > 3) { clearInterval(t); $("fm-belt").classList.remove("running"); return; }
-          stageStep = st; drawFM();
+          if (st > 3) {
+            clearInterval(t);
+            $("fm-belt").classList.remove("running");
+            if (orb) setTimeout(() => orb.classList.remove("show"), 320);
+            return;
+          }
+          stageStep = st; drawFM(); moveOrb(st);
           if (st === 3) {
             const con = $("fm-log");
             con.classList.toggle("has-error", !useReturn);
             con.textContent = useReturn
               ? `[成功接力] return 把 ${out} 交給變數 ans → 下游算出 ${r.next(out)}！`
               : `[NoneType 陷阱] 螢幕雖然印出了 ${out}，但沒寫 return 導致 ans = None → None + 10 立刻報 TypeError！`;
+            con.classList.remove("panel-pop"); void con.offsetWidth; con.classList.add("panel-pop");
           }
-        }, 420);
+        }, 400);
         activeIntervals.push(t);
       };
 
