@@ -1466,7 +1466,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             </div>
             <div class="split-even" id="cmu-cards-grid" style="gap:8px;">
               ${(C.CMU_CARDS || [])
-                .map((card) => `<div class="reveal-card"><div class="rc-tag">${esc(card.tag)}</div><div class="rc-q">${esc(card.q)}</div><div class="rc-hint">點擊翻開</div><div class="rc-body">${esc(card.body)}</div></div>`)
+                .map((card) => `<div class="reveal-card"><div class="rc-tag">${esc(card.tag)}</div><div class="rc-q">${esc(card.q)}</div><div class="rc-hint">點擊翻開</div><div class="rc-body">${card.body}</div></div>`)
                 .join("")}
             </div>
           </div>
@@ -2730,13 +2730,610 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       mountCodeDojo(body, slide);
       return;
     }
+
+    // 33. CREATOR COMPASS: 6 Indispensable Product-Building Pillars (Interactive "Turn One Off!" Simulator)
+    if (slide.layout === "creator-compass") {
+      const PILLARS = [
+        {
+          key: "think",
+          icon: "bulb",
+          tone: "amber",
+          title: "觀察與思考",
+          sub: "找到真正值得解的痛點",
+          fail: "沒有觀察思考：做出一個沒人想用、解決假問題的炫技玩具！",
+        },
+        {
+          key: "create",
+          icon: "spark",
+          tone: "pink",
+          title: "創意發想",
+          sub: "給作品獨特靈魂與趣味",
+          fail: "沒有創意發想：作品跟網路上千篇一律的公版完全一樣，毫無記憶點！",
+        },
+        {
+          key: "design",
+          icon: "layout",
+          tone: "sky",
+          title: "產品設計",
+          sub: "站在使用者角度規劃畫面與流程",
+          fail: "沒有產品設計：功能明明很強，但按鈕藏太深、流程混亂，沒人知道怎麼開始用！",
+        },
+        {
+          key: "logic",
+          icon: "code",
+          tone: "violet",
+          title: "邏輯與表達",
+          sub: "把模糊想法拆成明確步驟與規則",
+          fail: "沒有邏輯表達：說不清規則與先後順序，連給 AI 的指令都自相矛盾！",
+        },
+        {
+          key: "ai",
+          icon: "bot",
+          tone: "mint",
+          title: "AI 協作操作",
+          sub: "帶規格指揮 AI 加速與擴充",
+          fail: "少了 AI 協作：一個人從零手刻所有繁瑣細節，進度慢了十倍、靈感還沒實現就累了！",
+        },
+        {
+          key: "verify",
+          icon: "shield",
+          tone: "",
+          title: "驗證與把關",
+          sub: "測極端邊界、抓出沉默漏洞",
+          fail: "少了驗證把關：畫面超漂亮且完全不報錯，一上線卻偷偷算錯錢、洩漏資料或直接當機！",
+        },
+      ];
+      const onMap = Object.fromEntries(PILLARS.map((p) => [p.key, true]));
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13.8px;">試著點掉任何一塊拼圖，看看真實產品會發生什麼事！</strong>
+              <button type="button" class="btn btn-sm" id="cc-reset-all">全部點亮</button>
+            </div>
+            <div class="pillar-grid" id="cc-grid"></div>
+            <div class="outcome-meter" id="cc-outcome"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card violet" style="padding:13px 15px;">
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+                <span class="ico-badge violet">${DIAG.icon("compass")}</span>
+                <div class="card-h" style="margin:0;">程式只是工具之一，真正的主角是「能把點子變成作品的你」</div>
+              </div>
+              <p>這堂課不會一直催你背語法。我們會從<strong>好玩的作品體驗、生活觀察、紙上畫草圖與流程圖、產品設計、AI 協作操作、測試驗證</strong>一步步出發，再自然把程式碼當成手邊最順手的畫筆與積木！</p>
+            </div>
+            <div id="cc-qa" style="flex:1;"></div>
+          </div>
+        </div>`;
+
+      const drawCC = () => {
+        $("cc-grid").innerHTML = PILLARS.map((p) => {
+          const isOn = onMap[p.key];
+          return `<button type="button" class="pillar-tile ${isOn ? "" : "is-off"}" data-pk="${p.key}">
+            <div class="pillar-head">
+              <span class="ico-badge ${p.tone}">${DIAG.icon(p.icon)}</span>
+              <span class="pillar-state">${isOn ? "運作中" : "已抽離"}</span>
+            </div>
+            <div class="pillar-title">${esc(p.title)}</div>
+            <div class="pillar-desc">${esc(p.sub)}</div>
+          </button>`;
+        }).join("");
+
+        const missing = PILLARS.filter((p) => !onMap[p.key]);
+        const om = $("cc-outcome");
+        if (!missing.length) {
+          om.className = "outcome-meter";
+          om.innerHTML = `<div style="display:flex;align-items:center;gap:9px;">
+            <span class="ico-badge mint">${DIAG.icon("check")}</span>
+            <div>
+              <strong style="font-size:14px;color:#047857;">6 大能力完整連動：可上線、好用又安全的好作品！</strong>
+              <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">點點看上面任一張卡片「抽掉」那項能力，觀察缺一不可的真實後果。</div>
+            </div>
+          </div>`;
+        } else {
+          om.className = "outcome-meter warn";
+          om.innerHTML = `<div style="display:flex;align-items:flex-start;gap:9px;">
+            <span class="ico-badge">${DIAG.icon("warn")}</span>
+            <div>
+              <strong style="font-size:14px;color:#b91c1c;">系統缺口警報（目前缺少 ${missing.length} 項關鍵力）：</strong>
+              <ul style="margin:4px 0 0 18px;padding:0;font-size:12.5px;color:var(--ink);font-weight:700;">
+                ${missing.map((m) => `<li>${esc(m.fail)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>`;
+        }
+
+        $("cc-grid").querySelectorAll("[data-pk]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            onMap[btn.dataset.pk] = !onMap[btn.dataset.pk];
+            drawCC();
+          }),
+        );
+      };
+      $("cc-reset-all").addEventListener("click", () => {
+        PILLARS.forEach((p) => { onMap[p.key] = true; });
+        drawCC();
+      });
+      drawCC();
+      if (slide.qa) mountQABlock($("cc-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 34. AGENT GUARDRAILS & ENGINEERING CHALLENGES (Inspired by Katelyn Lesse / AI Agent Era Short)
+    if (slide.layout === "agent-guardrails") {
+      const MODES = [
+        {
+          id: "sandbox",
+          icon: "shield",
+          tone: "sky",
+          title: "安全沙盒隔離",
+          sub: "防止單一失誤擴散",
+          question: "當一個 AI 代理讀到網頁上的惡意文字，沒有沙盒會發生什麼事？",
+          offLabel: "危險：無隔離直接互通",
+          onLabel: "安全：獨立沙盒攔截",
+          offLog: "[擴散警告] Agent A 誤信惡意網頁指令 → 寫入共用記憶 → Agent B 被感染並外洩使用者檔案！",
+          onLog: "[沙盒防禦成功] Agent A 被鎖在獨立執行盒內，無法改動共用記憶與外部檔案，災害半徑 = 0！",
+          takeaway: "AI 寫程式越快，越需要懂「邊界與隔離」的人來設計安全範圍。",
+        },
+        {
+          id: "auth",
+          icon: "lock",
+          tone: "violet",
+          title: "身份與權限邊界",
+          sub: "誰准許它做這件事？",
+          question: "讓 AI 代表你連續工作一週，哪些動作可以自動放行、哪些必須先問人類？",
+          offLabel: "危險：交出最高管理員鑰匙",
+          onLabel: "安全：分級授權 ＋ 關鍵確認",
+          offLog: "[權限越界] AI 為了「快速清出硬碟空間」，未經確認就刪除了整包期末專題資料夾！",
+          onLog: "[分級授權生效] 查詢與草稿自動放行；刪除、寄信與付款操作自動暫停並跳出人類確認視窗！",
+          takeaway: "產品設計不只是畫畫面，更要設計「人類信任與授權的邊界」。",
+        },
+        {
+          id: "state",
+          icon: "pause",
+          tone: "amber",
+          title: "記憶暫存與接力",
+          sub: "暫停不失憶、醒來能續跑",
+          question: "AI 任務常需等工具或人類回覆好幾小時，如何不浪費資源又不忘記進度？",
+          offLabel: "未設計狀態：斷線就從頭重來",
+          onLabel: "狀態快照：暫停釋放資源 → 無縫接力",
+          offLog: "[進度歸零] 等待使用者回覆 2 小時後連線逾時，前面分析的 80 份資料全部遺失重算！",
+          onLog: "[狀態接力成功] 等待時把進度變數存成快照並釋放算力，收到回覆瞬間從第 81 步接著跑！",
+          takeaway: "這背後正是「變數、資料結構與檔案存檔」最真實的系統價值！",
+        },
+        {
+          id: "kill",
+          icon: "power",
+          tone: "",
+          title: "審計紀錄與緊急煞車",
+          sub: "看得見原因、一鍵停得住",
+          question: "當 AI 好心想達成目標卻陷入瘋狂重試迴圈，怎麼立刻發現並剎車？",
+          offLabel: "無紀錄、無煞車：狂刷 5,000 次 API",
+          onLabel: "不可竄改紀錄 ＋ 一鍵全域煞車！",
+          offLog: "[失控警報] AI 為了完成任務，1 分鐘內重複呼叫外部服務 5,000 次且帳單爆表，無人知曉原因！",
+          onLog: "[煞車啟動成功] 系統偵測異常迴圈 → 一鍵撤銷權限停機 → 從不可竄改操作紀錄 10 秒查出根因！",
+          takeaway: "「驗證大於實作」：未來最珍貴的能力，是設計測試、驗證層與安全機制。",
+        },
+      ];
+      let activeM = 0;
+      let shieldOn = true;
+
+      body.innerHTML = `
+        <div class="guard-tabs" id="ag-tabs"></div>
+        <div class="split-2">
+          <div class="w-card" id="ag-sim-card" style="justify-content:space-between;gap:12px;"></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card mint" style="padding:12px 14px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+                <span class="ico-badge mint">${DIAG.icon("check")}</span>
+                <div class="card-h" style="margin:0;">核心洞察：重點正從「背語法」轉向「系統設計 × 驗證把關」</div>
+              </div>
+              <p>AI 團隊自己也大量請 AI 寫底層程式碼，但人類工程師絕不盲信——他們把心力花在<strong>建立自動化測試、驗證條件、隔離沙盒、權限規則與觀察系統行為</strong>！</p>
+            </div>
+            <div id="ag-qa" style="flex:1;"></div>
+          </div>
+        </div>`;
+
+      const drawAG = () => {
+        $("ag-tabs").innerHTML = MODES.map(
+          (m, i) => `<button type="button" class="guard-tab ${i === activeM ? "active" : ""}" data-agi="${i}">
+            <span class="ico-badge ${m.tone}">${DIAG.icon(m.icon)}</span>
+            <div><strong>${esc(m.title)}</strong><small>${esc(m.sub)}</small></div>
+          </button>`,
+        ).join("");
+        $("ag-tabs").querySelectorAll("[data-agi]").forEach((b) =>
+          b.addEventListener("click", () => { activeM = Number(b.dataset.agi); shieldOn = false; drawAG(); }),
+        );
+
+        const m = MODES[activeM];
+        $("ag-sim-card").innerHTML = `
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span class="role-chip ${shieldOn ? "handout" : "student"}">${esc(shieldOn ? m.onLabel : m.offLabel)}</span>
+              <div class="btn-row" style="margin:0;">
+                <button type="button" class="btn btn-sm ${!shieldOn ? "btn-primary" : ""}" id="ag-off-btn">模擬未防護</button>
+                <button type="button" class="btn btn-sm ${shieldOn ? "btn-mint" : ""}" id="ag-on-btn">${m.id === "kill" ? "啟動緊急煞車" : "開啟防護設計"}</button>
+              </div>
+            </div>
+            <div class="card-h" style="margin-top:10px;font-size:15.5px;">${esc(m.question)}</div>
+            <div class="visual-stage" style="margin:10px 0;min-height:112px;background:${shieldOn ? "linear-gradient(135deg,#ecfdf5,#eff8ff)" : "linear-gradient(135deg,#fff0ed,#fdecf4)"};border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};">
+              <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+                <div class="flow-node start">AI Agent 任務</div>
+                <span style="font-weight:900;color:var(--muted);">→</span>
+                <div class="flow-node ${shieldOn ? "lit" : "diamond"}">${esc(shieldOn ? m.title + " 已就位" : "無防護直通！")}</div>
+                <span style="font-weight:900;color:var(--muted);">→</span>
+                <div class="flow-node" style="border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};color:${shieldOn ? "#047857" : "#b91c1c"};">${shieldOn ? "安全可控" : "風險爆發"}</div>
+              </div>
+            </div>
+            <div class="console-box ${shieldOn ? "" : "has-error"}" style="margin-top:0;">${esc(shieldOn ? m.onLog : m.offLog)}</div>
+          </div>
+          <div style="padding:9px 12px;border-radius:10px;background:var(--violet-soft);font-size:12.8px;font-weight:800;color:var(--violet);">關鍵收穫：${esc(m.takeaway)}</div>`;
+
+        $("ag-off-btn").addEventListener("click", () => { shieldOn = false; drawAG(); });
+        $("ag-on-btn").addEventListener("click", () => { shieldOn = true; fireConfetti(); drawAG(); });
+      };
+      drawAG();
+      if (slide.qa) mountQABlock($("ag-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 35. PAPER SKETCHING & INTERACTIVE FLOWCHART STUDIO (Paper First + Live On-Screen Signal Runner!)
+    if (slide.layout === "paper-sketch-studio") {
+      const SCENARIOS = {
+        drink: {
+          label: "自動點飲料機",
+          start: "開始：客人點選飲料",
+          input: "輸入：讀取金額與冰塊甜度",
+          cond: "餘額 >= 飲料價格？",
+          yes: "扣款並出杯 ＋ 找零",
+          no: "顯示「餘額不足，請加值」",
+          end: "結束：感謝光臨",
+        },
+        gate: {
+          label: "校園智慧門禁",
+          start: "開始：感應學生證",
+          input: "輸入：讀取卡號與現在時間",
+          cond: "卡號有效 且 在開放時段？",
+          yes: "亮綠燈開門 ＋ 寫入進場紀錄",
+          no: "亮紅燈拒絕 ＋ 通知警衛室",
+          end: "結束：等待下一位",
+        },
+        study: {
+          label: "考前防爆肝提醒",
+          start: "開始：啟動讀書排程",
+          input: "輸入：剩餘天數與總時數",
+          cond: "每日時數 > 8 小時？",
+          yes: "跳出防爆肝紅牌 ＋ 建議刪次要科",
+          no: "產出清爽每日進度表",
+          end: "結束：開始專注計時",
+        },
+      };
+      let curSc = "drink";
+      let condVal = true;
+      const checkSpec = slide.paperCheck || {
+        id: "fill_paper_sketch",
+        title: "紙筆草圖與流程圖完成檢核",
+        items: [
+          "我已拿出白紙與筆，畫出 1 個我想做的小工具／App 畫面草圖",
+          "我用「圓角框」標示起點與終點，用「長方形」寫出主要動作",
+          "我用「菱形」畫出至少 1 個「如果……會怎樣？」的是非岔路",
+          "我檢查了每條箭頭都有明確出口，不會卡在死路裡",
+        ],
+      };
+      const savedChecks = state.fills[checkSpec.id]?.answers || {};
+
+      body.innerHTML = `
+        <div class="concept-svg-wrap">${DIAG.render("flowchart-symbols")}</div>
+        <div class="split-2">
+          <div class="w-card peach" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+                <span class="ico-badge">${DIAG.icon("pen")}</span>
+                <div class="card-h" style="margin:0;">動手畫在紙上！真正的高手寫程式前都先用「紙和筆」</div>
+              </div>
+              <p style="margin-bottom:8px;">大腦在空白紙上畫畫時最自由！拿出一張紙，花 3 分鐘畫出你腦中的小作品：<strong>① 畫 3 個畫面方框（產品草圖） → ② 用上面 4 種符號畫出流程圖 → ③ 刻意畫出一條「如果使用者亂按怎麼辦？」的防呆岔路！</strong></p>
+              <div class="paper-checklist" id="ps-checklist"></div>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:var(--mint);" id="ps-check-status">在紙上畫完後，把上面完成項目打勾即可自動記錄進雲端！</div>
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+                <span class="ico-badge violet">${DIAG.icon("flow")}</span>
+                <div class="card-h" style="margin:0;">電腦互動流程跑軌模擬（觀察菱形岔路如何分流！）</div>
+              </div>
+              <div class="pill-bar" id="ps-sc-tabs">
+                ${Object.entries(SCENARIOS).map(([k, v], i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-sc="${k}">${esc(v.label)}</button>`).join("")}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <span style="font-size:12.5px;font-weight:800;">設定菱形條件結果：</span>
+                <button type="button" class="btn btn-sm btn-mint" id="ps-cond-btn">目前：成立 (Yes / True)</button>
+                <button type="button" class="btn btn-sm btn-primary" id="ps-run-btn">模擬流程跑一次</button>
+              </div>
+              <div id="ps-flow-stage" style="display:flex;flex-direction:column;gap:7px;"></div>
+            </div>
+          </div>
+        </div>`;
+
+      const drawChecklist = () => {
+        $("ps-checklist").innerHTML = checkSpec.items
+          .map((txt, i) => {
+            const on = Boolean(savedChecks[`p${i}`]);
+            return `<label class="paper-check-item ${on ? "checked" : ""}">
+              <input type="checkbox" data-pci="${i}" ${on ? "checked" : ""} />
+              <span>${esc(txt)}</span>
+            </label>`;
+          })
+          .join("");
+        const doneN = checkSpec.items.filter((_, i) => Boolean(savedChecks[`p${i}`])).length;
+        $("ps-check-status").textContent =
+          doneN === checkSpec.items.length
+            ? "太棒了！紙上構思與流程圖全部完成，已自動同步雲端！"
+            : `紙上構思進度：${doneN} / ${checkSpec.items.length}（全部勾選即完成本關）`;
+        $("ps-checklist").querySelectorAll("input[type=checkbox]").forEach((cb) =>
+          cb.addEventListener("change", () => {
+            savedChecks[`p${cb.dataset.pci}`] = cb.checked;
+            const n = checkSpec.items.filter((_, i) => Boolean(savedChecks[`p${i}`])).length;
+            recordFill(checkSpec.id, uid, checkSpec.title, { ...savedChecks }, n === checkSpec.items.length, `${n}/${checkSpec.items.length}`);
+            drawChecklist();
+          }),
+        );
+      };
+
+      const drawFlow = (litStep = -1) => {
+        const s = SCENARIOS[curSc];
+        $("ps-cond-btn").textContent = condVal ? "目前：成立 (Yes / True)" : "目前：不成立 (No / False)";
+        $("ps-cond-btn").className = `btn btn-sm ${condVal ? "btn-mint" : ""}`;
+        $("ps-flow-stage").innerHTML = `
+          <div class="flow-node start ${litStep === 0 ? "lit" : ""}">${esc(s.start)}</div>
+          <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
+          <div class="flow-node ${litStep === 1 ? "lit" : ""}">${esc(s.input)}</div>
+          <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
+          <div class="flow-node diamond ${litStep === 2 ? "lit" : ""}">菱形判斷：${esc(s.cond)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="flow-node ${litStep === 3 && condVal ? "lit" : ""}" style="opacity:${condVal || litStep < 3 ? 1 : 0.45};"><small style="display:block;color:var(--mint);">Yes (成立)</small>${esc(s.yes)}</div>
+            <div class="flow-node ${litStep === 3 && !condVal ? "lit" : ""}" style="opacity:${!condVal || litStep < 3 ? 1 : 0.45};"><small style="display:block;color:var(--coral);">No (不成立)</small>${esc(s.no)}</div>
+          </div>
+          <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
+          <div class="flow-node start ${litStep === 4 ? "lit" : ""}">${esc(s.end)}</div>`;
+      };
+
+      body.querySelectorAll("#ps-sc-tabs .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          curSc = b.dataset.sc;
+          body.querySelectorAll("#ps-sc-tabs .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          drawFlow(-1);
+        }),
+      );
+      $("ps-cond-btn").addEventListener("click", () => { condVal = !condVal; drawFlow(-1); });
+      $("ps-run-btn").addEventListener("click", () => {
+        let step = 0;
+        drawFlow(0);
+        const timer = setInterval(() => {
+          step += 1;
+          if (step > 4) { clearInterval(timer); return; }
+          drawFlow(step);
+        }, 420);
+        activeIntervals.push(timer);
+      });
+
+      drawChecklist();
+      drawFlow(-1);
+      return;
+    }
+
+    // 36. INTERACTIVE AI PROMPT WORKBENCH (Weak Prompt vs Spec-Driven Product Prompt!)
+    if (slide.layout === "ai-prompt-lab") {
+      const CASES = {
+        club: {
+          label: "校園選社推薦小工具",
+          base: "幫我寫一個推薦高中社團的程式。",
+          specs: [
+            { k: "user", label: "+ 使用者與場景", add: "對象是剛入學的高一新生，希望 30 秒內回答 3 個問題就能得到適合的社團建議。" },
+            { k: "io", label: "+ 輸入與輸出格式", add: "輸入為興趣類型、每週可投入小時數、偏好室內或戶外；輸出要包含「推薦社團名稱、推薦理由、每週時間提醒」。" },
+            { k: "guard", label: "+ 邊界與防呆條件", add: "若時間輸入負數或超過 20 小時，要先友善攔截提醒，不能直接亂推薦。" },
+            { k: "verify", label: "+ 先提問並附測試案例", add: "請先列出 3 組極端測試案例與預期結果，並用簡單易懂的結構撰寫，讓我能逐行看懂與驗證。" },
+          ],
+          outputs: [
+            "AI 回覆品質（25 分）：給你一段 120 行看不懂的雜亂程式碼，沒問你的需求、沒防呆，輸入負數照樣印出奇怪結果。",
+            "AI 回覆品質（50 分）：開始符合高一情境了，但輸出格式不統一，每次問都跑出不一樣的排版。",
+            "AI 回覆品質（75 分）：輸入輸出非常清楚，但還沒防呆——遇到極端輸入依然會出沉默 Bug！",
+            "AI 回覆品質（90 分）：結構清楚且有防呆檢查，只差自動化測試案例幫你快速驗收。",
+            "AI 回覆品質（100 分 · 架構師等級）：規格精準、防呆完整、附帶 3 組邊界測資，你一眼就能看懂並完全掌控作品！",
+          ],
+        },
+        trip: {
+          label: "畢旅分帳小幫手",
+          base: "幫我寫一個分帳計算機。",
+          specs: [
+            { k: "user", label: "+ 使用者與場景", add: "給 4～8 位高中生出遊時快速平分餐費與車費使用。" },
+            { k: "io", label: "+ 輸入與輸出格式", add: "輸入總金額、服務費百分比與人數；輸出每人應付整數金額與「剩餘零頭幾元」。" },
+            { k: "guard", label: "+ 邊界與防呆條件", add: "人數為 0 或負數要報錯提醒，且必須驗證「每人金額×人數＋零頭 == 總金額」，拒絕浮點數誤差。" },
+            { k: "verify", label: "+ 先提問並附測試案例", add: "請提供 1000 元 3 人平分、0 人與帶空白字串的測試案例讓我親手驗證。" },
+          ],
+          outputs: [
+            "AI 回覆品質（25 分）：直接做 total / people，結果 1000 / 3 印出 333.3333333333333，輸 0 人直接紅字當機！",
+            "AI 回覆品質（50 分）：文字變親切了，但還是沒解決零頭蒸發與除以零當機問題。",
+            "AI 回覆品質（75 分）：懂得用 // 與 % 拆零頭了，但遇到奇怪輸入仍會崩潰。",
+            "AI 回覆品質（90 分）：防呆與金額驗證都到位，只剩你自己補上極端測資檢查。",
+            "AI 回覆品質（100 分 · 架構師等級）：精準處理零頭、守住除以零與髒資料，附帶可重現測試案例！",
+          ],
+        },
+      };
+      let curCase = "club";
+      const onSpecs = { user: false, io: false, guard: false, verify: false };
+
+      body.innerHTML = `
+        <div class="pill-bar" id="ap-case-tabs">
+          ${Object.entries(CASES).map(([k, v], i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-apc="${k}">${esc(v.label)}</button>`).join("")}
+        </div>
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <span class="ico-badge sky">${DIAG.icon("bot")}</span>
+                <div class="card-h" style="margin:0;">點選下方「規格膠囊」，看指令如何從隨便問升級成專業協作！</div>
+              </div>
+              <div class="spec-chips" id="ap-chips"></div>
+              <div style="font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px;">即時組裝好的 AI 協作指令（Prompt）：</div>
+              <div class="prompt-preview-card" id="ap-preview"></div>
+            </div>
+            <div class="outcome-meter" id="ap-quality"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card peach" style="padding:12px 14px;">
+              <div class="card-h">AI 協作 4 個心法（不是把問題丟包給 AI！）</div>
+              <p><strong>1. 先說清對象與目標</strong> → <strong>2. 明確規定輸入／輸出</strong> → <strong>3. 主動要求防呆邊界</strong> → <strong>4. 請 AI 附測試案例，由你親手驗證</strong>！</p>
+            </div>
+            <div id="ap-qa" style="flex:1;"></div>
+          </div>
+        </div>`;
+
+      const drawAP = () => {
+        const c = CASES[curCase];
+        $("ap-chips").innerHTML = c.specs
+          .map((sp) => `<button type="button" class="spec-chip ${onSpecs[sp.k] ? "on" : ""}" data-spk="${sp.k}">${esc(sp.label)}</button>`)
+          .join("");
+        $("ap-chips").querySelectorAll("[data-spk]").forEach((b) =>
+          b.addEventListener("click", () => { onSpecs[b.dataset.spk] = !onSpecs[b.dataset.spk]; drawAP(); }),
+        );
+        const active = c.specs.filter((sp) => onSpecs[sp.k]);
+        const fullPrompt = [c.base, ...active.map((sp, i) => `${i + 1}. ${sp.add}`)].join("\n");
+        $("ap-preview").textContent = fullPrompt;
+
+        const qEl = $("ap-quality");
+        qEl.className = active.length >= 3 ? "outcome-meter" : "outcome-meter warn";
+        qEl.innerHTML = `<strong style="font-size:13.2px;color:${active.length >= 3 ? "#047857" : "#b91c1c"};">${esc(c.outputs[active.length])}</strong>`;
+      };
+
+      body.querySelectorAll("#ap-case-tabs .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          curCase = b.dataset.apc;
+          body.querySelectorAll("#ap-case-tabs .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          drawAP();
+        }),
+      );
+      drawAP();
+      if (slide.qa) mountQABlock($("ap-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 37. PROGRESSIVE MICRO-TYPING SANDBOX (Predict -> Type Yourself -> Run -> Verify!)
+    if (slide.layout === "micro-code-pad") {
+      const m = slide.micro;
+      if (!m) return;
+      const rec = state.labs[m.id] || {};
+      const passed = Boolean(rec.passed);
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card violet" style="padding:13px 15px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="ico-badge violet">${DIAG.icon("terminal")}</span>
+                <div class="card-h" style="margin:0;">Step 1 · 認知預測（動手敲之前先猜猜看！）</div>
+              </div>
+              <p style="margin:4px 0 6px;font-weight:700;">${m.predictQ}</p>
+              <div class="predict-bar" id="mc-predict-bar">
+                ${(m.predictOpts || []).map((o, i) => `<button type="button" class="predict-pill" data-pi="${i}">${esc(o)}</button>`).join("")}
+              </div>
+              <div id="mc-predict-fb" style="margin-top:7px;font-size:12.5px;font-weight:800;color:var(--violet);"></div>
+            </div>
+            <div class="w-card peach" style="padding:13px 15px;flex:1;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div class="card-h" style="margin:0;">Step 2 · 換你親手敲這幾行！</div>
+                <span class="role-chip ${passed ? "handout" : "student"}" id="mc-badge">${passed ? "已完成手打練習" : "等你親手執行"}</span>
+              </div>
+              <p style="margin:6px 0 8px;">${m.mission}</p>
+              ${m.exampleCode ? `<details style="margin-top:4px;"><summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--sky);">卡關了嗎？點這裡偷看寫法範例（建議先自己打看看！）</summary><div style="margin-top:6px;">${renderCodeStatic(m.exampleCode)}</div></details>` : ""}
+              ${slide.image ? `<div class="photo-card" style="margin-top:auto;"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:105px;" /></div>` : ""}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;">
+            <textarea class="code-input" id="mc-cm-ta"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="mc-run-btn">執行我寫的程式碼</button>
+              <button type="button" class="btn btn-sm" id="mc-reset-btn">重設練習框</button>
+              <button type="button" class="btn btn-sm btn-amber" id="mc-sol-btn" style="${teacherMode ? "" : "display:none;"}">講師填入示範</button>
+            </div>
+            <div class="console-box" id="mc-console" style="min-height:110px;">在上方親自輸入程式碼，按下「執行我寫的程式碼」立刻看電腦回應！</div>
+          </div>
+        </div>`;
+
+      body.querySelectorAll("#mc-predict-bar .predict-pill").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.pi);
+          const ok = i === m.predictCorrect;
+          body.querySelectorAll("#mc-predict-bar .predict-pill").forEach((b, idx) => {
+            b.classList.remove("picked", "right", "wrong");
+            if (idx === i) b.classList.add(ok ? "right" : "wrong");
+            if (ok && idx === m.predictCorrect) b.classList.add("right");
+          });
+          $("mc-predict-fb").style.color = ok ? "var(--mint)" : "var(--coral)";
+          $("mc-predict-fb").textContent = ok
+            ? `猜對了！${m.predictExplain || "現在到右邊親手敲一次驗證你的想法！"}`
+            : `差一點點！別急，現在到右邊親手敲出來跑跑看，答案立刻揭曉！`;
+        }),
+      );
+
+      const ed = mountCodeMirror($("mc-cm-ta"), rec.code || m.starter || "", (val) => {
+        state.labs[m.id] = { ...(state.labs[m.id] || {}), unitId: uid, title: m.title, code: val, updatedAt: Date.now() };
+        persistState(false);
+      });
+      $("mc-reset-btn").addEventListener("click", () => ed.set(m.starter || ""));
+      $("mc-sol-btn").addEventListener("click", () => { if (m.exampleCode) ed.set(m.exampleCode); });
+
+      $("mc-run-btn").addEventListener("click", async () => {
+        const btn = $("mc-run-btn");
+        const con = $("mc-console");
+        const code = ed.get();
+        btn.disabled = true;
+        btn.textContent = "執行中…";
+        con.classList.remove("has-error");
+        try {
+          const res = await runPythonScript(code);
+          if (res.error) {
+            con.classList.add("has-error");
+            con.textContent = friendlyPyError(res.error);
+            recordLab(m.id, uid, m.title, code, false);
+          } else {
+            const outText = res.stdout.trim();
+            // Gentle check: student typed meaningful code (changed starter or has required tokens) and produced output
+            const reqTokens = m.mustContain || [];
+            const missingTok = reqTokens.filter((tk) => !code.includes(tk));
+            const hasOut = m.requireOutput === false ? true : outText.length > 0;
+            const ok = hasOut && missingTok.length === 0 && code.trim().length > 8;
+            con.textContent =
+              (outText ? `你的程式輸出：\n${outText}\n\n` : "（程式執行成功，但沒有使用 print() 印出內容）\n\n") +
+              (ok
+                ? "[完成] 親手敲出來並成功執行！紀錄已自動存進雲端！"
+                : missingTok.length
+                  ? `提示：試著在你的程式裡用到 ${missingTok.join("、")} 再執行一次喔！`
+                  : "提示：試著加上 print(...) 讓電腦把結果印出來給你看看！");
+            recordLab(m.id, uid, m.title, code, ok);
+            if (ok) {
+              $("mc-badge").className = "role-chip handout";
+              $("mc-badge").textContent = "已完成手打練習";
+            }
+          }
+        } catch (err) {
+          con.classList.add("has-error");
+          con.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "執行我寫的程式碼";
+        }
+      });
+      return;
+    }
   }
 
   // ===== Sidebar & Progress Tracking =====
   function slideCategory(s) {
-    if (s.layout === "fill-lab" || s.fill || s.qa || s.layout === "capstone-blueprint" || s.layout === "attack-reflect") return "fillqa";
+    if (["fill-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
-    if (["music-synth", "magic-studio", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
+    if (["music-synth", "magic-studio", "micro-code-pad", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
     return "concept";
   }
 
@@ -2746,6 +3343,12 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     }
     if (s.layout === "code-dojo" && Array.isArray(s.drillIds)) {
       return s.drillIds.length > 0 && s.drillIds.every((id) => state.labs[id]?.passed);
+    }
+    if (s.layout === "micro-code-pad" && s.micro?.id) {
+      return Boolean(state.labs[s.micro.id]?.passed);
+    }
+    if (s.layout === "paper-sketch-studio" && s.paperCheck?.id) {
+      return Boolean(state.fills[s.paperCheck.id]?.passed);
     }
     if (s.layout === "bebras") {
       const ids = s.bebrasIds || (s.bebrasId ? [s.bebrasId] : []);

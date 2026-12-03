@@ -276,7 +276,7 @@
           <span class="lp-brand-mark">PY</span>
           <span class="lp-brand-text">
             <strong>Telearn 得能教育</strong>
-            <small>運算思維 × Python × AI 學院</small>
+            <small>從點子到作品 · 數位創造者與 AI 工坊</small>
           </span>
         </a>
         <nav class="lp-nav" aria-label="主導覽">

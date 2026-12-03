@@ -53,6 +53,7 @@
       if (s.checkId) checks.add(s.checkId);
       if (s.bugKey) checks.add(`bug_${s.bugKey}`);
       if (s.fill && s.fill.id) fills.add(s.fill.id);
+      if (s.paperCheck && s.paperCheck.id) fills.add(s.paperCheck.id);
       if (Array.isArray(s.fills)) {
         for (const f of s.fills) if (f && f.id) fills.add(f.id);
       }
@@ -65,6 +66,7 @@
         for (const id of s.bebrasIds) bebras.add(id);
       }
       if (s.labId) labs.add(s.labId);
+      if (s.micro && s.micro.id) labs.add(s.micro.id);
       if (Array.isArray(s.drillIds)) {
         for (const id of s.drillIds) labs.add(id);
       }

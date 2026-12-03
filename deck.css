@@ -466,3 +466,243 @@ body.present-mode .deck-slide-card {
     padding: 16px 16px;
   }
 }
+
+
+/* ===== Vector Icons & New Interactive Creator / AI / Paper-Sketch / Micro-Typing Widgets ===== */
+.v-ico {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ico-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.ico-badge.sky { background: var(--sky-soft); color: var(--sky); }
+.ico-badge.violet { background: var(--violet-soft); color: var(--violet); }
+.ico-badge.mint { background: var(--mint-soft); color: var(--mint); }
+.ico-badge.amber { background: var(--amber-soft); color: var(--amber); }
+.ico-badge.pink { background: var(--pink-soft); color: var(--pink); }
+
+/* 1. Creator 6-Pillar Interactive Bento Grid */
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pillar-tile {
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: 15px;
+  border: 2px solid var(--line-strong);
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.16s;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: inherit;
+}
+.pillar-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--violet);
+  box-shadow: var(--shadow-sm);
+}
+.pillar-tile.is-off {
+  background: #fff4f5;
+  border-color: var(--coral);
+  border-style: dashed;
+  opacity: 0.78;
+}
+.pillar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pillar-state {
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+.pillar-tile.is-off .pillar-state {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.pillar-title {
+  font-size: 13.8px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.pillar-desc {
+  font-size: 11.8px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+.outcome-meter {
+  padding: 13px 15px;
+  border-radius: 15px;
+  border: 2px solid var(--mint);
+  background: linear-gradient(135deg, #ecfdf5, #f5f3ff);
+  transition: all 0.2s;
+}
+.outcome-meter.warn {
+  border-color: var(--coral);
+  background: linear-gradient(135deg, #fff1f0, #fff8eb);
+}
+
+/* 2. Agent Systems & Guardrails Bento (Inspired by Anthropic / AI Agent Engineering) */
+.guard-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.guard-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line-strong);
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.guard-tab:hover { border-color: var(--violet); }
+.guard-tab.active {
+  background: linear-gradient(135deg, #fff1ec, #f2ecfe);
+  border-color: var(--coral);
+  box-shadow: 0 5px 14px rgba(244, 93, 72, 0.14);
+}
+.guard-tab strong { display: block; font-size: 12.8px; color: var(--ink); }
+.guard-tab small { display: block; font-size: 10.8px; color: var(--muted); font-weight: 700; }
+
+/* 3. Paper Sketching & Flowchart Builder */
+.paper-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.paper-check-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.14s;
+}
+.paper-check-item.checked {
+  border-color: var(--mint);
+  background: var(--mint-soft);
+  color: #047857;
+}
+.paper-check-item input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--mint);
+}
+.flow-node {
+  padding: 8px 13px;
+  border-radius: 12px;
+  border: 2px solid var(--line-strong);
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: center;
+  transition: all 0.2s;
+}
+.flow-node.start { border-radius: 999px; background: var(--coral-soft); border-color: var(--coral); color: var(--coral); }
+.flow-node.diamond { background: var(--violet-soft); border-color: var(--violet); color: var(--violet); }
+.flow-node.lit {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28);
+  border-color: var(--mint);
+  background: var(--mint-soft);
+  color: #047857;
+}
+
+/* 4. Interactive AI Prompt Spec Builder */
+.spec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.spec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.spec-chip.on {
+  background: var(--grad-fresh);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+.prompt-preview-card {
+  background: #201e30;
+  color: #f7f4ff;
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 12.4px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* 5. Progressive Micro-Typing Sandbox (Predict -> Type -> Run -> Verify) */
+.predict-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.predict-pill {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 12.2px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.predict-pill.picked { border-color: var(--violet); background: var(--violet-soft); color: var(--violet); }
+.predict-pill.right { border-color: var(--mint); background: var(--mint-soft); color: var(--mint); }
+.predict-pill.wrong { border-color: var(--coral); background: var(--coral-soft); color: var(--coral); }
+
+@media (max-width: 980px) {
+  .pillar-grid,
+  .guard-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

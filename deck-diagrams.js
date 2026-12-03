@@ -1,6 +1,25 @@
-// Crisp Sunlit Inline SVG Concept Diagrams for Telearn Interactive Slide Deck (Zero Emoji)
+// Crisp Sunlit Inline SVG Icons & Concept Diagrams for Telearn Creator Studio (Zero Emoji)
 (function (global) {
   "use strict";
+
+  // Clean Lucide-style geometric vector icons (24x24 viewBox) for interactive slides
+  const ICONS = {
+    bulb: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>`,
+    spark: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>`,
+    layout: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>`,
+    code: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+    bot: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 2v6"/><circle cx="9" cy="14" r="1.4" fill="currentColor"/><circle cx="15" cy="14" r="1.4" fill="currentColor"/><path d="M9 17.5h6"/></svg>`,
+    shield: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`,
+    lock: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+    pause: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="10" y1="9" x2="10" y2="15"/><line x1="14" y1="9" x2="14" y2="15"/></svg>`,
+    power: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>`,
+    pen: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="1.5"/></svg>`,
+    flow: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="2"/><polygon points="17,3 22,7 17,11 12,7"/><rect x="13" y="16" width="8" height="5" rx="2"/><path d="M10 5.5h2"/><path d="M17 11v5"/></svg>`,
+    compass: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    warn: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    terminal: `<svg viewBox="0 0 24 24" class="v-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
+  };
 
   const DIAGRAMS = {
     "ipo-flow": `
@@ -36,6 +55,37 @@
         <text x="549" y="76" text-anchor="middle" fill="#221f33" font-size="15" font-weight="900">明確輸出</text>
         <text x="549" y="99" text-anchor="middle" fill="#5d536b" font-size="11.5">畫面、音樂、報表、</text>
         <text x="549" y="117" text-anchor="middle" fill="#5d536b" font-size="11.5">或下一個模組的資料</text>
+      </svg>`,
+
+    "flowchart-symbols": `
+      <svg viewBox="0 0 640 156" class="concept-svg" role="img" aria-label="標準流程圖四大圖形符號指南">
+        <rect x="12" y="16" width="142" height="124" rx="14" fill="#fff4ec" stroke="#f45d48" stroke-width="1.6"/>
+        <rect x="34" y="32" width="98" height="36" rx="18" fill="#f45d48"/>
+        <text x="83" y="55" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="900">開始 / 結束</text>
+        <text x="83" y="94" text-anchor="middle" fill="#221f33" font-size="13" font-weight="900">圓角膠囊框</text>
+        <text x="83" y="114" text-anchor="middle" fill="#5d536b" font-size="11">標示旅程起點與終點</text>
+        <text x="83" y="130" text-anchor="middle" fill="#5d536b" font-size="10.5">一張圖只會有明確出入口</text>
+
+        <rect x="168" y="16" width="146" height="124" rx="14" fill="#eef8ff" stroke="#0284c7" stroke-width="1.6"/>
+        <rect x="192" y="32" width="98" height="36" rx="5" fill="#0284c7"/>
+        <text x="241" y="55" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="900">執行步驟</text>
+        <text x="241" y="94" text-anchor="middle" fill="#221f33" font-size="13" font-weight="900">直角長方形</text>
+        <text x="241" y="114" text-anchor="middle" fill="#5d536b" font-size="11">一個具體明確的動作</text>
+        <text x="241" y="130" text-anchor="middle" fill="#5d536b" font-size="10.5">例：讀取分數、扣 50 元</text>
+
+        <rect x="328" y="16" width="146" height="124" rx="14" fill="#f3f0ff" stroke="#7c3aed" stroke-width="1.6"/>
+        <polygon points="401,24 446,50 401,76 356,50" fill="#7c3aed"/>
+        <text x="401" y="54" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">是非判斷?</text>
+        <text x="401" y="96" text-anchor="middle" fill="#221f33" font-size="13" font-weight="900">菱形岔路框</text>
+        <text x="401" y="114" text-anchor="middle" fill="#5d536b" font-size="11">永遠問 Yes / No 問題</text>
+        <text x="401" y="130" text-anchor="middle" fill="#5d536b" font-size="10.5">必有「是」與「否」兩出口</text>
+
+        <rect x="488" y="16" width="140" height="124" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+        <line x1="518" y1="50" x2="588" y2="50" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="600,50 584,40 584,60" fill="#059669"/>
+        <text x="558" y="94" text-anchor="middle" fill="#221f33" font-size="13" font-weight="900">方向箭頭線</text>
+        <text x="558" y="114" text-anchor="middle" fill="#5d536b" font-size="11">串起先後順序與回圈</text>
+        <text x="558" y="130" text-anchor="middle" fill="#5d536b" font-size="10.5">箭頭不能斷頭無路可走</text>
       </svg>`,
 
     "ops-cheat": `
@@ -225,6 +275,9 @@
   global.LP_DIAGRAMS = {
     render(id) {
       return DIAGRAMS[id] || "";
+    },
+    icon(name) {
+      return ICONS[name] || "";
     },
     keys() {
       return Object.keys(DIAGRAMS);
