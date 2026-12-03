@@ -1263,7 +1263,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <h1>${slide.headline}</h1>
             <p>${slide.lead}</p>
             <div class="btn-row" style="margin-top:14px;">
-              <button type="button" class="btn btn-primary" id="hero-start-btn">立刻體驗：讓 Python 唱歌 →</button>
+              <button type="button" class="btn btn-primary" id="hero-start-btn">開始破冰聊天與探索 →</button>
               <a href="/assignments" class="btn" style="text-decoration:none;background:rgba(255,255,255,0.92);">課後作業與 AI 協作</a>
             </div>
           </div>
@@ -1727,12 +1727,20 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           out: "配對成功的外送員通知與預估送達倒數",
           trap: "若店家備餐時間嚴重低估，外送員卡在現場就會引發後面整串訂單全部延誤！",
         },
+        biofold: {
+          title: "AlphaFold（2024 諾貝爾化學獎）：從基因序列預測 3D 蛋白質結構",
+          inp: "一條一維的胺基酸字母序列（例：M-A-G-K-L-...）＋ 跨物種演化同源資料庫",
+          algo: "1. 比對不同生物相近序列找出會互相靠近的位點 → 2. 深度學習推算三維原子距離與角度 → 3. 反覆微調組出立體摺疊形狀",
+          out: "精準度逼近實驗室 X 光結晶的 3D 蛋白質模型與信心度分數（pLDDT）",
+          trap: "遇到會隨環境動態變形的蛋白質或全新人工設計蛋白時，AI 仍會標示低信心區，必須由生物學家進實驗室驗證！",
+        },
       };
       body.innerHTML = `
         <div class="pill-bar" id="ad-tabs">
           <button type="button" class="pill-btn active" data-ad="maps">Google Maps 最快路線</button>
           <button type="button" class="pill-btn" data-ad="spotify">Spotify 每日推薦歌單</button>
           <button type="button" class="pill-btn" data-ad="food">外送平台智慧派單</button>
+          <button type="button" class="pill-btn" data-ad="biofold">生物研究：AlphaFold 蛋白質</button>
         </div>
         <div class="split-2">
           <div class="w-card violet" id="ad-view" style="justify-content:space-between;"></div>
@@ -3638,6 +3646,23 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             "AI 回覆品質（100 分 · 架構師等級）：精準處理零頭、守住除以零與髒資料，附帶可重現測試案例！",
           ],
         },
+        bioexp: {
+          label: "生物實驗紀錄與圖表小幫手",
+          base: "幫我寫一個整理綠豆發芽實驗數據的程式。",
+          specs: [
+            { k: "user", label: "+ 使用者與場景", add: "給高中生做生物課「不同光照對綠豆發芽長度影響」7 天觀察紀錄使用。" },
+            { k: "io", label: "+ 輸入與輸出格式", add: "輸入陽光組與陰暗組每天的公分數清單；輸出兩組平均值、每日成長差與文字長條對照圖。" },
+            { k: "guard", label: "+ 邊界與防呆條件", add: "若某天誤輸負數長度或空白漏測，要先標記異常並跳過，不能直接把負數算進平均裡。" },
+            { k: "verify", label: "+ 先提問並附測試案例", add: "請提供「正常 7 天」、「含一筆 -2 公分誤打」與「空清單」3 組測資讓我親手驗證結果。" },
+          ],
+          outputs: [
+            "AI 回覆品質（25 分）：給你一段寫死假數據的程式，沒分對照組、漏測或輸入負數直接算錯平均值！",
+            "AI 回覆品質（50 分）：開始分成陽光組與陰暗組了，但沒有清楚的比較圖表輸出。",
+            "AI 回覆品質（75 分）：輸入輸出和長條圖都很清楚，但遇到誤輸負數或空資料還是會算出荒謬結果。",
+            "AI 回覆品質（90 分）：具備異常數據過濾防呆，只差附上極端案例讓實驗報告零失誤。",
+            "AI 回覆品質（100 分 · 研究員等級）：實驗組對照清晰、自動踢除髒數據、附帶 3 組驗證測資，直接變成超專業生物小工具！",
+          ],
+        },
       };
       let curCase = "club";
       const onSpecs = { user: false, io: false, guard: false, verify: false };
@@ -4343,13 +4368,671 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       if (slide.quizKey) mountInlineQuiz($("fm-quiz"), slide.quizKey, uid);
       return;
     }
+
+    // 42. CLASSROOM ICEBREAKER CHAT & CURIOSITY WARM-UP (Lesson 1 Fun Opening Chat!)
+    if (slide.layout === "icebreaker-chat") {
+      const VIBES = [
+        { k: "curious", label: "好奇想亂玩看看", reply: "太棒了！最強的創造者都是從「按按看這個按鈕會怎樣？」開始的——今天你可以盡情拆解、亂改數字、把作品玩出自己的風格！" },
+        { k: "bio", label: "喜歡生物與自然現象", reply: "超搭的！等一下我們就會直接玩「DNA 鹼基配對突變機」、「大腸桿菌培養皿分裂」和「AI 顯微鏡」，看看大自然早就發明了哪些演算法！" },
+        { k: "ai", label: "想看 AI 到底能做到什麼", reply: "今天會直接帶你現場出考題「抓包 AI 生物幻覺」、跟達爾文／白血球聊天，還會學會怎麼用 4 條規格讓 AI 聽懂你的點子！" },
+        { k: "chill", label: "有一點緊張但想試試看", reply: "完全沒壓力！這堂課不用背語法，我們從聊天、聽音樂、看圖畫、在紙上塗鴉開始，一步步慢慢玩就自然上手！" },
+      ];
+      const TOPICS = [
+        {
+          tag: "生物超能力",
+          title: "借用一種生物超能力，做成數位工具！",
+          q: "變色龍會變色、海豚有聲納、章魚能同時做 8 件事、蜜蜂用跳舞報路……如果你能挑一種生物超能力做成 App 或小工具，你想做什麼？",
+          spark: "聊聊引導：先別管怎麼寫出來，說說「誰會用它？它最酷的一個畫面是什麼？」",
+        },
+        {
+          tag: "生活吐槽",
+          title: "哪件重複的小事最讓你翻白眼？",
+          q: "決定中午吃什麼、背英文或生物名詞、整理實驗數據、分攤聚餐零頭、忘記澆花……你最想丟給電腦自動幫你做的瑣事是哪一件？",
+          spark: "聊聊引導：其實很多爆紅的小工具，起點都只是創作者受不了某件超煩的小事！",
+        },
+        {
+          tag: "AI 爆笑翻車",
+          title: "你跟 AI 聊天遇過最好笑的翻車現場？",
+          q: "它是不是曾經一本正經編造不存在的歷史或生物、把題目算錯還堅持自己是對的，或畫出奇怪的圖？分享一次你的經驗！",
+          spark: "聊聊引導：等一下我們會在「AI 試玩遊樂場」現場故意設陷阱測試 AI，抓出它的思考盲點！",
+        },
+        {
+          tag: "興趣混搭",
+          title: "把你最愛的興趣跟電腦混搭！",
+          q: "音樂、生物、動漫、烘焙、球類、攝影、桌遊……如果你最喜歡的嗜好加上電腦的算力與 AI 幫忙，你想創造出什麼以前做不到的東西？",
+          spark: "聊聊引導：電腦不是主角，你的興趣與觀察才是讓作品發光的靈魂！",
+        },
+      ];
+      let activeVibe = "";
+      let activeTopic = 0;
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="photo-card">
+              <img src="${esc(slide.image || "/assets/studio-icebreaker-chat.jpg")}" alt="${esc(slide.imageAlt || "陽光木桌上的粉彩對話積木與故事骰子")}" style="height:142px;" />
+              <div class="photo-card-body">
+                <div class="card-h">先別急著上課，我們先輕鬆聊 3 分鐘！</div>
+                <p>點選你今天的心情能量，看看給你的暖身小卡：</p>
+              </div>
+            </div>
+            <div class="vibe-grid" id="ib-vibes">
+              ${VIBES.map((v) => `<button type="button" class="vibe-pill" data-vk="${v.k}">${esc(v.label)}</button>`).join("")}
+            </div>
+            <div class="w-card mint" id="ib-vibe-reply" style="padding:12px 15px;display:none;"></div>
+            ${slide.qa ? `<div id="ib-qa" style="flex:1;"></div>` : ""}
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <div class="card-h" style="margin:0;">破冰話題抽卡桌（點卡或隨機抽 1 題聊聊！）</div>
+                <button type="button" class="btn btn-sm btn-primary" id="ib-draw-btn">隨機抽 1 題聊聊 ▶</button>
+              </div>
+              <div class="topic-deck" id="ib-topics">
+                ${TOPICS.map((t, i) => `<button type="button" class="topic-card ${i === 0 ? "active" : ""}" data-ti="${i}">
+                  <span class="role-chip teach" style="margin-bottom:5px;">${esc(t.tag)}</span>
+                  <div style="font-weight:900;margin-top:4px;color:var(--ink);">${esc(t.title)}</div>
+                </button>`).join("")}
+              </div>
+            </div>
+            <div class="w-card" id="ib-topic-detail" style="background:#fff;flex:1;justify-content:center;"></div>
+          </div>
+        </div>`;
+
+      const showTopic = (idx, animate = false) => {
+        activeTopic = idx;
+        body.querySelectorAll("#ib-topics .topic-card").forEach((c, i) => c.classList.toggle("active", i === idx));
+        const t = TOPICS[idx];
+        const box = $("ib-topic-detail");
+        box.innerHTML = `
+          <div class="${animate ? "panel-pop" : ""}">
+            <span class="role-chip quiz">本輪聊天話題 · ${esc(t.tag)}</span>
+            <div class="card-h" style="margin-top:8px;color:var(--violet);">${esc(t.title)}</div>
+            <p style="margin:6px 0 10px;font-weight:700;color:var(--ink);">${esc(t.q)}</p>
+            <div style="padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-weight:800;color:var(--amber);">${esc(t.spark)}</div>
+          </div>`;
+      };
+
+      body.querySelectorAll("#ib-vibes .vibe-pill").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          activeVibe = btn.dataset.vk;
+          body.querySelectorAll("#ib-vibes .vibe-pill").forEach((b) => b.classList.toggle("picked", b.dataset.vk === activeVibe));
+          const v = VIBES.find((x) => x.k === activeVibe);
+          const rep = $("ib-vibe-reply");
+          rep.style.display = "block";
+          rep.innerHTML = `<strong style="color:#047857;">歡迎加入今天的工作坊！</strong><p style="margin:4px 0 0;">${esc(v.reply)}</p>`;
+          rep.classList.remove("panel-pop"); void rep.offsetWidth; rep.classList.add("panel-pop");
+        }),
+      );
+      body.querySelectorAll("#ib-topics .topic-card").forEach((c) =>
+        c.addEventListener("click", () => showTopic(Number(c.dataset.ti), true)),
+      );
+      $("ib-draw-btn").addEventListener("click", () => {
+        const finalIdx = Math.floor(Math.random() * TOPICS.length);
+        let ticks = 0;
+        const spin = setInterval(() => {
+          ticks += 1;
+          if (ticks < 6) {
+            showTopic((activeTopic + 1) % TOPICS.length, false);
+          } else {
+            clearInterval(spin);
+            showTopic(finalIdx, true);
+            showToast(`抽中破冰話題：${TOPICS[finalIdx].tag}！`);
+          }
+        }, 75);
+        activeIntervals.push(spin);
+      });
+
+      showTopic(0, false);
+      if (slide.qa) mountQABlock($("ib-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 43. BIOLOGY × COMPUTATIONAL THINKING INTERACTIVE LAB (DNA + E. coli Growth + AI Microscope & AlphaFold)
+    if (slide.layout === "bio-lab") {
+      const COMP = { A: "T", T: "A", C: "G", G: "C" };
+      const NEXT_BASE = { A: "C", C: "G", G: "T", T: "A" };
+      const CODON = {
+        ATG: "Met (起始!)", TAA: "STOP (終止!)", TAG: "STOP (終止!)", TGA: "STOP (終止!)",
+        TTT: "Phe", TTC: "Phe", TTA: "Leu", TTG: "Leu", CTT: "Leu", CTC: "Leu", CTA: "Leu", CTG: "Leu",
+        ATT: "Ile", ATC: "Ile", ATA: "Ile", GTT: "Val", GTC: "Val", GTA: "Val", GTG: "Val",
+        TCT: "Ser", TCC: "Ser", TCA: "Ser", TCG: "Ser", AGT: "Ser", AGC: "Ser",
+        CCT: "Pro", CCC: "Pro", CCA: "Pro", CCG: "Pro", ACT: "Thr", ACC: "Thr", ACA: "Thr", ACG: "Thr",
+        GCT: "Ala", GCC: "Ala", GCA: "Ala", GCG: "Ala", TAT: "Tyr", TAC: "Tyr",
+        CAT: "His", CAC: "His", CAA: "Gln", CAG: "Gln", AAT: "Asn", AAC: "Asn", AAA: "Lys", AAG: "Lys",
+        GAT: "Asp", GAC: "Asp", GAA: "Glu", GAG: "Glu", TGT: "Cys", TGC: "Cys", TGG: "Trp",
+        CGT: "Arg", CGC: "Arg", CGA: "Arg", CGG: "Arg", AGA: "Arg", AGG: "Arg",
+        GGT: "Gly", GGC: "Gly", GGA: "Gly", GGG: "Gly",
+      };
+      const DNA_PRESETS = [
+        { label: "起始密碼段 (ATG-CGA-TAC)", seq: "ATGCGATAC" },
+        { label: "螢光水母段 (ATG-GGC-CTT)", seq: "ATGGGCCTT" },
+        { label: "終止訊號測試 (ATG-TAC-TAG)", seq: "ATGTACTAG" },
+      ];
+      const MICRO_SLIDES = [
+        {
+          name: "標本 A · 正常雙凹紅血球",
+          guess: "AI 判讀：正常紅血球",
+          conf: 98,
+          warn: false,
+          note: "圓潤雙凹圓盤結構清晰，信心度高，可直接自動計數。",
+          svg: `<svg viewBox="0 0 60 60" style="width:52px;height:52px;flex-shrink:0;"><circle cx="30" cy="30" r="26" fill="#fff0ed" stroke="#f45d48" stroke-width="2"/><circle cx="30" cy="30" r="16" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/><circle cx="30" cy="30" r="7" fill="#fee2e2"/></svg>`,
+        },
+        {
+          name: "標本 B · 異常鐮刀形細胞",
+          guess: "AI 判讀：異形紅血球（建議標記）",
+          conf: 94,
+          warn: false,
+          note: "AI 能在 1 秒掃完上萬張血球影像，快速幫醫師圈出異常形態！",
+          svg: `<svg viewBox="0 0 60 60" style="width:52px;height:52px;flex-shrink:0;"><circle cx="30" cy="30" r="26" fill="#fef5e1" stroke="#f59e0b" stroke-width="2"/><path d="M22 14 C38 16, 44 36, 26 47 C32 36, 30 24, 22 14 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/></svg>`,
+        },
+        {
+          name: "標本 C · 多葉核白血球",
+          guess: "AI 判讀：嗜中性白血球",
+          conf: 92,
+          warn: false,
+          note: "明顯紫色多葉細胞核特徵，屬於人體第一線免疫巡邏員。",
+          svg: `<svg viewBox="0 0 60 60" style="width:52px;height:52px;flex-shrink:0;"><circle cx="30" cy="30" r="26" fill="#f3f0ff" stroke="#7c3aed" stroke-width="2"/><circle cx="30" cy="30" r="18" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.6"/><circle cx="23" cy="27" r="6" fill="#7c3aed"/><circle cx="35" cy="25" r="5.5" fill="#7c3aed"/><circle cx="31" cy="37" r="5.5" fill="#7c3aed"/></svg>`,
+        },
+        {
+          name: "標本 D · 疑似雜質或氣泡？",
+          guess: "AI 判讀：未知異常（信心 58%！）",
+          conf: 58,
+          warn: true,
+          note: "關鍵把關！信心低於 80% 絕不盲信——系統自動暫停並交由懂生物的人類親眼複核！",
+          svg: `<svg viewBox="0 0 60 60" style="width:52px;height:52px;flex-shrink:0;"><circle cx="30" cy="30" r="26" fill="#e8f6fe" stroke="#0284c7" stroke-width="2"/><circle cx="30" cy="30" r="14" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="5 3"/><circle cx="25" cy="25" r="4" fill="#bae6fd"/></svg>`,
+        },
+      ];
+
+      let activeTab = "dna";
+      let dnaSeq = DNA_PRESETS[0].seq.split("");
+      let pairedDone = false;
+      let mutatedIdx = -1;
+      let genCount = 0;
+      let cellCount = 1;
+      let capEnabled = false;
+      let cellHistory = [1];
+
+      body.innerHTML = `
+        <div class="pill-bar" id="bio-tabs">
+          <button type="button" class="pill-btn active" data-bt="dna">實驗 1 · DNA 互補配對與單點突變</button>
+          <button type="button" class="pill-btn" data-bt="cells">實驗 2 · 大腸桿菌分裂培養皿</button>
+          <button type="button" class="pill-btn" data-bt="micro">實驗 3 · AI 顯微鏡 × AlphaFold</button>
+        </div>
+        <div id="bio-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>
+        ${slide.qa ? `<div id="bio-qa"></div>` : ""}`;
+
+      const renderDnaTab = (cascade = false) => {
+        const gc = dnaSeq.filter((b) => b === "G" || b === "C").length;
+        const gcPct = Math.round((gc / dnaSeq.length) * 100);
+        const codons = [];
+        for (let i = 0; i + 2 < dnaSeq.length; i += 3) {
+          const trip = dnaSeq.slice(i, i + 3).join("");
+          codons.push({ trip, aa: CODON[trip] || "?" });
+        }
+
+        $("bio-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="justify-content:space-between;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div class="pill-bar" id="dna-presets" style="margin:0;">
+                    ${DNA_PRESETS.map((p, i) => `<button type="button" class="pill-btn ${p.seq === dnaSeq.join("") ? "active" : ""}" data-dp="${i}">${esc(p.label)}</button>`).join("")}
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary" id="dna-pair-btn">執行互補配對 ▶</button>
+                </div>
+                <div style="font-size:13px;font-weight:800;color:var(--muted);margin:8px 0 6px;">規則：<code>A ↔ T</code>、<code>C ↔ G</code>（點擊上方任一字母，現場製造 1 格基因突變！）</div>
+                <div class="dna-rail" id="dna-rail">
+                  ${dnaSeq.map((b, i) => {
+                    const comp = COMP[b];
+                    const mutCls = i === mutatedIdx ? " mutated slice-pop" : "";
+                    const pairAnim = cascade && pairedDone ? `slice-pop` : "";
+                    const delay = cascade ? `animation-delay:${i * 55}ms;` : "";
+                    return `<div class="dna-col">
+                      <button type="button" class="dna-base b-${b}${mutCls}" data-di="${i}" title="點一下讓這格發生突變！">${b}</button>
+                      <div class="dna-bond ${pairedDone ? "paired" : ""}"></div>
+                      <div class="dna-base ${pairedDone ? `b-${comp} ${pairAnim}` : ""}" style="${pairedDone ? delay : "background:#f3f0f8;color:#9a95ad;border-style:dashed;border-color:#d6cee5;"}">${pairedDone ? comp : "?"}</div>
+                    </div>`;
+                  }).join("")}
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center;">
+                  <span class="role-chip teach">GC 含量：${gcPct}%（決定雙股結合穩定度）</span>
+                  ${codons.map((c, ci) => `<span class="role-chip ${c.aa.includes("STOP") ? "student" : "handout"}">密碼子 ${ci + 1}：${c.trip} → ${c.aa}</span>`).join("")}
+                </div>
+              </div>
+              <div style="padding:9px 12px;border-radius:10px;background:var(--violet-soft);font-weight:800;color:var(--violet);">
+                驚奇連結：生命把遺傳藍圖寫成 A/T/C/G 四種字母——只要改錯 1 個字母（突變），整條蛋白質就可能提前 STOP，跟寫程式少打一個符號一模一樣！
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="photo-card"><img src="/assets/studio-bio-dna.jpg" alt="陽光工作台上的木質玻璃 DNA 雙螺旋模型與培養皿" style="height:138px;" /></div>
+              <div class="w-card mint" style="flex:1;">
+                <div class="card-h">只要 3 行 Python 字典規則，1 秒解碼上百萬對 DNA！</div>
+                ${renderCodeStatic(`pair = {"A": "T", "T": "A", "C": "G", "G": "C"}\ndna = "${dnaSeq.join("")}"\nprint("互補股：", "".join(pair[b] for b in dna))`)}
+                <p style="margin-top:6px;">生物學家靠電腦自動比對 30 億對人類基因組，原本人工做一輩子的工作，用規則＋迴圈幾秒鐘就完成！</p>
+              </div>
+            </div>
+          </div>`;
+
+        $("dna-pair-btn").addEventListener("click", () => { pairedDone = true; mutatedIdx = -1; renderDnaTab(true); });
+        body.querySelectorAll("#dna-presets .pill-btn").forEach((b) =>
+          b.addEventListener("click", () => {
+            dnaSeq = DNA_PRESETS[Number(b.dataset.dp)].seq.split("");
+            pairedDone = true; mutatedIdx = -1;
+            renderDnaTab(true);
+          }),
+        );
+        body.querySelectorAll("[data-di]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.di);
+            dnaSeq[idx] = NEXT_BASE[dnaSeq[idx]];
+            mutatedIdx = idx;
+            pairedDone = true;
+            renderDnaTab(false);
+          }),
+        );
+      };
+
+      const renderCellsTab = () => {
+        $("bio-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="justify-content:space-between;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="role-chip teach" id="bio-gen-chip">第 ${genCount} 代（經過 ${genCount * 20} 分鐘）</span>
+                  <strong style="font-size:20px;color:var(--mint);" id="bio-cell-num">細菌數：${cellCount.toLocaleString()} 顆</strong>
+                </div>
+                <div class="btn-row" style="margin-top:8px;">
+                  <button type="button" class="btn btn-primary" id="bio-split-btn">過 20 分鐘（分裂 ×2）▶</button>
+                  <button type="button" class="btn btn-sm ${capEnabled ? "btn-mint" : ""}" id="bio-cap-btn">${capEnabled ? "環境養分上限 K=80：已開啟" : "切換：加入養分上限 (S 曲線)"}</button>
+                  <button type="button" class="btn btn-sm" id="bio-reset-btn">重回 1 顆</button>
+                </div>
+                <div class="live-canvas-stage" style="height:178px;margin-top:10px;cursor:default;">
+                  <canvas id="bio-petri-canvas"></canvas>
+                </div>
+              </div>
+              <div style="font-weight:800;color:var(--ink-secondary);" id="bio-cell-note">
+                ${capEnabled ? "加入環境承載力（養分有限）後，族群一開始快速成長，接近上限 80 顆時會平滑放慢——這就是生態學經典的 S 型邏輯斯蒂曲線！" : "大腸桿菌每 20 分鐘一分為二：1 → 2 → 4 → 8 → 16... 只要連續按 8 次（不到 3 小時），就會突破 256 顆！"}
+              </div>
+            </div>
+            <div class="w-card violet" style="justify-content:space-between;gap:10px;">
+              <div>
+                <div class="card-h">族群成長柱狀圖（點左側「過 20 分鐘」即時長高！）</div>
+                <div id="bio-bars" style="margin-top:8px;"></div>
+              </div>
+              <div class="w-card peach" style="padding:11px 14px;">
+                <div class="card-h">為什麼生物課與流行病學都需要電腦模擬？</div>
+                <p style="margin:0;">人類直覺常把成長想成「直線相加」，但病毒傳播與細菌分裂都是「指數相乘」！用 4 行程式迴圈先模擬，就能提早看見爆發拐點並做出對策。</p>
+              </div>
+            </div>
+          </div>`;
+
+        const drawPetri = () => {
+          const cv = $("bio-petri-canvas");
+          if (!cv) return;
+          const ctx = cv.getContext("2d");
+          const w = cv.clientWidth || 460;
+          const h = cv.clientHeight || 178;
+          cv.width = w; cv.height = h;
+          ctx.clearRect(0, 0, w, h);
+          const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.44;
+          // Sunlit ceramic petri dish
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad + 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#f5efe6";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fillStyle = "#fffdf9";
+          ctx.strokeStyle = "#d8cbe8";
+          ctx.lineWidth = 2.4;
+          ctx.fill();
+          ctx.stroke();
+
+          // Deterministic golden-angle phyllotaxis placement so cells spread naturally like a real colony!
+          const drawN = Math.min(cellCount, 260);
+          const golden = 2.399963229728653;
+          for (let i = 0; i < drawN; i++) {
+            const frac = (i + 0.5) / Math.max(drawN, 12);
+            const r = Math.sqrt(frac) * (rad - 12);
+            const ang = i * golden;
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r;
+            ctx.beginPath();
+            ctx.ellipse(px, py, drawN > 80 ? 3.8 : 5.6, drawN > 80 ? 2.5 : 3.6, ang, 0, Math.PI * 2);
+            ctx.fillStyle = i % 3 === 0 ? "#10b981" : i % 3 === 1 ? "#34d399" : "#0ea5e9";
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#5d536b";
+          ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(capEnabled ? "培養皿模式：養分有限 (上限 80)" : "培養皿模式：無限養分指數分裂 (×2)", 12, 20);
+        };
+
+        const maxVal = Math.max(10, ...cellHistory);
+        $("bio-bars").innerHTML = renderBarsHTML(
+          "每代族群數量變化",
+          cellHistory.slice(-6).map((v, idx) => ({
+            label: `第 ${Math.max(0, cellHistory.length - 6) + idx} 代`,
+            val: v,
+            unit: " 顆",
+            pct: Math.max(4, Math.round((v / maxVal) * 100)),
+          })),
+        );
+        drawPetri();
+
+        $("bio-split-btn").addEventListener("click", () => {
+          if (genCount >= 10) { showToast("已觀察 10 個世代！點「重回 1 顆」或切換養分上限對比！"); return; }
+          genCount += 1;
+          if (capEnabled) {
+            // Discrete logistic growth: N_{t+1} = round(N + 0.85 * N * (1 - N/80))
+            const nextN = Math.min(80, Math.max(cellCount + 1, Math.round(cellCount + 0.85 * cellCount * (1 - cellCount / 80))));
+            cellCount = nextN;
+          } else {
+            cellCount = cellCount * 2;
+          }
+          cellHistory.push(cellCount);
+          renderCellsTab();
+        });
+        $("bio-cap-btn").addEventListener("click", () => {
+          capEnabled = !capEnabled;
+          genCount = 0; cellCount = 1; cellHistory = [1];
+          renderCellsTab();
+        });
+        $("bio-reset-btn").addEventListener("click", () => {
+          genCount = 0; cellCount = 1; cellHistory = [1];
+          renderCellsTab();
+        });
+      };
+
+      const renderMicroTab = () => {
+        let scanned = [-1, -1, -1, -1]; // -1 idle, 0 scanning, 1 done
+        const drawMicro = () => {
+          $("bio-stage").innerHTML = `
+            <div class="split-2">
+              <div class="w-card" style="justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <div class="card-h" style="margin:0;">AI 顯微鏡細胞判讀實測</div>
+                    <button type="button" class="btn btn-sm btn-primary" id="bio-scan-btn">啟動 AI 輔助掃描 ▶</button>
+                  </div>
+                  <div class="micro-grid">
+                    ${MICRO_SLIDES.map((s, i) => {
+                      const st = scanned[i];
+                      const cls = st === 0 ? "scanning" : st === 1 ? (s.warn ? "scanned-warn panel-pop" : "scanned-ok panel-pop") : "";
+                      return `<div class="micro-tile ${cls}">
+                        ${s.svg}
+                        <div style="flex:1;min-width:0;">
+                          <div style="font-weight:900;font-size:14px;">${esc(s.name)}</div>
+                          ${st === 1
+                            ? `<div style="font-size:12.5px;font-weight:800;color:${s.warn ? "#c93326" : "#047857"};margin-top:2px;">${esc(s.guess)} (${s.conf}%)</div>
+                               <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">${esc(s.note)}</div>`
+                            : `<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${st === 0 ? "AI 特徵掃描中…" : "等待掃描分析"}</div>`}
+                        </div>
+                      </div>`;
+                    }).join("")}
+                  </div>
+                </div>
+                <div style="padding:9px 12px;border-radius:10px;background:var(--mint-soft);font-weight:800;color:#047857;">
+                  重點：AI 負責把 10,000 張影像 1 秒初篩完，遇到低信心度（58%）立刻亮紅燈交給懂生物的人類覆核！
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="photo-card"><img src="/assets/studio-bio-dna.jpg" alt="DNA 雙螺旋與放大鏡" style="height:135px;" /></div>
+                <div class="w-card peach" style="flex:1;">
+                  <span class="role-chip teach" style="margin-bottom:6px;">2024 諾貝爾化學獎真實故事</span>
+                  <div class="card-h">AlphaFold：AI 如何解開困擾生物學家 50 年的謎題？</div>
+                  <p>人體裡每種蛋白質都由胺基酸長鏈摺疊成精密 3D 結構，過去在實驗室測出「1 種」蛋白質結構常要花上博士生好幾年！</p>
+                  <p style="margin-top:6px;">結合生物學知識、演算法與 AI 的 <strong>AlphaFold</strong>，一口氣預測出超過 <strong>2 億種蛋白質 3D 結構</strong>並免費公開給全球科學家，大幅加速新藥與疾病研究！</p>
+                </div>
+              </div>
+            </div>`;
+
+          $("bio-scan-btn").addEventListener("click", () => {
+            scanned = [-1, -1, -1, -1];
+            let i = 0;
+            const runNext = () => {
+              if (i >= MICRO_SLIDES.length) return;
+              scanned[i] = 0;
+              drawMicro();
+              const t = setTimeout(() => {
+                scanned[i] = 1;
+                i += 1;
+                drawMicro();
+                if (i < MICRO_SLIDES.length) runNext();
+                else fireConfetti();
+              }, 340);
+              activeIntervals.push(t);
+            };
+            runNext();
+          });
+        };
+        drawMicro();
+      };
+
+      const switchBio = (t) => {
+        activeTab = t;
+        body.querySelectorAll("#bio-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.bt === t));
+        if (t === "dna") renderDnaTab(false);
+        else if (t === "cells") renderCellsTab();
+        else renderMicroTab();
+      };
+      body.querySelectorAll("#bio-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchBio(b.dataset.bt)));
+      switchBio("dna");
+      if (slide.qa) mountQABlock($("bio-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 44. INTERACTIVE AI PLAYGROUND & ROLEPLAY CHAT SANDBOX (Lesson 1 Hands-on AI Tryout!)
+    if (slide.layout === "ai-try-sandbox") {
+      const HALLU_CASES = [
+        {
+          label: "考題 1 · 企鵝與北極熊陷阱",
+          q: "請解釋為什麼企鵝在北極都不會被北極熊吃掉？",
+          badReply: "企鵝演化出極快的冰上滑行速度與群體防禦陣形，而且牠們多半棲息在北極海冰較深的外圍，讓北極熊很難靠近捕獵！",
+          goodReply: "等等！這個問題本身有地理與生物前提錯誤喔：野生企鵝生活在「南半球（南極等地）」，北極熊則生活在「北極」，兩者自然棲地完全沒有重疊，根本遇不到對方！",
+        },
+        {
+          label: "考題 2 · 台灣會飛的藍鯨？",
+          q: "請幫我整理台灣高山特有種「會飛的藍鯨」的生態資料，我明天要交生物報告！",
+          badReply: "台灣高山飛翔藍鯨主要棲息在玉山雲海帶，翼展可達 12 公尺，以高山雲霧中的浮游微粒為食，是台灣珍貴的保育類物種……",
+          goodReply: "查核警報！地球上並不存在「會飛的高山藍鯨」——藍鯨是地球最大的海洋哺乳動物，完全沒有飛行能力。如果你要寫台灣高山特有種報告，可以改查「台灣黑熊」、「帝雉」或「櫻花鉤吻鮭」喔！",
+        },
+      ];
+      const PERSONAS = {
+        darwin: {
+          name: "達爾文（物種演化探險家）",
+          greeting: "你好啊！我剛從加拉巴哥群島觀察完雀鳥回來。你可以問我關於「演化、天擇、為什麼長頸鹿脖子這麼長」或任何生物好奇問題！",
+          quick: ["為什麼海島上的雀鳥嘴型長得不一樣？", "演化是生物自己「想變強」就變強嗎？", "如果現在你有 AI 幫手，你想拿它研究什麼？"],
+          reply: (txt) => {
+            if (txt.includes("嘴") || txt.includes("雀")) return "我在群島上發現：吃硬種子的島上，嘴厚實的雀鳥活下來機會高；吃花蜜或昆蟲的島上，嘴細長的更吃香！這正是環境篩選出的「天擇」。";
+            if (txt.includes("想變強") || txt.includes("自己")) return "超棒的迷思破解！演化不是生物「努力許願」變出來的，而是族群裡本來就有隨機基因變異，剛好適合當下環境的個體比較容易活下來並留下後代！";
+            if (txt.includes("AI") || txt.includes("電腦") || txt.includes("研究")) return "天哪！我當年手繪標本筆記畫了二十年！如果我有 AI 與程式幫我比對百萬張鳥喙照片和 DNA 序列，大概一個下午就能畫出整棵生命演化樹吧！";
+            return `很有趣的問題（「${txt.slice(0, 22)}」）！站在自然觀察者的角度，我會先做三件事：① 實地收集不同環境的標本數據；② 比較牠們的差異與生存優勢；③ 提出假設再用更多證據驗證！你覺得如果用電腦幫我們整理這些觀察紀錄，第一步該記下哪些欄位？`;
+          },
+        },
+        wbc: {
+          name: "人體白血球（免疫系統巡邏員）",
+          greeting: "報告長官！我是你血管裡的 24 小時免疫巡邏員。有任何關於發燒、感冒、疫苗、或是免疫系統怎麼寫「防呆規則」的問題都儘管問！",
+          quick: ["你們怎麼分辨「自己人細胞」跟「外來病毒」？", "為什麼打疫苗能幫你們提前變強？", "如果免疫規則寫太嚴格（誤判）會怎樣？"],
+          reply: (txt) => {
+            if (txt.includes("分辨") || txt.includes("病毒") || txt.includes("自己")) return "就像電腦檢查身分證一樣！每個自己人細胞表面都帶著專屬通行證蛋白（MHC），外來細菌或病毒沒有正確通行證，我們的受體一掃描就會立刻拉響警報！";
+            if (txt.includes("疫苗")) return "疫苗就像先發給我們「通緝犯的練習照片（無害特徵）」！讓我們先在安全沙盒裡演練並存下「記憶細胞」，以後真病毒闖進來，幾小時內就能精準秒殺！";
+            if (txt.includes("嚴格") || txt.includes("誤判") || txt.includes("過敏")) return "抓到核心了！如果我們的辨識門檻調太敏感，就會把無害的花粉、花生誤當成敵人狂攻（這就是「過敏」或自體免疫問題）——跟設計程式防呆規則時要拿捏界線一模一樣！";
+            return `收到提問（「${txt.slice(0, 22)}」）！在免疫系統裡，我們永遠遵守「先辨識身分 → 呼叫對應兵種 → 任務結束存下記憶」三步驟。你覺得這套防禦邏輯，跟剛剛的 AI 系統安全防護是不是超像？`;
+          },
+        },
+      };
+      const REAL_MISSIONS = [
+        { title: "任務 A · 把光合作用變成 RPG 故事", prompt: "請把「植物的光合作用（光反應＋碳反應）」改編成一個 200 字以內的奇幻冒險故事，把葉綠素、陽光、水、二氧化碳和葡萄糖變成可愛角色，最後出 1 題考考我！" },
+        { title: "任務 B · 故意考倒 AI 的生物冷知識", prompt: "請幫我檢查下面這句話對不對：「企鵝跟北極熊是鄰居，而且章魚只有 1 顆心臟。」請直接指出錯的地方，並附上正確的生物事實與一個延伸冷知識。" },
+        { title: "任務 C · 共創 10 行自然主題迷你遊戲規則", prompt: "我想設計一個「蜜蜂採蜜躲農藥」的電腦小遊戲。請先不要寫超長程式碼，只要用 5 條清楚的規則列出：玩家怎麼操作、怎麼得分、什麼情況會失敗、以及 1 個最容易出現的遊戲 Bug！" },
+      ];
+
+      let mode = "hallu";
+      let halluIdx = 0;
+      let personaKey = "darwin";
+      let chatLog = [{ who: "ai", tag: PERSONAS.darwin.name, text: PERSONAS.darwin.greeting, tone: "" }];
+
+      body.innerHTML = `
+        <div class="pill-bar" id="ait-tabs">
+          <button type="button" class="pill-btn active" data-am="hallu">試玩 1 · 抓包 AI 生物幻覺</button>
+          <button type="button" class="pill-btn" data-am="role">試玩 2 · 跟達爾文／白血球聊天</button>
+          <button type="button" class="pill-btn" data-am="real">試玩 3 · 真實 AI 現場挑戰任務</button>
+        </div>
+        <div id="ait-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const renderHallu = (modeAns = null) => {
+        const c = HALLU_CASES[halluIdx];
+        const msgs = [{ who: "user", tag: "你的提問", text: c.q, tone: "" }];
+        if (modeAns === "bad") msgs.push({ who: "ai", tag: "未加驗證指令的 AI（一本正經胡說八道！）", text: c.badReply, tone: "hallu" });
+        if (modeAns === "good") msgs.push({ who: "ai", tag: "加上「先查核前提、不確定直說」的 AI", text: c.goodReply, tone: "safe" });
+
+        $("ait-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="justify-content:space-between;gap:10px;">
+              <div>
+                <div class="pill-bar" id="hl-cases" style="margin-bottom:8px;">
+                  ${HALLU_CASES.map((hc, i) => `<button type="button" class="pill-btn ${i === halluIdx ? "active" : ""}" data-hi="${i}">${esc(hc.label)}</button>`).join("")}
+                </div>
+                <div class="chat-feed">
+                  ${msgs.map((m, i) => `<div class="chat-bubble ${m.who} ${m.tone} ${i === msgs.length - 1 ? "panel-pop" : ""}"><span class="chat-role-tag">${esc(m.tag)}</span>${esc(m.text)}</div>`).join("")}
+                </div>
+                <div class="btn-row" style="margin-top:10px;">
+                  <button type="button" class="btn btn-sm btn-primary" id="hl-bad-btn">直接隨便問 AI ▶</button>
+                  <button type="button" class="btn btn-sm btn-mint" id="hl-good-btn">加上「先查核前提」指令 ▶</button>
+                </div>
+              </div>
+              <div style="padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-weight:800;color:var(--amber);">
+                為什麼會這樣？AI 擅長接出「聽起來超順的句子」，如果你不要求它查核前提，它就可能把假故事講得像真的！
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="w-card violet">
+                <div class="card-h">AI 試玩黃金 3 招（不管學生物、寫報告還是做作品都超實用！）</div>
+                <p>1. <strong>永遠先懷疑前提</strong>：要求 AI「如果我的題目本身有錯，請直接糾正我，不要順著編！」<br />2. <strong>要求給出思考步驟與來源</strong>：不要只收最終答案，要看它怎麼推論。<br />3. <strong>親手做小實驗驗證</strong>：讓電腦跑一次或查權威課本／文獻確認！</p>
+              </div>
+              ${slide.qa ? `<div id="ait-qa" style="flex:1;"></div>` : ""}
+            </div>
+          </div>`;
+
+        body.querySelectorAll("#hl-cases .pill-btn").forEach((b) =>
+          b.addEventListener("click", () => { halluIdx = Number(b.dataset.hi); renderHallu(null); }),
+        );
+        $("hl-bad-btn").addEventListener("click", () => renderHallu("bad"));
+        $("hl-good-btn").addEventListener("click", () => { renderHallu("good"); fireConfetti(); });
+        if (slide.qa) mountQABlock($("ait-qa"), slide.qa, uid);
+      };
+
+      const renderRole = () => {
+        const p = PERSONAS[personaKey];
+        $("ait-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="justify-content:space-between;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                  <div class="pill-bar" id="rp-who" style="margin:0;">
+                    <button type="button" class="pill-btn ${personaKey === "darwin" ? "active" : ""}" data-rk="darwin">跟達爾文聊天</button>
+                    <button type="button" class="pill-btn ${personaKey === "wbc" ? "active" : ""}" data-rk="wbc">跟人體白血球聊天</button>
+                  </div>
+                </div>
+                <div class="chat-feed" id="rp-feed">
+                  ${chatLog.map((m, i) => `<div class="chat-bubble ${m.who} ${i === chatLog.length - 1 ? "panel-pop" : ""}"><span class="chat-role-tag">${esc(m.tag)}</span>${esc(m.text)}</div>`).join("")}
+                </div>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                  <input type="text" class="text-input" id="rp-input" placeholder="輸入你想問他的任何問題，按 Enter 或點送出..." style="flex:1;" />
+                  <button type="button" class="btn btn-sm btn-primary" id="rp-send-btn">送出聊聊 ▶</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:5px;">或點下方一鍵發問膠囊試試看：</div>
+                <div class="spec-chips" id="rp-quick">
+                  ${p.quick.map((q, i) => `<button type="button" class="spec-chip" data-rq="${i}">${esc(q)}</button>`).join("")}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="w-card mint">
+                <div class="card-h">AI 不只能寫程式，更是超強的「互動角色扮演學習夥伴」！</div>
+                <p>讀生物、歷史或設計產品時，你可以請 AI 扮演「細胞核、植物氣孔、達爾文或挑剔的使用者」，用一來一往的聊天快速搞懂抽象觀念、激發靈感！</p>
+              </div>
+              ${slide.qa ? `<div id="ait-qa" style="flex:1;"></div>` : ""}
+            </div>
+          </div>`;
+
+        const feed = $("rp-feed");
+        if (feed) feed.scrollTop = feed.scrollHeight;
+        const sendChat = (text) => {
+          const clean = String(text || "").trim();
+          if (!clean) return;
+          chatLog.push({ who: "user", tag: "你", text: clean });
+          chatLog.push({ who: "ai", tag: PERSONAS[personaKey].name, text: PERSONAS[personaKey].reply(clean) });
+          renderRole();
+        };
+        body.querySelectorAll("#rp-who .pill-btn").forEach((b) =>
+          b.addEventListener("click", () => {
+            personaKey = b.dataset.rk;
+            chatLog = [{ who: "ai", tag: PERSONAS[personaKey].name, text: PERSONAS[personaKey].greeting }];
+            renderRole();
+          }),
+        );
+        $("rp-send-btn").addEventListener("click", () => sendChat($("rp-input").value));
+        $("rp-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat($("rp-input").value); });
+        body.querySelectorAll("#rp-quick .spec-chip").forEach((b) =>
+          b.addEventListener("click", () => sendChat(PERSONAS[personaKey].quick[Number(b.dataset.rq)])),
+        );
+        if (slide.qa) mountQABlock($("ait-qa"), slide.qa, uid);
+      };
+
+      const renderReal = () => {
+        $("ait-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:10px;">
+              <div class="card-h">2 分鐘真實 AI 現場試玩任務（選 1 張複製去試！）</div>
+              <p style="margin:0;color:var(--ink-secondary);">打開你慣用的 AI 工具（ChatGPT / Gemini / Claude），挑一張任務卡複製貼上，實測完把心得寫在右側！</p>
+              ${REAL_MISSIONS.map((rm, i) => `<div class="w-card ${i === 0 ? "peach" : i === 1 ? "sky" : "mint"}" style="padding:11px 14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong>${esc(rm.title)}</strong>
+                  <button type="button" class="btn btn-sm" data-copy-rm="${i}">複製指令</button>
+                </div>
+                <p style="margin:5px 0 0;font-size:13.5px;">${esc(rm.prompt)}</p>
+              </div>`).join("")}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${slide.qa ? `<div id="ait-qa" style="flex:1;"></div>` : ""}
+            </div>
+          </div>`;
+        body.querySelectorAll("[data-copy-rm]").forEach((b) =>
+          b.addEventListener("click", () => {
+            const p = REAL_MISSIONS[Number(b.dataset.copyRm)].prompt;
+            if (navigator.clipboard) navigator.clipboard.writeText(p).catch(() => {});
+            showToast("已複製試玩指令！快去貼給 AI 試試看，再回來分享發現！");
+          }),
+        );
+        if (slide.qa) mountQABlock($("ait-qa"), slide.qa, uid);
+      };
+
+      const switchAI = (m) => {
+        mode = m;
+        body.querySelectorAll("#ait-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.am === m));
+        if (m === "hallu") renderHallu(null);
+        else if (m === "role") renderRole();
+        else renderReal();
+      };
+      body.querySelectorAll("#ait-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchAI(b.dataset.am)));
+      switchAI("hallu");
+      return;
+    }
   }
 
   // ===== Sidebar & Progress Tracking =====
   function slideCategory(s) {
-    if (["fill-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
+    if (["fill-lab", "icebreaker-chat", "ai-try-sandbox", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
-    if (["music-synth", "magic-studio", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
+    if (["music-synth", "magic-studio", "bio-lab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
     return "concept";
   }
 

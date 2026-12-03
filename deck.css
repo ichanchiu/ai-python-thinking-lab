@@ -1226,6 +1226,184 @@ body[data-page="course"] .quiz-tag {
   border: 1.6px solid var(--line-strong);
 }
 
+/* ===== Icebreaker Chat, Biology Lab & AI Playground Styles ===== */
+.vibe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.vibe-pill {
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 1.8px solid var(--line-strong);
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--ink);
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.vibe-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--violet);
+}
+.vibe-pill.picked {
+  border-color: var(--coral);
+  background: linear-gradient(135deg, #fff4ec, #fdecf4);
+  box-shadow: 0 8px 20px rgba(244, 93, 72, 0.16);
+}
+.topic-deck {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.topic-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.8px solid var(--line-strong);
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.topic-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sky);
+}
+.topic-card.active {
+  border-color: var(--violet);
+  background: linear-gradient(135deg, #f6f2ff, #fff9f2);
+  box-shadow: 0 10px 24px rgba(124, 58, 237, 0.16);
+}
+
+/* DNA Base Pair Visualizer */
+.dna-rail {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffdf9, #f3f0ff);
+  border: 1.6px solid var(--line-strong);
+}
+.dna-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+}
+.dna-base {
+  width: 42px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.dna-base:hover { transform: scale(1.08); }
+.dna-base.b-A { background: #fff0ed; border-color: #f45d48; color: #c93326; }
+.dna-base.b-T { background: #fef5e1; border-color: #f59e0b; color: #b45309; }
+.dna-base.b-C { background: #e8f6fe; border-color: #0ea5e9; color: #0369a1; }
+.dna-base.b-G { background: #e6f9f1; border-color: #10b981; color: #047857; }
+.dna-base.mutated { box-shadow: 0 0 0 4px rgba(244, 63, 142, 0.35); }
+.dna-bond {
+  width: 3px;
+  height: 14px;
+  border-radius: 99px;
+  background: #c4b5fd;
+}
+.dna-bond.paired { background: linear-gradient(180deg, #f45d48, #10b981); }
+
+/* Microscopy AI Scan Grid */
+.micro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.micro-tile {
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 2px solid var(--line-strong);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+.micro-tile.scanning {
+  transform: scale(1.03);
+  border-color: var(--sky);
+  box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.18);
+}
+.micro-tile.scanned-ok {
+  border-color: var(--mint);
+  background: #f0fdf8;
+}
+.micro-tile.scanned-warn {
+  border-color: var(--coral);
+  background: #fff3f0;
+}
+
+/* Interactive Chat Playground */
+.chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffdf9, #f7f4ff);
+  border: 1.6px solid var(--line-strong);
+  min-height: 175px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+.chat-bubble {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: calc(14.5px * var(--fs-scale));
+  line-height: 1.55;
+  font-weight: 600;
+}
+.chat-bubble.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #7c3aed, #6366f1);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.chat-bubble.ai {
+  align-self: flex-start;
+  background: #fff;
+  color: var(--ink);
+  border: 1.5px solid var(--line-strong);
+  border-bottom-left-radius: 4px;
+}
+.chat-bubble.ai.hallu {
+  background: #fff1ee;
+  border-color: var(--coral);
+  color: #9f1239;
+}
+.chat-bubble.ai.safe {
+  background: #ecfdf5;
+  border-color: var(--mint);
+  color: #065f46;
+}
+.chat-role-tag {
+  font-size: 11.5px;
+  font-weight: 900;
+  opacity: 0.78;
+  margin-bottom: 3px;
+  display: block;
+}
+
 @media (max-width: 900px) {
   .pipe-track {
     grid-template-columns: 1fr;
