@@ -66,54 +66,74 @@
   const READING_QUESTIONS = [
     /* --- Ch 1: 演算法與邏輯思考 --- */
     {
-      id: "r01", ch: 1, tag: "邏輯推論",
-      title: "演算法效率：高斯配對法",
-      code: "# 計算 1 + 2 + 3 + ... + 100\n# 方法 A：從 1 逐一累加 99 次\n# 方法 B：高斯首尾配對 (1 + 100) * 100 // 2\nprint((1 + 100) * 100 // 2)",
-      question: "用高斯首尾配對演算法計算 1 加到 100，只需 1 步公式就能得到什麼答案？",
-      options: ["5000", "5050", "5100", "10100"],
+      id: "r01", ch: 1, tag: "演算法效率",
+      title: "演算法效率：1 加到 1,000,000 要算幾步？",
+      code: "# 任務：計算 1 + 2 + 3 + ... + N（當 N = 1,000,000）\n# 策略 A：寫迴圈從 1 逐一累加到 N\n# 策略 B：首尾配對成 (1+N), (2+N-1)... 算出對數一次乘完",
+      question: "當資料規模放大到 N = 1,000,000 時，策略 A 與策略 B 的運算步驟差距最接近哪一項？",
+      options: [
+        "差不多，頂多差 2 倍",
+        "策略 A 約需百萬次加法，策略 B 只要常數幾步就完成",
+        "策略 A 比較快，因為迴圈寫起來比較短",
+        "兩種方法都不能算超過 100 的數字"
+      ],
       correct: 1,
-      trace: ["1 + 100 = 101，共有 100 // 2 = 50 對", "101 × 50 = 5050（比逐一相加快上百倍！）"],
-      takeaway: "同一個問題有許多解法，好的演算法能大幅降低計算步驟數。"
+      trace: ["策略 A 逐一累加：N = 1,000,000 就得做 999,999 次加法（時間隨 N 等比例暴增）", "策略 B 首尾配對：(1 + N) * N // 2 不論 N 多大都只需要 3 次基本運算！", "這就是演算法設計的核心威力：換一個想法，速度能差幾十萬倍！"],
+      takeaway: "電腦算得再快，碰到大資料量仍需要好演算法——思考策略永遠比盲目硬算重要。"
     },
     {
-      id: "r02", ch: 1, tag: "排序觀念",
-      title: "從小到大排序結果",
-      code: "# 把資料整理成由小到大（遞增順序）\nnums = [7, 3, 5, 9]",
-      question: "將數字 7, 3, 5, 9 從小到大正確排序後的結果是？",
-      options: ["3, 5, 7, 9", "9, 7, 5, 3", "5, 3, 7, 9", "3, 7, 5, 9"],
-      correct: 0,
-      trace: ["找出最小：3", "剩下最小：5", "接著是 7，最後是 9 → 3, 5, 7, 9"],
-      takeaway: "排序是搜尋與資料分析的基礎，遞增是由小排到大。"
-    },
-    {
-      id: "r03", ch: 1, tag: "分群排序",
-      title: "圖形同類分組排序",
-      code: "# 規則：相同符號歸成同一區，先排 O 再排 X",
-      question: "下列哪一組是已經「依符號分群排序完成」的圖形？",
-      options: ["O, X, O, X, O", "O, O, X, X, O", "O, O, O, X, X", "O, X, X, O, X"],
+      id: "r02", ch: 1, tag: "流程順序拆解",
+      title: "失控的結帳流程圖：哪一步排錯了？",
+      code: "# 超商自助結帳步驟草稿（順序被打亂了）：\n# 1. 列印發票與收據\n# 2. 掃描所有商品計算原始總額\n# 3. 判斷是否為會員，決定要不要打 9 折\n# 4. 顯示最終應付金額並請顧客感應付款",
+      question: "若要設計出不會算錯錢的自助結帳系統，正確的流程執行順序應該是？",
+      options: [
+        "1 → 2 → 3 → 4",
+        "2 → 4 → 3 → 1",
+        "2 → 3 → 4 → 1",
+        "3 → 2 → 1 → 4"
+      ],
       correct: 2,
-      trace: ["檢查 A/B/D：O 和 X 交錯出現，沒有分群完成", "檢查 C：三個 O 全在左邊，兩個 X 全在右邊，已排序完成！"],
-      takeaway: "排序不只適用數字，任何能定義「先後順序」的資料都能排序。"
+      trace: ["必須先掃描商品算出原價 (2)，才知道要對哪個金額打折", "接著判斷會員資格算折扣 (3)，才能顯示正確應付金額請顧客付款 (4)", "最後付款完成才印發票 (1) → 若把 (4) 排在 (3) 前面，顧客就會付錯錢！"],
+      takeaway: "演算法強調「明確的先後依賴關係」：後一步需要的資料，前一步必須先準備好。"
     },
     {
-      id: "r04", ch: 1, tag: "演繹邏輯",
-      title: "集合包含與必然推論",
-      code: "# 已知前提 1：所有的貓都喜歡魚\n# 已知前提 2：咪咪是貓",
-      question: "根據以上兩個前提，「必然」可以確定咪咪喜歡什麼？",
-      options: ["主人", "魚", "貓樂棒", "只能確定喜歡主人與貓樂棒"],
-      correct: 1,
-      trace: ["所有貓 ⊂ 喜歡魚的生物", "咪咪 ∈ 貓", "因此必然推得：咪咪一定喜歡魚！（其他選項前提未保證）"],
-      takeaway: "程式邏輯只承認前提「必然保證」的結論，不能憑個人經驗腦補。"
+      id: "r03", ch: 1, tag: "邊界漏洞偵測",
+      title: "抓出流程圖漏掉的「幽靈邊界」",
+      code: "# 某抽獎機流程規則：\n# 規則 1：若點數 > 80  → 送大獎\n# 規則 2：若點數 < 80  → 送安慰獎",
+      question: "小華剛好集滿了「80 點」，把卡片插進這台抽獎機後會發生什麼事？",
+      options: [
+        "自動拿到大獎",
+        "自動拿到安慰獎",
+        "兩條條件都不成立！80 點掉進邏輯黑洞，系統可能卡住或什麼都不給",
+        "電腦會自動把 80 點進位成 81 點"
+      ],
+      correct: 2,
+      trace: ["檢查規則 1：80 > 80 為 False（沒有包含等號！）", "檢查規則 2：80 < 80 也是 False！", "設計條件分支時忘記寫 >= 或 <=，就會在臨界點留下「沉默漏洞」！"],
+      takeaway: "產品設計與驗證必考題：每條條件的「交界點（剛好等於）」都要親自檢查是否無縫覆蓋！"
     },
     {
-      id: "r05", ch: 1, tag: "模式辨識",
-      title: "模式辨識與狀態交替",
-      code: "# 觀察感測器每週期的訊號規律：\n# [ON, OFF, ON, OFF, ON, ?]",
-      question: "依循每 2 步重複一次的週期模式，下一個感測器訊號會是什麼？",
-      options: ["ON", "OFF", "ERROR", "無法判斷"],
+      id: "r04", ch: 1, tag: "嚴謹驗證推理",
+      title: "系統規則反推：Alex 有沒有通過認證？",
+      code: "# 校園論壇權限規則：\n# 規則：「只有通過實名認證的帳號，才能在討論區發表留言。」\n# 觀察紀錄：Alex 今天在討論區沒有留下任何留言。",
+      question: "單憑這條規則與觀察紀錄，關於「Alex 是否已通過實名認證」，最嚴謹的結論是？",
+      options: [
+        "Alex 一定還沒通過實名認證",
+        "Alex 一定已經通過實名認證",
+        "無法確定——他可能已通過認證，只是今天剛好沒想留言",
+        "系統權限規則自相矛盾"
+      ],
+      correct: 2,
+      trace: ["規則是「能留言 → 必已認證」（認證是必要條件，不是有認證就強迫每天留言）", "沒留言有兩種可能：① 還沒認證不能留；② 已認證但只是在潛水！", "因此嚴謹邏輯下「無法確定」才是唯一正確推論。"],
+      takeaway: "除錯與驗證時只相信「邏輯必然保證」的事實，絕不把「沒發生結果」誤當成「沒權限」。"
+    },
+    {
+      id: "r05", ch: 1, tag: "週期模式推算",
+      title: "不用一個個數！預測第 100 步的號誌燈",
+      code: "# 智慧路口號誌依固定順序循環切換：\n# 第 0 步：綠燈  |  第 1 步：黃燈  |  第 2 步：紅燈\n# 第 3 步：綠燈  |  第 4 步：黃燈  |  第 5 步：紅燈 ...",
+      question: "依此每 3 步循環一次的規律，不需要從 0 數到 100，請問「第 100 步」會亮什麼燈？",
+      options: ["綠燈", "黃燈", "紅燈", "無法計算"],
       correct: 1,
-      trace: ["索引 0, 2, 4（偶數步）皆為 ON", "索引 1, 3, 5（奇數步）皆為 OFF → 第 6 項（索引 5）為 OFF"],
-      takeaway: "模式辨識（Pattern Recognition）幫我們找出週期規則，用 `step % 2` 一行就能寫進程式！"
+      trace: ["週期長度為 3：餘數 0 → 綠燈、餘數 1 → 黃燈、餘數 2 → 紅燈", "計算 100 除以 3：100 = 3 × 33 + 1，餘數為 1（Python 寫作 100 % 3 == 1）", "餘數 1 對應「黃燈」——用餘數運算一秒預測第 100 萬步！"],
+      takeaway: "找到重複週期再用餘數 `%`，就是運算思維裡「模式辨識＋抽象化」的經典超能力。"
     },
     {
       id: "r06", ch: 1, tag: "Knuth 五特性",
@@ -148,14 +168,14 @@
       takeaway: "看到 `=` 永遠先算右邊（用舊值），算完再放進左邊變數！"
     },
     {
-      id: "r09", ch: 2, tag: "變數運算",
-      title: "兩變數相加識讀",
-      code: "x = 5\ny = 3\nprint(x + y)",
-      question: "如果 x = 5 且 y = 3，那麼 x + y 印出的結果是多少？",
-      options: ["6", "7", "8", "9"],
-      correct: 2,
-      trace: ["讀取 x 的值為 5，讀取 y 的值為 3", "5 + 3 = 8"],
-      takeaway: "變數名稱像標籤，運算時電腦會自動打開箱子取出裡面的值。"
+      id: "r09", ch: 2, tag: "整除與餘數",
+      title: "電影時長換算：// 與 % 雙劍合璧",
+      code: "total_mins = 135\nh = total_mins // 60\nm = total_mins % 60\nprint(h, m)",
+      question: "電影總長 135 分鐘，執行這段換算程式碼後，螢幕會印出什麼？",
+      options: ["2.25 15", "2 15", "2 35", "1 75"],
+      correct: 1,
+      trace: ["135 // 60 取整數商 → 135 ÷ 60 = 2 餘 15，所以 h = 2", "135 % 60 取餘數 → m = 15", "最後 print(h, m) 印出 2 15（2 小時 15 分）！"],
+      takeaway: "`//` 拿商數（幾小時、每人分幾個），`%` 拿餘數（剩幾分、剩幾個零頭），時間與分帳超常用！"
     },
     {
       id: "r10", ch: 2, tag: "型態陷阱",
@@ -182,11 +202,11 @@
     {
       id: "r12", ch: 3, tag: "邏輯逆否命題",
       title: "從結果反推天氣條件",
-      code: "# 規則 1：如果是晴天 → 去公園\n# 規則 2：如果是下雨 → 在家看書\n# （注意：規則沒說多雲時會去哪！）",
-      question: "系統規則：若晴天則開放戶外球場，若下雨則改室內體育館。現在改在「室內體育館」上課，那麼天氣可能是？",
+      code: "# 學校場地切換規則：\n# 規則 1：如果是晴天 → 開放戶外球場\n# 規則 2：如果是下雨 → 改在室內體育館",
+      question: "今天廣播宣布「改在室內體育館上課」。單憑這兩條規則，關於今天的天氣，最嚴謹的推論是？",
       options: ["一定是晴天", "一定是下雨", "一定是多雲", "除了晴天以外都有可能"],
       correct: 3,
-      trace: ["若是晴天，依規則一定會開放戶外球場（矛盾，所以絕不是晴天！）", "下雨會改室內，但規則沒禁止「空氣品質紫爆／酷熱／多雲」時也改室內", "因此最嚴謹的邏輯結論是：除了晴天都有可能！"],
+      trace: ["若是晴天，依規則一定會開放戶外球場（矛盾，所以絕不是晴天！）", "下雨會改室內，但規則沒禁止「空汙紫爆／酷熱／陰天」時也改室內", "因此最嚴謹的邏輯結論是：除了晴天都有可能！"],
       takeaway: "「若 A 則 B」成立時，看到 B 發生不能反推一定是 A，但看到「非 B」一定能反推「非 A」！"
     },
     {
@@ -243,13 +263,13 @@
     },
     {
       id: "r18", ch: 4, tag: "條件＋累計",
-      title: "條件成立才累計時間",
-      code: "days = [True, True, True, False]\nhours = 0\nfor done in days:\n    if done:\n        hours += 1\nprint(hours)",
-      question: "完成功課可玩 1 小時，連續 3 天完成、第 4 天沒完成，總共可以玩幾小時？",
-      options: ["1 小時", "2 小時", "3 小時", "4 小時"],
+      title: "達標獎勵點數累計追蹤",
+      code: "scores = [55, 80, 92, 59, 60]\nbonus = 0\nfor s in scores:\n    if s >= 60:\n        bonus += 2\nprint(bonus)",
+      question: "逐一追蹤這段迴圈後，最後螢幕印出的 bonus 是多少？",
+      options: ["3", "4", "6", "10"],
       correct: 2,
-      trace: ["第 1–3 天 done 皆為 True → hours 依序變 1 → 2 → 3", "第 4 天為 False，不加 → 最終為 3"],
-      takeaway: "迴圈內包條件（for + if）就是「計數器篩選」的標準寫法。"
+      trace: ["55 (<60 跳過)、80 (>=60，bonus=2)、92 (>=60，bonus=4)", "59 (<60 跳過)、60 (剛好 >=60 成立！bonus=6)", "共有 3 筆達標 × 每次 +2 → 最終 bonus = 6！"],
+      takeaway: "追蹤 `for + if` 累計器時，除了看條件邊界（`>= 60` 包含 60），還要看清每次加幾（`+= 2`）！"
     },
     {
       id: "r19", ch: 4, tag: "多指令迴圈",
@@ -354,14 +374,14 @@
       takeaway: "遇到二維陣列統計題，把所有元素逐列攤開檢查 `x % 2 == 1` 就萬無一失。"
     },
     {
-      id: "r29", ch: 5, tag: "字典最大值",
-      title: "讀取字典找出數量最多的水果",
-      code: 'fruits = {"apple": 5, "banana": 7, "cherry": 4}\nbest = max(fruits, key=fruits.get)\nprint(best)',
-      question: "給定上方字典，哪一個水果的數量最多？",
-      options: ["apple", "banana", "cherry", "都一樣"],
-      correct: 1,
-      trace: ["apple: 5, banana: 7, cherry: 4", "比較 5, 7, 4 → 最大值為 7，對應的鍵名是 \"banana\""],
-      takeaway: "字典是 `鍵(Key): 值(Value)` 成對儲存，比較大小要看冒號右邊的值！"
+      id: "r29", ch: 5, tag: "字典更新與比較",
+      title: "字典分數即時更新後誰領先？",
+      code: 'scores = {"Alice": 80, "Bob": 90}\nscores["Alice"] += 15\nscores["Bob"] -= 5\nprint(scores["Alice"] > scores["Bob"])',
+      question: "經過兩次分數加減更新後，最後一行 `print(...)` 會印出什麼結果？",
+      options: ["True", "False", "95", "85"],
+      correct: 0,
+      trace: ['scores["Alice"] 從 80 + 15 更新為 95', 'scores["Bob"] 從 90 - 5 更新為 85', "比較 95 > 85 → 結果為布林值 True！"],
+      takeaway: "字典的值可以隨時透過 `dict[key] += ...` 原地修改，最後比較式回傳的是布林值 `True/False`。"
     },
 
     /* --- Ch 6: 除錯、排序與搜尋 --- */
@@ -415,12 +435,12 @@
         <rect x="6" y="6" width="408" height="108" rx="14" fill="#fffaf4" stroke="#d8cbe8" stroke-width="1.5"/>
         <text x="20" y="28" fill="#221f33" font-size="12" font-weight="800">目標：剛好裝滿 37 公升，瓶數最少！</text>
         <g font-family="Plus Jakarta Sans,sans-serif" font-weight="800" text-anchor="middle">
-          <rect x="20" y="42" width="54" height="58" rx="10" fill="#fff0ed" stroke="#f45d48" stroke-width="2"/><text x="47" y="75" fill="#f45d48" font-size="14">32L</text>
-          <rect x="84" y="48" width="54" height="52" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.5"/><text x="111" y="78" fill="#7a7694" font-size="13">16L</text>
-          <rect x="148" y="54" width="54" height="46" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.5"/><text x="175" y="81" fill="#7a7694" font-size="13">8L</text>
-          <rect x="212" y="60" width="54" height="40" rx="10" fill="#e6f9f1" stroke="#059669" stroke-width="2"/><text x="239" y="84" fill="#059669" font-size="13">4L</text>
-          <rect x="276" y="66" width="54" height="34" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.5"/><text x="303" y="87" fill="#7a7694" font-size="12">2L</text>
-          <rect x="340" y="72" width="54" height="28" rx="10" fill="#e8f6fe" stroke="#0284c7" stroke-width="2"/><text x="367" y="90" fill="#0284c7" font-size="12">1L</text>
+          <rect x="20" y="42" width="54" height="58" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.8"/><text x="47" y="75" fill="#221f33" font-size="14">32L</text>
+          <rect x="84" y="48" width="54" height="52" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.8"/><text x="111" y="78" fill="#221f33" font-size="13">16L</text>
+          <rect x="148" y="54" width="54" height="46" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.8"/><text x="175" y="81" fill="#221f33" font-size="13">8L</text>
+          <rect x="212" y="60" width="54" height="40" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.8"/><text x="239" y="84" fill="#221f33" font-size="13">4L</text>
+          <rect x="276" y="66" width="54" height="34" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.8"/><text x="303" y="87" fill="#221f33" font-size="12">2L</text>
+          <rect x="340" y="72" width="54" height="28" rx="10" fill="#fff" stroke="#d6cee5" stroke-width="1.8"/><text x="367" y="90" fill="#221f33" font-size="12">1L</text>
         </g>
       </svg>`,
       question: "珍妮最少需要拿幾個瓶子？分別是哪些容量？",
@@ -453,16 +473,16 @@
           <rect x="202" y="20" width="196" height="88" rx="10" fill="#f5f0ff" stroke="#7c3aed"/>
           <text x="214" y="40" fill="#221f33">候選會面點座標：</text>
           <text x="214" y="60" fill="#4e4a66">正方形(3,3)  三角形(4,4)</text>
-          <text x="214" y="80" fill="#059669">圓  形(5,4)  菱  形(5,5)</text>
+          <text x="214" y="80" fill="#4e4a66">圓  形(5,4)  菱  形(5,5)</text>
           <text x="214" y="98" fill="#d97706">距離 = |x1-x2| + |y1-y2|</text>
         </g>
       </svg>`,
       question: "要讓三位朋友「總旅行格數」最短，應該選哪一個會面點？",
       options: [
-        "正方形 (3, 3) — 總距離 15",
-        "三角形 (4, 4) — 總距離 13",
-        "圓形 (5, 4) — 總距離 12",
-        "菱形 (5, 5) — 總距離 13"
+        "正方形 (3, 3)",
+        "三角形 (4, 4)",
+        "圓形 (5, 4)",
+        "菱形 (5, 5)"
       ],
       correct: 2,
       hint: "試試把 X 座標 (1, 5, 7) 排順序找正中間（中位數），再把 Y 座標 (1, 4, 7) 排順序找正中間！",
@@ -552,16 +572,16 @@
           <rect x="120" y="0" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="139" y="14">1</text>
           <rect x="160" y="0" width="38" height="20" rx="4" fill="#e6f9f1" stroke="#059669" stroke-width="2"/><text x="179" y="14" fill="#059669">F</text>
           <rect x="0" y="22" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="19" y="36">1</text>
-          <rect x="40" y="22" width="38" height="20" rx="4" fill="#fef5e1" stroke="#d97706"/><text x="59" y="36">2</text>
-          <rect x="80" y="22" width="38" height="20" rx="4" fill="#fef5e1" stroke="#d97706"/><text x="99" y="36">0</text>
-          <rect x="120" y="22" width="38" height="20" rx="4" fill="#fef5e1" stroke="#d97706"/><text x="139" y="36">2</text>
-          <rect x="160" y="22" width="38" height="20" rx="4" fill="#fef5e1" stroke="#d97706"/><text x="179" y="36">3</text>
-          <rect x="0" y="44" width="38" height="20" rx="4" fill="#fef5e1" stroke="#d97706"/><text x="19" y="58">2</text>
-          <rect x="40" y="44" width="38" height="20" rx="4" fill="#fef5e1" stroke="#d97706"/><text x="59" y="58">2</text>
+          <rect x="40" y="22" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="59" y="36">2</text>
+          <rect x="80" y="22" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="99" y="36">0</text>
+          <rect x="120" y="22" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="139" y="36">2</text>
+          <rect x="160" y="22" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="179" y="36">3</text>
+          <rect x="0" y="44" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="19" y="58">2</text>
+          <rect x="40" y="44" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="59" y="58">2</text>
           <rect x="80" y="44" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="99" y="58">0</text>
           <rect x="120" y="44" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="139" y="58">2</text>
           <rect x="160" y="44" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="179" y="58">1</text>
-          <rect x="0" y="66" width="38" height="20" rx="4" fill="#fef5e1" stroke="#d97706"/><text x="19" y="80">3</text>
+          <rect x="0" y="66" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="19" y="80">3</text>
           <rect x="40" y="66" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="59" y="80">1</text>
           <rect x="80" y="66" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="99" y="80">0</text>
           <rect x="120" y="66" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="139" y="80">2</text>
@@ -573,9 +593,9 @@
           <rect x="160" y="88" width="38" height="20" rx="4" fill="#fff" stroke="#d6cee5"/><text x="179" y="102">0</text>
         </g>
         <text x="234" y="38" fill="#221f33" font-size="11.5" font-weight="800">規則：只能往右 (→) 或往上 (↑)</text>
-        <text x="234" y="60" fill="#4e4a66" font-size="11">提示：每格最佳值 =</text>
-        <text x="234" y="78" fill="#7c3aed" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">max(左格, 下格) + 本格糖果</text>
-        <text x="234" y="102" fill="#059669" font-size="11" font-weight="800">別被下方 1+3 騙了，比比看上方！</text>
+        <text x="234" y="62" fill="#4e4a66" font-size="11">思考挑戰：</text>
+        <text x="234" y="82" fill="#7c3aed" font-size="11" font-weight="800">試試不同轉彎路徑，找出最高總數！</text>
+        <text x="234" y="104" fill="#4e4a66" font-size="11">起點 S 與終點 F 不含糖果</text>
       </svg>`,
       question: "請問這個機器人從左下角 S 走到右上角 F，最多總共可以收集到幾顆糖果？",
       options: ["11 顆", "13 顆", "14 顆", "16 顆"],
@@ -597,13 +617,13 @@
         <text x="20" y="28" fill="#221f33" font-size="11.5" font-weight="800">已排序海狸體重 (kg)：[ 2, 3, 5, 8, 9, 9, 12, 12, 22 ]</text>
         <rect x="20" y="42" width="180" height="50" rx="10" fill="#e8f6fe" stroke="#0284c7" stroke-width="2"/>
         <text x="110" y="62" text-anchor="middle" fill="#0284c7" font-size="12" font-weight="800">電梯 1（限重 30 kg）</text>
-        <text x="110" y="80" text-anchor="middle" fill="#4e4a66" font-size="11">例：12 + 9 + 9 = 30 kg</text>
+        <text x="110" y="80" text-anchor="middle" fill="#4e4a66" font-size="11">可放進來的總重 ≤ 30 kg</text>
         <rect x="220" y="42" width="180" height="50" rx="10" fill="#e6f9f1" stroke="#059669" stroke-width="2"/>
         <text x="310" y="62" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">電梯 2（限重 30 kg）</text>
-        <text x="310" y="80" text-anchor="middle" fill="#4e4a66" font-size="11">剩下的最輕幾隻能塞滿嗎？</text>
+        <text x="310" y="80" text-anchor="middle" fill="#4e4a66" font-size="11">怎麼分組能載進最多隻？</text>
       </svg>`,
       question: "同時最多可以讓幾隻海狸搭進這兩部限重各 30 公斤的電梯？",
-      options: ["6 隻海狸", "7 隻海狸", "8 隻海狸（兩部剛好 30 + 30 = 60 kg！）", "9 隻海狸全部上車"],
+      options: ["6 隻海狸", "7 隻海狸", "8 隻海狸", "9 隻海狸"],
       correct: 2,
       hint: "想要塞最多「隻」，當然要優先挑「最輕」的海狸！先算前 8 隻總重：`2+3+5+8+9+9+12+12` 剛好是多少？",
       discussion: [
@@ -623,7 +643,7 @@
           <text x="20" y="28" fill="#221f33">1號走完：[開, 關, 關, 關, 關] → 10000（反過來看 = 00001 = 1）</text>
           <text x="20" y="48" fill="#0284c7">2號走完：[關, 開, 關, 關, 關] → 01000（反過來看 = 00010 = 2）</text>
           <text x="20" y="68" fill="#7c3aed">3號走完：[開, 開, 關, 關, 關] → 11000（反過來看 = 00011 = 3）</text>
-          <text x="20" y="88" fill="#f45d48">?號走完：[開, 開, 開, 開, 開] → 11111（五位二進位最大值 = 31！）</text>
+          <text x="20" y="88" fill="#f45d48">?號走完：[開, 開, 開, 開, 開] → 11111（想一想：這對應哪個數字？）</text>
         </g>
       </svg>`,
       question: "請問「幾號學生」走進走廊時會發現 5 扇門全開，成為第一位回家喝茶的獲勝者？",

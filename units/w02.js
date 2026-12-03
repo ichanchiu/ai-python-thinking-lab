@@ -30,18 +30,12 @@
       },
       {
         id: "w02-ops-input",
-        layout: "concept-svg",
-        navTitle: "7 大運算子、input() 轉型與清理",
-        kicker: "Python 基礎 · 數學運算與使用者互動",
-        title: "<code>//</code> 整除、<code>%</code> 餘數、<code>**</code> 次方 ＋ <span class='grad-text'><code>input()</code> 永遠給你字串！</span>",
-        chip: "圖解 ＋ 隨堂選擇",
+        layout: "ops-pipeline",
+        navTitle: "動態管線：7 大運算子與 input() 轉型",
+        kicker: "互動視覺實驗 · 數學運算與使用者輸入",
+        title: "<code>//</code> 整除、<code>%</code> 餘數 ＋ <span class='grad-text'>親眼看 <code>input()</code> 轉型資料管線！</span>",
+        chip: "動態管線 ＋ 選擇",
         chipKind: "quiz",
-        diagram: "ops-cheat",
-        cards: [
-          { tone: "peach", title: "7 大算術運算子一次看懂", body: "除了 <code>+ - * /</code>，必學 <code>//</code>（只取整數商）、<code>%</code>（餘數，判奇偶與 24h 時差 <code>(hour - 15) % 24</code> 超好用）與 <code>**</code>（次方）。" },
-          { tone: "sky", title: "黃金鐵則：<code>input()</code> 回傳一定是 <code>str</code>！", body: "使用者輸入西元年 <code>2026</code>，電腦拿到的是文字 <code>\"2026\"</code>！想算民國年 <code>year - 1911</code>，必須先轉型 <code>int(input(...))</code>（浮點數用 <code>float()</code>，數字轉文字用 <code>str()</code>）。" },
-          { tone: "mint", title: "防呆字串清理雙連招：<code>.strip().lower()</code>", body: "先剝掉前後多餘空白，再統一轉成小寫，把 <code>\"  ViP  \"</code> 一行洗乾淨變成標準的 <code>\"vip\"</code>！" },
-        ],
         quizKey: "s09",
       },
       {

@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
   <link rel="stylesheet" href="/styles.css?v=15" />
-  <link rel="stylesheet" href="/deck.css?v=2" />
+  <link rel="stylesheet" href="/deck.css?v=3" />
 </head>
 <body data-page="course">
   <canvas id="confetti-canvas"></canvas>
@@ -34,6 +34,10 @@
     </div>
     <div class="deck-top-right">
       <span class="sync-pill" id="deck-sync-pill">雲端同步就緒</span>
+      <div style="display:inline-flex;align-items:center;gap:4px;" title="調整投影片字體大小">
+        <button type="button" class="icon-btn" id="font-dec-btn" style="padding:5px 9px;font-weight:900;">A-</button>
+        <button type="button" class="icon-btn" id="font-inc-btn" style="padding:5px 9px;font-weight:900;">A+</button>
+      </div>
       <button type="button" class="icon-btn" id="progress-modal-btn">
         <span id="hud-xp-pill">進度與複習</span>
       </button>
@@ -120,18 +124,18 @@
   <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js" defer></script>
   <script src="/course-shell.js?v=4" defer></script>
   <script src="/highlight.js?v=15" defer></script>
-  <script src="/curriculum.js?v=15" defer></script>
-  <script src="/practice_bank.js?v=15" defer></script>
-  <script src="/deck-diagrams.js?v=2" defer></script>
+  <script src="/curriculum.js?v=16" defer></script>
+  <script src="/practice_bank.js?v=16" defer></script>
+  <script src="/deck-diagrams.js?v=3" defer></script>
 
   <!-- Extensible Modular Curriculum Deck (Add new Lesson units/*.js scripts anytime!) -->
   <script src="/units/catalog.js?v=3" defer></script>
   <script src="/units/w01.js?v=4" defer></script>
-  <script src="/units/w02.js?v=4" defer></script>
+  <script src="/units/w02.js?v=5" defer></script>
   <script src="/units/w03.js?v=4" defer></script>
-  <script src="/units/w04.js?v=4" defer></script>
-  <script src="/units/w05.js?v=4" defer></script>
-  <script src="/units/w06.js?v=4" defer></script>
-  <script src="/deck-engine.js?v=3" defer></script>
+  <script src="/units/w04.js?v=5" defer></script>
+  <script src="/units/w05.js?v=5" defer></script>
+  <script src="/units/w06.js?v=5" defer></script>
+  <script src="/deck-engine.js?v=4" defer></script>
 </body>
 </html>

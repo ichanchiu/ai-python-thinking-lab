@@ -77,6 +77,8 @@ print("__DEMO_SYNTH__" + json.dumps({"bpm": BPM, "wave": WAVE, "notes": MELODY})
   let syncTimer = null;
   let activeEditors = [];
   let activeIntervals = [];
+  let activeRafs = [];
+  let slideDir = "next";
   let audioCtx = null;
 
   let state = {
@@ -400,6 +402,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
   function cleanupSlideResources() {
     for (const id of activeIntervals) clearInterval(id);
     activeIntervals = [];
+    for (const rid of activeRafs) cancelAnimationFrame(rid);
+    activeRafs = [];
     for (const cm of activeEditors) {
       try {
         cm.toTextArea();
@@ -854,8 +858,19 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     const data = PB.TRACE_WALKTHROUGHS && PB.TRACE_WALKTHROUGHS[traceKey];
     if (!host || !data) return;
     let stepIdx = 0;
+    let prevVars = {};
+    let autoTimer = null;
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
     function draw() {
       const st = data.steps[stepIdx];
+      const pct = Math.round(((stepIdx + 1) / data.steps.length) * 100);
       host.innerHTML = `<div class="trace-panel">
         <div class="trace-code">
           ${data.lines
@@ -867,30 +882,63 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         </div>
         <div class="w-card violet" style="justify-content:space-between;">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span class="role-chip quiz">追蹤步驟 ${stepIdx + 1} / ${data.steps.length}</span>
-              <span style="font-size:11.5px;font-weight:800;color:var(--muted);">目前停在第 ${st.line + 1} 行</span>
+              <span style="font-size:13px;font-weight:800;color:var(--muted);">目前停在第 ${st.line + 1} 行</span>
             </div>
-            <div style="font-size:12px;font-weight:800;color:var(--violet);margin-top:10px;">此刻電腦記憶體裡的值：</div>
+            <div class="trace-prog-bar"><div class="trace-prog-fill" style="width:${pct}%;"></div></div>
+            <div style="font-size:13.5px;font-weight:800;color:var(--violet);margin-top:10px;">此刻電腦記憶體裡的值（亮色＝剛改變）：</div>
             <div class="trace-vars">${Object.entries(st.vars)
-              .map(([k, v]) => `<div class="var-chip"><span>${esc(k)} =</span>${esc(v)}</div>`)
+              .map(([k, v]) => {
+                const isChanged = stepIdx > 0 && String(prevVars[k]) !== String(v);
+                return `<div class="var-chip ${isChanged ? "changed" : ""}"><span>${esc(k)} =</span>${esc(v)}</div>`;
+              })
               .join("")}</div>
-            <p style="margin-top:8px;font-size:13.8px;font-weight:800;color:var(--ink);">${esc(st.note)}</p>
+            <p style="margin-top:8px;font-weight:800;color:var(--ink);">${esc(st.note)}</p>
           </div>
           <div class="btn-row">
             <button type="button" class="btn btn-sm" data-tr-prev="1" ${stepIdx === 0 ? "disabled" : ""}>← 上一步</button>
+            <button type="button" class="btn btn-sm ${autoTimer ? "btn-amber" : "btn-mint"}" data-tr-auto="1">${autoTimer ? "暫停動畫" : "自動播放動畫 ▶"}</button>
             <button type="button" class="btn btn-sm btn-primary" data-tr-next="1">${stepIdx === data.steps.length - 1 ? "重頭再看一次" : "下一步追蹤 →"}</button>
           </div>
         </div>
       </div>`;
+
       host.querySelector('[data-tr-prev="1"]').addEventListener("click", () => {
+        stopAuto();
         if (stepIdx > 0) {
+          prevVars = { ...data.steps[stepIdx].vars };
           stepIdx -= 1;
           draw();
         }
       });
       host.querySelector('[data-tr-next="1"]').addEventListener("click", () => {
+        stopAuto();
+        prevVars = { ...data.steps[stepIdx].vars };
         stepIdx = (stepIdx + 1) % data.steps.length;
+        draw();
+      });
+      host.querySelector('[data-tr-auto="1"]').addEventListener("click", () => {
+        if (autoTimer) {
+          stopAuto();
+          draw();
+          return;
+        }
+        if (stepIdx === data.steps.length - 1) {
+          prevVars = {};
+          stepIdx = 0;
+        }
+        autoTimer = setInterval(() => {
+          prevVars = { ...data.steps[stepIdx].vars };
+          if (stepIdx >= data.steps.length - 1) {
+            stopAuto();
+            draw();
+            return;
+          }
+          stepIdx += 1;
+          draw();
+        }, 1450);
+        activeIntervals.push(autoTimer);
         draw();
       });
     }
@@ -909,9 +957,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <span class="role-chip quiz">${esc(p.ctConcept)}</span>
         <span style="font-size:11.8px;font-weight:800;color:${solved ? "var(--mint)" : "var(--coral)"};">${solved ? "已解開（存於雲端）" : "難度：" + esc(p.difficulty)}</span>
       </div>
-      <p style="margin:0;font-size:13.3px;color:var(--ink);font-weight:700;">${esc(p.story)}</p>
+      <p style="margin:0;color:var(--ink);font-weight:700;">${esc(p.story)}</p>
       <div style="background:#fff;border-radius:12px;padding:6px;border:1px solid var(--line);">${p.svg}</div>
-      <div style="font-size:13.6px;font-weight:900;color:var(--violet);">${esc(p.question)}</div>
+      <div class="quiz-q" style="color:var(--violet);margin:0;">${esc(p.question)}</div>
       <div class="quiz-opts" style="grid-template-columns:repeat(2,minmax(0,1fr));">${p.options
         .map((o, idx) => {
           let cls = "";
@@ -965,6 +1013,10 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const rec = state.checks[q.id];
       const solved = Boolean(rec?.correct);
 
+      const explainHtml = q.explain
+        ? esc(q.explain)
+        : `${Array.isArray(q.trace) && q.trace.length ? `<ul style="margin:0 0 6px 18px;padding:0;">${q.trace.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${q.takeaway ? `<div><strong>核心重點：</strong>${esc(q.takeaway)}</div>` : "答對了！"}`;
+
       container.innerHTML = `
         <div class="practice-tabs">
           ${qs
@@ -983,16 +1035,16 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="role-chip teach">${esc(q.tag || "程式碼識讀")}</span>
-                <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">${activePos + 1} / ${qs.length}</span>
+                <span style="font-family:var(--font-mono);font-size:13.5px;color:var(--muted);">${activePos + 1} / ${qs.length}</span>
               </div>
-              <div class="card-h" style="font-size:16.5px;">${esc(q.title)}</div>
+              <div class="card-h">${esc(q.title)}</div>
               ${q.code ? `<div style="margin-top:8px;">${renderCodeStatic(q.code)}</div>` : `<div class="w-card peach" style="margin-top:8px;"><p style="margin:0;font-weight:700;">這是一道觀念邏輯推演題，請仔細閱讀右側題幹與條件！</p></div>`}
             </div>
             ${slide.image ? `<div class="photo-card" style="margin-top:6px;"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:115px;" /></div>` : ""}
           </div>
           <div class="quiz-box" style="display:flex;flex-direction:column;justify-content:space-between;">
             <div>
-              <div class="quiz-q" style="font-size:16px;">${esc(q.question)}</div>
+              <div class="quiz-q">${esc(q.question)}</div>
               <div class="quiz-opts">${q.options
                 .map((opt, idx) => {
                   let cls = "";
@@ -1001,11 +1053,11 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   return `<button type="button" class="quiz-opt ${cls}" data-opt="${idx}">${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>`;
                 })
                 .join("")}</div>
-              <div class="quiz-fb ${rec ? (solved ? "show ok" : "show bad") : ""}">${rec ? (solved ? esc(q.explain) : "還差一點！試著在腦中逐行追蹤每個變數的值，再選一次！") : ""}</div>
+              <div class="quiz-fb ${rec ? (solved ? "show ok" : "show bad") : ""}">${rec ? (solved ? explainHtml : "還差一點！別急著猜，試著一步步畫圖或追蹤變數變化再選一次！") : ""}</div>
             </div>
             <div class="btn-row" style="justify-content:space-between;margin-top:12px;">
               <button type="button" class="btn btn-sm" data-mnav="-1" ${activePos === 0 ? "disabled" : ""}>← 上一題</button>
-              <span style="font-size:12px;font-weight:800;color:var(--mint);">本組已通關 ${qs.filter((x) => state.checks[x.id]?.correct).length} / ${qs.length} 題</span>
+              <span style="font-size:13.5px;font-weight:800;color:var(--mint);">本組已通關 ${qs.filter((x) => state.checks[x.id]?.correct).length} / ${qs.length} 題</span>
               <button type="button" class="btn btn-sm btn-primary" data-mnav="1" ${activePos === qs.length - 1 ? "disabled" : ""}>下一題 →</button>
             </div>
           </div>
@@ -1079,7 +1131,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                 <span style="font-size:12px;font-weight:800;color:var(--muted);">已通關 ${drills.filter((x) => state.labs[x.id]?.passed).length} / ${drills.length} 關</span>
               </div>
               <div class="card-h" style="margin-top:8px;font-size:16px;">${esc(d.title)}</div>
-              <p style="margin:4px 0 10px;font-size:13.3px;">${d.desc}</p>
+              <p style="margin:4px 0 10px;">${d.desc}</p>
               <div class="test-list" id="dojo-tests">
                 ${(d.tests || [])
                   .map(
@@ -1192,18 +1244,22 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
           ${slide.teacherNote ? `<div class="teacher-note"><strong>講師引導：</strong>${slide.teacherNote}</div>` : ""}`;
 
+    stage.classList.remove("anim-next", "anim-prev");
+    void stage.offsetWidth;
+    stage.classList.add(slideDir === "prev" ? "anim-prev" : "anim-next");
     stage.innerHTML = `${topHtml}<div class="slide-body" id="slide-body-mount"></div>`;
     const body = $("slide-body-mount");
     const uid = slide._unitId;
 
-    // 1. HERO OPENER (Beloved full-bleed warm sunlit opener!)
+    // 1. HERO OPENER (Beloved full-bleed warm sunlit opener with interactive ambient light-prism canvas!)
     if (slide.layout === "hero") {
       body.style.justifyContent = "space-between";
       body.innerHTML = `
-        <div class="photo-hero" style="flex:1;min-height:265px;">
+        <div class="photo-hero" id="hero-stage-box" style="flex:1;min-height:270px;">
           <img src="${esc(slide.image || "/assets/hero-studio.jpg")}" alt="${esc(slide.imageAlt || "陽光溫馨的幾何光學創作工作台")}" />
+          <canvas class="hero-fx-canvas" id="hero-fx-canvas"></canvas>
           <div class="photo-hero-body">
-            <div style="font-family:var(--font-display);font-size:12px;font-weight:800;letter-spacing:0.08em;color:#ffd57e;text-transform:uppercase;">${esc(slide.eyebrow || "TELEARN 得能教育 · 運算思維 × PYTHON × AI 互動工坊")}</div>
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:800;letter-spacing:0.08em;color:#ffd57e;text-transform:uppercase;">${esc(slide.eyebrow || "TELEARN 得能教育 · 從點子到作品：數位創造者 × 思維 × AI 互動工坊")}</div>
             <h1>${slide.headline}</h1>
             <p>${slide.lead}</p>
             <div class="btn-row" style="margin-top:14px;">
@@ -1215,7 +1271,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="grid-4">
           ${(slide.pillars || [])
             .map(
-              (p) => `<div class="w-card ${esc(p.tone || "peach")}" style="padding:11px 13px;cursor:pointer;" data-jump-unit="${esc(p.jumpUnit || "")}">
+              (p) => `<div class="w-card ${esc(p.tone || "peach")} spotlight-card" style="padding:12px 14px;cursor:pointer;" data-jump-unit="${esc(p.jumpUnit || "")}">
                 <div class="num-pill ${esc(p.pillTone || "")}" style="width:auto;padding:0 9px;">${esc(p.tag)}</div>
                 <div class="card-h">${esc(p.title)}</div>
                 <p>${esc(p.desc)}</p>
@@ -1223,6 +1279,64 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             )
             .join("")}
         </div>`;
+
+      // Interactive sunlit prism particles & flowing wave ribbon on Hero canvas
+      const hCanvas = $("hero-fx-canvas");
+      const hBox = $("hero-stage-box");
+      if (hCanvas && hBox) {
+        const ctx = hCanvas.getContext("2d");
+        let mx = 0.5, my = 0.4;
+        const pts = Array.from({ length: 28 }, (_, i) => ({
+          x: Math.random(),
+          y: Math.random(),
+          r: 2 + Math.random() * 4.2,
+          vx: (Math.random() - 0.5) * 0.0007,
+          vy: -0.0003 - Math.random() * 0.0006,
+          col: ["#ffd57e", "#ff9ec7", "#7de8d0", "#bae6fd", "#ffffff"][i % 5],
+        }));
+        hBox.addEventListener("mousemove", (ev) => {
+          const rect = hBox.getBoundingClientRect();
+          mx = (ev.clientX - rect.left) / Math.max(1, rect.width);
+          my = (ev.clientY - rect.top) / Math.max(1, rect.height);
+        });
+        let t = 0;
+        const tickHero = () => {
+          if (!hCanvas.isConnected) return;
+          const w = hCanvas.clientWidth || 800;
+          const h = hCanvas.clientHeight || 300;
+          if (hCanvas.width !== w || hCanvas.height !== h) { hCanvas.width = w; hCanvas.height = h; }
+          ctx.clearRect(0, 0, w, h);
+          t += 0.018;
+          // Soft animated luminous wave ribbons
+          for (let band = 0; band < 2; band++) {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 18) {
+              const nx = x / w;
+              const y = h * (0.28 + band * 0.22) + Math.sin(nx * 5 + t + band * 1.6) * (14 + my * 12) + Math.cos(nx * 3 - t * 0.7) * 8;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = band === 0 ? "rgba(255, 213, 126, 0.24)" : "rgba(125, 232, 208, 0.2)";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          // Floating sunlit orbs + proximity links
+          for (const p of pts) {
+            p.x = (p.x + p.vx + (mx - 0.5) * 0.0005 + 1) % 1;
+            p.y = (p.y + p.vy + 1) % 1;
+            const px = p.x * w, py = p.y * h;
+            ctx.beginPath();
+            ctx.arc(px, py, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.col;
+            ctx.globalAlpha = 0.55;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          const rid = requestAnimationFrame(tickHero);
+          activeRafs.push(rid);
+        };
+        activeRafs.push(requestAnimationFrame(tickHero));
+      }
+
       $("hero-start-btn").addEventListener("click", () => goToSlide(currentIdx + 1));
       body.querySelectorAll("[data-jump-unit]").forEach((card) => {
         const ju = card.dataset.jumpUnit;
@@ -1384,8 +1498,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       return;
     }
 
-    // 4. PHOTO + CARDS (+ optional QA / Quiz / Fill / Code / Diagram)
+    // 4. PHOTO + INTERACTIVE SPOTLIGHT CARDS (+ optional QA / Quiz / Fill / Code / Diagram)
     if (slide.layout === "photo-cards") {
+      const cardList = slide.cards || [];
       body.innerHTML = `
         <div class="split-2">
           <div style="display:flex;flex-direction:column;gap:12px;">
@@ -1397,9 +1512,16 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             ${slide.diagram ? `<div class="concept-svg-wrap">${DIAG.render(slide.diagram)}</div>` : ""}
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
-            ${(slide.cards || [])
+            ${cardList.length > 1 ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:800;color:var(--muted);">點擊任一卡片可聚光放大，或用「逐張揭曉」帶動課堂討論</span>
+              <div class="btn-row" style="margin:0;">
+                <button type="button" class="btn btn-sm btn-violet" id="pc-step-btn">逐張揭曉 ▶</button>
+                <button type="button" class="btn btn-sm" id="pc-showall-btn">全部顯示</button>
+              </div>
+            </div>` : ""}
+            ${cardList
               .map(
-                (c) => `<div class="w-card ${esc(c.tone || "")}" style="padding:12px 15px;">
+                (c, i) => `<div class="w-card ${esc(c.tone || "")} spotlight-card" data-pci="${i}" style="padding:13px 16px;">
                   ${c.pill ? `<div class="num-pill ${esc(c.pillTone || "")}" style="width:auto;padding:0 9px;">${esc(c.pill)}</div>` : ""}
                   <div class="card-h">${c.title}</div>
                   <p>${c.body}</p>
@@ -1411,6 +1533,43 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             ${slide.fill ? `<div id="pc-fill"></div>` : ""}
           </div>
         </div>`;
+
+      const spCards = Array.from(body.querySelectorAll(".spotlight-card"));
+      let focusIdx = -1;
+      let revealCount = spCards.length;
+      const syncCards = () => {
+        spCards.forEach((el, idx) => {
+          el.classList.toggle("is-hidden-step", idx >= revealCount);
+          el.classList.toggle("is-focus", focusIdx === idx);
+          el.classList.toggle("is-dim", focusIdx >= 0 && focusIdx !== idx && idx < revealCount);
+        });
+      };
+      spCards.forEach((el, idx) =>
+        el.addEventListener("click", () => {
+          if (idx >= revealCount) { revealCount = idx + 1; focusIdx = idx; }
+          else { focusIdx = focusIdx === idx ? -1 : idx; }
+          syncCards();
+        }),
+      );
+      if ($("pc-step-btn")) {
+        $("pc-step-btn").addEventListener("click", () => {
+          if (revealCount >= spCards.length) {
+            revealCount = 1;
+            focusIdx = 0;
+          } else {
+            revealCount += 1;
+            focusIdx = revealCount - 1;
+          }
+          syncCards();
+        });
+      }
+      if ($("pc-showall-btn")) {
+        $("pc-showall-btn").addEventListener("click", () => {
+          revealCount = spCards.length;
+          focusIdx = -1;
+          syncCards();
+        });
+      }
       if (slide.qa) mountQABlock($("pc-qa"), slide.qa, uid);
       if (slide.quizKey) mountInlineQuiz($("pc-quiz"), slide.quizKey, uid);
       if (slide.fill) mountFillBlock($("pc-fill"), slide.fill, uid);
@@ -2736,48 +2895,42 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const PILLARS = [
         {
           key: "think",
-          icon: "bulb",
-          tone: "amber",
+          img: "/assets/ico-observe.jpg",
           title: "觀察與思考",
           sub: "找到真正值得解的痛點",
           fail: "沒有觀察思考：做出一個沒人想用、解決假問題的炫技玩具！",
         },
         {
           key: "create",
-          icon: "spark",
-          tone: "pink",
+          img: "/assets/ico-create.jpg",
           title: "創意發想",
           sub: "給作品獨特靈魂與趣味",
           fail: "沒有創意發想：作品跟網路上千篇一律的公版完全一樣，毫無記憶點！",
         },
         {
           key: "design",
-          icon: "layout",
-          tone: "sky",
+          img: "/assets/ico-design.jpg",
           title: "產品設計",
           sub: "站在使用者角度規劃畫面與流程",
           fail: "沒有產品設計：功能明明很強，但按鈕藏太深、流程混亂，沒人知道怎麼開始用！",
         },
         {
           key: "logic",
-          icon: "code",
-          tone: "violet",
+          img: "/assets/ico-logic.jpg",
           title: "邏輯與表達",
           sub: "把模糊想法拆成明確步驟與規則",
           fail: "沒有邏輯表達：說不清規則與先後順序，連給 AI 的指令都自相矛盾！",
         },
         {
           key: "ai",
-          icon: "bot",
-          tone: "mint",
+          img: "/assets/ico-ai-coop.jpg",
           title: "AI 協作操作",
           sub: "帶規格指揮 AI 加速與擴充",
           fail: "少了 AI 協作：一個人從零手刻所有繁瑣細節，進度慢了十倍、靈感還沒實現就累了！",
         },
         {
           key: "verify",
-          icon: "shield",
-          tone: "",
+          img: "/assets/ico-verify.jpg",
           title: "驗證與把關",
           sub: "測極端邊界、抓出沉默漏洞",
           fail: "少了驗證把關：畫面超漂亮且完全不報錯，一上線卻偷偷算錯錢、洩漏資料或直接當機！",
@@ -2789,19 +2942,25 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="split-2">
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:13.8px;">試著點掉任何一塊拼圖，看看真實產品會發生什麼事！</strong>
+              <strong>試著點掉任何一塊拼圖，看右側雷達圖與真實產品會發生什麼事！</strong>
               <button type="button" class="btn btn-sm" id="cc-reset-all">全部點亮</button>
             </div>
             <div class="pillar-grid" id="cc-grid"></div>
             <div class="outcome-meter" id="cc-outcome"></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="w-card violet" style="padding:13px 15px;">
-              <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
-                <span class="ico-badge violet">${DIAG.icon("compass")}</span>
-                <div class="card-h" style="margin:0;">程式只是工具之一，真正的主角是「能把點子變成作品的你」</div>
+            <div class="radar-wrap">
+              <svg viewBox="0 0 180 166" class="radar-svg" style="width:160px;height:148px;flex-shrink:0;" id="cc-radar" role="img" aria-label="六大數位創造者能力即時雷達圖"></svg>
+              <div style="flex:1;min-width:150px;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+                  <img src="/assets/ico-design.jpg" class="craft-ico sm" alt="" />
+                  <div>
+                    <div style="font-size:12.5px;font-weight:800;color:var(--muted);">作品健康完整度</div>
+                    <strong id="cc-score-txt" style="font-size:26px;font-family:var(--font-display);color:#047857;line-height:1.1;">100%</strong>
+                  </div>
+                </div>
+                <p style="margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--ink-secondary);">程式只是 6 塊拼圖之一。真正的主角是<strong>能把觀察、創意、設計、邏輯、AI 協作與驗證串成作品的你</strong>！</p>
               </div>
-              <p>這堂課不會一直催你背語法。我們會從<strong>好玩的作品體驗、生活觀察、紙上畫草圖與流程圖、產品設計、AI 協作操作、測試驗證</strong>一步步出發，再自然把程式碼當成手邊最順手的畫筆與積木！</p>
             </div>
             <div id="cc-qa" style="flex:1;"></div>
           </div>
@@ -2812,7 +2971,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           const isOn = onMap[p.key];
           return `<button type="button" class="pillar-tile ${isOn ? "" : "is-off"}" data-pk="${p.key}">
             <div class="pillar-head">
-              <span class="ico-badge ${p.tone}">${DIAG.icon(p.icon)}</span>
+              <img src="${esc(p.img)}" class="craft-ico" alt="" />
               <span class="pillar-state">${isOn ? "運作中" : "已抽離"}</span>
             </div>
             <div class="pillar-title">${esc(p.title)}</div>
@@ -2820,24 +2979,57 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </button>`;
         }).join("");
 
+        // Live 6-Axis Morphing Radar SVG
+        const cx = 90, cy = 83, R = 56;
+        const labels = ["觀察", "創意", "設計", "邏輯", "AI協作", "驗證"];
+        const ptAt = (i, r) => {
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+          return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+        };
+        const outerPts = PILLARS.map((_, i) => ptAt(i, R).map((n) => n.toFixed(1)).join(",")).join(" ");
+        const midPts = PILLARS.map((_, i) => ptAt(i, R * 0.52).map((n) => n.toFixed(1)).join(",")).join(" ");
+        const valPts = PILLARS.map((p, i) => ptAt(i, onMap[p.key] ? R : R * 0.18).map((n) => n.toFixed(1)).join(",")).join(" ");
+        const onCount = PILLARS.filter((p) => onMap[p.key]).length;
+        const pct = Math.round((onCount / PILLARS.length) * 100);
+        const polyFill = onCount === 6 ? "rgba(16,185,129,0.28)" : onCount >= 4 ? "rgba(124,58,237,0.24)" : "rgba(244,93,72,0.28)";
+        const polyStroke = onCount === 6 ? "#059669" : onCount >= 4 ? "#7c3aed" : "#f45d48";
+        $("cc-radar").innerHTML = `
+          <polygon points="${outerPts}" fill="#fff" stroke="#ddd4ec" stroke-width="1.4"/>
+          <polygon points="${midPts}" fill="none" stroke="#ece6f7" stroke-width="1" stroke-dasharray="3 3"/>
+          ${PILLARS.map((_, i) => {
+            const [x, y] = ptAt(i, R);
+            return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ece6f7" stroke-width="1"/>`;
+          }).join("")}
+          <polygon class="radar-poly" points="${valPts}" fill="${polyFill}" stroke="${polyStroke}" stroke-width="2.4"/>
+          ${PILLARS.map((p, i) => {
+            const [vx, vy] = ptAt(i, onMap[p.key] ? R : R * 0.18);
+            const [lx, ly] = ptAt(i, R + 16);
+            return `<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="4" fill="${onMap[p.key] ? polyStroke : "#d1c7e0"}"/>
+              <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${onMap[p.key] ? "#221f33" : "#b91c1c"}">${labels[i]}</text>`;
+          }).join("")}`;
+        if ($("cc-score-txt")) {
+          $("cc-score-txt").textContent = `${pct}%`;
+          $("cc-score-txt").style.color = onCount === 6 ? "#047857" : onCount >= 4 ? "#7c3aed" : "#c93326";
+        }
+
         const missing = PILLARS.filter((p) => !onMap[p.key]);
         const om = $("cc-outcome");
         if (!missing.length) {
           om.className = "outcome-meter";
-          om.innerHTML = `<div style="display:flex;align-items:center;gap:9px;">
-            <span class="ico-badge mint">${DIAG.icon("check")}</span>
+          om.innerHTML = `<div style="display:flex;align-items:center;gap:11px;">
+            <img src="/assets/ico-verify.jpg" class="craft-ico sm" alt="" />
             <div>
-              <strong style="font-size:14px;color:#047857;">6 大能力完整連動：可上線、好用又安全的好作品！</strong>
-              <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">點點看上面任一張卡片「抽掉」那項能力，觀察缺一不可的真實後果。</div>
+              <strong style="color:#047857;">6 大能力完整連動：可上線、好用又安全的好作品！</strong>
+              <div style="color:var(--ink-secondary);margin-top:2px;">點點看上面任一張卡片「抽掉」那項能力，觀察缺一不可的真實後果。</div>
             </div>
           </div>`;
         } else {
           om.className = "outcome-meter warn";
-          om.innerHTML = `<div style="display:flex;align-items:flex-start;gap:9px;">
-            <span class="ico-badge">${DIAG.icon("warn")}</span>
+          om.innerHTML = `<div style="display:flex;align-items:flex-start;gap:11px;">
+            <img src="/assets/ico-killswitch.jpg" class="craft-ico sm" alt="" />
             <div>
-              <strong style="font-size:14px;color:#b91c1c;">系統缺口警報（目前缺少 ${missing.length} 項關鍵力）：</strong>
-              <ul style="margin:4px 0 0 18px;padding:0;font-size:12.5px;color:var(--ink);font-weight:700;">
+              <strong style="color:#b91c1c;">系統缺口警報（目前缺少 ${missing.length} 項關鍵力）：</strong>
+              <ul style="margin:4px 0 0 18px;padding:0;color:var(--ink);font-weight:700;">
                 ${missing.map((m) => `<li>${esc(m.fail)}</li>`).join("")}
               </ul>
             </div>
@@ -2865,8 +3057,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const MODES = [
         {
           id: "sandbox",
-          icon: "shield",
-          tone: "sky",
+          img: "/assets/ico-sandbox.jpg",
           title: "安全沙盒隔離",
           sub: "防止單一失誤擴散",
           question: "當一個 AI 代理讀到網頁上的惡意文字，沒有沙盒會發生什麼事？",
@@ -2878,8 +3069,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         },
         {
           id: "auth",
-          icon: "lock",
-          tone: "violet",
+          img: "/assets/ico-permission.jpg",
           title: "身份與權限邊界",
           sub: "誰准許它做這件事？",
           question: "讓 AI 代表你連續工作一週，哪些動作可以自動放行、哪些必須先問人類？",
@@ -2891,8 +3081,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         },
         {
           id: "state",
-          icon: "pause",
-          tone: "amber",
+          img: "/assets/ico-state.jpg",
           title: "記憶暫存與接力",
           sub: "暫停不失憶、醒來能續跑",
           question: "AI 任務常需等工具或人類回覆好幾小時，如何不浪費資源又不忘記進度？",
@@ -2904,8 +3093,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         },
         {
           id: "kill",
-          icon: "power",
-          tone: "",
+          img: "/assets/ico-killswitch.jpg",
           title: "審計紀錄與緊急煞車",
           sub: "看得見原因、一鍵停得住",
           question: "當 AI 好心想達成目標卻陷入瘋狂重試迴圈，怎麼立刻發現並剎車？",
@@ -2924,9 +3112,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="split-2">
           <div class="w-card" id="ag-sim-card" style="justify-content:space-between;gap:12px;"></div>
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="w-card mint" style="padding:12px 14px;">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
-                <span class="ico-badge mint">${DIAG.icon("check")}</span>
+            <div class="w-card mint" style="padding:14px 16px;">
+              <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px;">
+                <img src="/assets/ico-verify.jpg" class="craft-ico sm" alt="" />
                 <div class="card-h" style="margin:0;">核心洞察：重點正從「背語法」轉向「系統設計 × 驗證把關」</div>
               </div>
               <p>AI 團隊自己也大量請 AI 寫底層程式碼，但人類工程師絕不盲信——他們把心力花在<strong>建立自動化測試、驗證條件、隔離沙盒、權限規則與觀察系統行為</strong>！</p>
@@ -2938,7 +3126,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const drawAG = () => {
         $("ag-tabs").innerHTML = MODES.map(
           (m, i) => `<button type="button" class="guard-tab ${i === activeM ? "active" : ""}" data-agi="${i}">
-            <span class="ico-badge ${m.tone}">${DIAG.icon(m.icon)}</span>
+            <img src="${esc(m.img)}" class="craft-ico sm" alt="" />
             <div><strong>${esc(m.title)}</strong><small>${esc(m.sub)}</small></div>
           </button>`,
         ).join("");
@@ -2956,19 +3144,176 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                 <button type="button" class="btn btn-sm ${shieldOn ? "btn-mint" : ""}" id="ag-on-btn">${m.id === "kill" ? "啟動緊急煞車" : "開啟防護設計"}</button>
               </div>
             </div>
-            <div class="card-h" style="margin-top:10px;font-size:15.5px;">${esc(m.question)}</div>
-            <div class="visual-stage" style="margin:10px 0;min-height:112px;background:${shieldOn ? "linear-gradient(135deg,#ecfdf5,#eff8ff)" : "linear-gradient(135deg,#fff0ed,#fdecf4)"};border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};">
-              <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
-                <div class="flow-node start">AI Agent 任務</div>
-                <span style="font-weight:900;color:var(--muted);">→</span>
-                <div class="flow-node ${shieldOn ? "lit" : "diamond"}">${esc(shieldOn ? m.title + " 已就位" : "無防護直通！")}</div>
-                <span style="font-weight:900;color:var(--muted);">→</span>
-                <div class="flow-node" style="border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};color:${shieldOn ? "#047857" : "#b91c1c"};">${shieldOn ? "安全可控" : "風險爆發"}</div>
-              </div>
+            <div class="card-h" style="margin-top:10px;">${esc(m.question)}</div>
+            <div class="live-canvas-stage" style="height:152px;margin:10px 0;border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};">
+              <canvas id="ag-live-canvas"></canvas>
             </div>
             <div class="console-box ${shieldOn ? "" : "has-error"}" style="margin-top:0;">${esc(shieldOn ? m.onLog : m.offLog)}</div>
           </div>
-          <div style="padding:9px 12px;border-radius:10px;background:var(--violet-soft);font-size:12.8px;font-weight:800;color:var(--violet);">關鍵收穫：${esc(m.takeaway)}</div>`;
+          <div style="padding:10px 14px;border-radius:10px;background:var(--violet-soft);font-weight:800;color:var(--violet);">關鍵收穫：${esc(m.takeaway)}</div>`;
+
+        // Live 60fps animated packet-flow & shield-interception simulation
+        const agCanvas = $("ag-live-canvas");
+        if (agCanvas) {
+          const ctx = agCanvas.getContext("2d");
+          const packets = Array.from({ length: 7 }, (_, i) => ({
+            x: 0.14 + (i / 7) * 0.72,
+            yOff: (i % 3 - 1) * 14,
+            isThreat: i % 2 === 0,
+            speed: 0.0055 + (i % 3) * 0.0014,
+            bounced: false,
+            vx: 0,
+            vy: 0,
+            alpha: 1,
+          }));
+          const ripples = [];
+          let pulseT = 0;
+          const runAgLoop = () => {
+            if (!agCanvas.isConnected) return;
+            const w = agCanvas.clientWidth || 520;
+            const h = agCanvas.clientHeight || 152;
+            if (agCanvas.width !== w || agCanvas.height !== h) { agCanvas.width = w; agCanvas.height = h; }
+            pulseT += 0.05;
+            ctx.clearRect(0, 0, w, h);
+
+            // Soft tint background
+            const bg = ctx.createLinearGradient(0, 0, w, h);
+            bg.addColorStop(0, shieldOn ? "#ecfdf5" : "#fff1ee");
+            bg.addColorStop(1, shieldOn ? "#eef8ff" : "#fdecf4");
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            const leftX = w * 0.14, midX = w * 0.5, rightX = w * 0.86, midY = h * 0.52;
+            // Track line
+            ctx.save();
+            ctx.setLineDash([8, 6]);
+            ctx.lineDashOffset = -pulseT * 14;
+            ctx.strokeStyle = shieldOn ? "rgba(5,150,105,0.35)" : "rgba(244,93,72,0.45)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(leftX + 36, midY);
+            ctx.lineTo(rightX - 36, midY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Center Shield Barrier
+            if (shieldOn) {
+              const glow = 26 + Math.sin(pulseT) * 4;
+              ctx.beginPath();
+              ctx.arc(midX, midY, glow + 10, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(16,185,129,0.14)";
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(midX, midY, 26, 0, Math.PI * 2);
+              ctx.fillStyle = "#ffffff";
+              ctx.strokeStyle = "#059669";
+              ctx.lineWidth = 3;
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = "#047857";
+              ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText(m.title.slice(0, 4), midX, midY + 4);
+            } else {
+              ctx.save();
+              ctx.setLineDash([5, 5]);
+              ctx.strokeStyle = "#f45d48";
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.arc(midX, midY, 24, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+              ctx.fillStyle = "#b91c1c";
+              ctx.font = "800 11px 'Noto Sans TC', sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText("無防護!", midX, midY + 4);
+            }
+
+            // Animate Packets
+            for (const p of packets) {
+              if (!p.bounced) {
+                p.x += p.speed;
+                if (shieldOn && p.isThreat && p.x >= 0.45) {
+                  p.bounced = true;
+                  p.vx = -0.008;
+                  p.vy = (Math.random() > 0.5 ? 1 : -1) * 1.9;
+                  ripples.push({ x: midX - 24, y: midY + p.yOff * 0.4, r: 4, col: "#059669", a: 0.9 });
+                } else if (p.x >= 0.84) {
+                  if (!shieldOn && p.isThreat) {
+                    ripples.push({ x: rightX, y: midY, r: 8, col: "#f45d48", a: 0.9 });
+                  }
+                  p.x = 0.14;
+                }
+              } else {
+                p.x += p.vx;
+                p.yOff += p.vy;
+                p.alpha -= 0.04;
+                if (p.alpha <= 0) {
+                  p.x = 0.14;
+                  p.yOff = (Math.random() - 0.5) * 24;
+                  p.bounced = false;
+                  p.alpha = 1;
+                }
+              }
+              const px = p.x * w;
+              const py = midY + p.yOff * (p.bounced ? 1 : 0.45);
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.beginPath();
+              ctx.arc(px, py, p.isThreat ? 7 : 5.5, 0, Math.PI * 2);
+              ctx.fillStyle = p.isThreat ? "#f43f5e" : "#10b981";
+              ctx.fill();
+              ctx.strokeStyle = "#fff";
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Expanding Ripples
+            for (let i = ripples.length - 1; i >= 0; i--) {
+              const rp = ripples[i];
+              rp.r += 1.6;
+              rp.a -= 0.035;
+              if (rp.a <= 0) { ripples.splice(i, 1); continue; }
+              ctx.beginPath();
+              ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+              ctx.strokeStyle = rp.col;
+              ctx.globalAlpha = rp.a;
+              ctx.lineWidth = 2.4;
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+
+            // Endpoint Nodes
+            const drawNode = (x, label, sub, stroke, fill) => {
+              ctx.fillStyle = fill;
+              ctx.strokeStyle = stroke;
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.roundRect(x - 44, midY - 26, 88, 52, 12);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = "#221f33";
+              ctx.font = "900 12px 'Noto Sans TC', sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText(label, x, midY - 2);
+              ctx.fillStyle = stroke;
+              ctx.font = "800 10.5px 'Noto Sans TC', sans-serif";
+              ctx.fillText(sub, x, midY + 15);
+            };
+            drawNode(leftX, "AI Agent", "自動執行", "#7c3aed", "#ffffff");
+            drawNode(rightX, shieldOn ? "系統安全" : "風險爆發!", shieldOn ? "僅放行綠點" : "紅點直闖!", shieldOn ? "#059669" : "#e11d48", "#ffffff");
+
+            // Legend top-left
+            ctx.fillStyle = "#5d536b";
+            ctx.font = "800 11px 'Noto Sans TC', sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillText("綠點＝合法操作   紅點＝惡意／失控動作（即時動畫模擬）", 12, 20);
+
+            activeRafs.push(requestAnimationFrame(runAgLoop));
+          };
+          activeRafs.push(requestAnimationFrame(runAgLoop));
+        }
 
         $("ag-off-btn").addEventListener("click", () => { shieldOn = false; drawAG(); });
         $("ag-on-btn").addEventListener("click", () => { shieldOn = true; fireConfetti(); drawAG(); });
@@ -3028,26 +3373,26 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="split-2">
           <div class="w-card peach" style="justify-content:space-between;gap:10px;">
             <div>
-              <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
-                <span class="ico-badge">${DIAG.icon("pen")}</span>
+              <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px;">
+                <img src="/assets/ico-sketch.jpg" class="craft-ico sm" alt="" />
                 <div class="card-h" style="margin:0;">動手畫在紙上！真正的高手寫程式前都先用「紙和筆」</div>
               </div>
               <p style="margin-bottom:8px;">大腦在空白紙上畫畫時最自由！拿出一張紙，花 3 分鐘畫出你腦中的小作品：<strong>① 畫 3 個畫面方框（產品草圖） → ② 用上面 4 種符號畫出流程圖 → ③ 刻意畫出一條「如果使用者亂按怎麼辦？」的防呆岔路！</strong></p>
               <div class="paper-checklist" id="ps-checklist"></div>
             </div>
-            <div style="font-size:12px;font-weight:800;color:var(--mint);" id="ps-check-status">在紙上畫完後，把上面完成項目打勾即可自動記錄進雲端！</div>
+            <div style="font-weight:800;color:var(--mint);" id="ps-check-status">在紙上畫完後，把上面完成項目打勾即可自動記錄進雲端！</div>
           </div>
           <div class="w-card violet" style="justify-content:space-between;gap:10px;">
             <div>
-              <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
-                <span class="ico-badge violet">${DIAG.icon("flow")}</span>
+              <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px;">
+                <img src="/assets/ico-logic.jpg" class="craft-ico sm" alt="" />
                 <div class="card-h" style="margin:0;">電腦互動流程跑軌模擬（觀察菱形岔路如何分流！）</div>
               </div>
               <div class="pill-bar" id="ps-sc-tabs">
                 ${Object.entries(SCENARIOS).map(([k, v], i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-sc="${k}">${esc(v.label)}</button>`).join("")}
               </div>
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-                <span style="font-size:12.5px;font-weight:800;">設定菱形條件結果：</span>
+                <span style="font-weight:800;">設定菱形條件結果：</span>
                 <button type="button" class="btn btn-sm btn-mint" id="ps-cond-btn">目前：成立 (Yes / True)</button>
                 <button type="button" class="btn btn-sm btn-primary" id="ps-run-btn">模擬流程跑一次</button>
               </div>
@@ -3171,12 +3516,12 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="split-2">
           <div class="w-card" style="justify-content:space-between;gap:10px;">
             <div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-                <span class="ico-badge sky">${DIAG.icon("bot")}</span>
+              <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px;">
+                <img src="/assets/ico-ai-coop.jpg" class="craft-ico sm" alt="" />
                 <div class="card-h" style="margin:0;">點選下方「規格膠囊」，看指令如何從隨便問升級成專業協作！</div>
               </div>
               <div class="spec-chips" id="ap-chips"></div>
-              <div style="font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px;">即時組裝好的 AI 協作指令（Prompt）：</div>
+              <div style="font-weight:800;color:var(--muted);margin:10px 0 4px;">即時組裝好的 AI 協作指令（Prompt）：</div>
               <div class="prompt-preview-card" id="ap-preview"></div>
             </div>
             <div class="outcome-meter" id="ap-quality"></div>
@@ -3204,7 +3549,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
 
         const qEl = $("ap-quality");
         qEl.className = active.length >= 3 ? "outcome-meter" : "outcome-meter warn";
-        qEl.innerHTML = `<strong style="font-size:13.2px;color:${active.length >= 3 ? "#047857" : "#b91c1c"};">${esc(c.outputs[active.length])}</strong>`;
+        qEl.innerHTML = `<strong style="color:${active.length >= 3 ? "#047857" : "#b91c1c"};">${esc(c.outputs[active.length])}</strong>`;
       };
 
       body.querySelectorAll("#ap-case-tabs .pill-btn").forEach((b) =>
@@ -3229,24 +3574,24 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       body.innerHTML = `
         <div class="split-2">
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="w-card violet" style="padding:13px 15px;">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                <span class="ico-badge violet">${DIAG.icon("terminal")}</span>
+            <div class="w-card violet" style="padding:14px 16px;">
+              <div style="display:flex;align-items:center;gap:11px;margin-bottom:6px;">
+                <img src="/assets/ico-terminal.jpg" class="craft-ico sm" alt="" />
                 <div class="card-h" style="margin:0;">Step 1 · 認知預測（動手敲之前先猜猜看！）</div>
               </div>
-              <p style="margin:4px 0 6px;font-weight:700;">${m.predictQ}</p>
+              <p style="margin:4px 0 8px;font-weight:700;">${m.predictQ}</p>
               <div class="predict-bar" id="mc-predict-bar">
                 ${(m.predictOpts || []).map((o, i) => `<button type="button" class="predict-pill" data-pi="${i}">${esc(o)}</button>`).join("")}
               </div>
-              <div id="mc-predict-fb" style="margin-top:7px;font-size:12.5px;font-weight:800;color:var(--violet);"></div>
+              <div id="mc-predict-fb" style="margin-top:8px;font-weight:800;color:var(--violet);"></div>
             </div>
-            <div class="w-card peach" style="padding:13px 15px;flex:1;">
+            <div class="w-card peach" style="padding:14px 16px;flex:1;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div class="card-h" style="margin:0;">Step 2 · 換你親手敲這幾行！</div>
                 <span class="role-chip ${passed ? "handout" : "student"}" id="mc-badge">${passed ? "已完成手打練習" : "等你親手執行"}</span>
               </div>
               <p style="margin:6px 0 8px;">${m.mission}</p>
-              ${m.exampleCode ? `<details style="margin-top:4px;"><summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--sky);">卡關了嗎？點這裡偷看寫法範例（建議先自己打看看！）</summary><div style="margin-top:6px;">${renderCodeStatic(m.exampleCode)}</div></details>` : ""}
+              ${m.exampleCode ? `<details style="margin-top:4px;"><summary style="cursor:pointer;font-weight:800;color:var(--sky);">卡關了嗎？點這裡偷看寫法範例（建議先自己打看看！）</summary><div style="margin-top:6px;">${renderCodeStatic(m.exampleCode)}</div></details>` : ""}
               ${slide.image ? `<div class="photo-card" style="margin-top:auto;"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:105px;" /></div>` : ""}
             </div>
           </div>
@@ -3327,13 +3672,499 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       });
       return;
     }
+
+    // 38. LIVE ANIMATED OPS & INPUT() DATA PIPELINE (Lesson 2 Dynamic Visual Simulator)
+    if (slide.layout === "ops-pipeline") {
+      const PRESETS = [
+        { label: "電影 135 分鐘換時分", raw: " 135 ", div: 60, mode: "divmod", desc: "135 // 60 得小時、135 % 60 得剩餘分鐘" },
+        { label: "17 顆糖分給 5 人", raw: "17", div: 5, mode: "divmod", desc: "一般除法 / 是 3.4；整除 // 是 3；餘數 % 是 2" },
+        { label: "美西時差 (10 - 15) % 24", raw: "10", div: 24, mode: "tz", desc: "Python 負數取餘數自動繞回 0~23 小時制！" },
+        { label: "文字串接陷阱 \"2026\" * 2", raw: "2026", div: 2, mode: "nocast", desc: "沒包 int() 直接乘 2 會變文字重複！" },
+      ];
+      let curRaw = " 135 ";
+      let curDiv = 60;
+      let curMode = "divmod";
+      let useCast = true;
+      let litStage = -1;
+
+      body.innerHTML = `
+        <div class="pill-bar" id="op-presets">
+          ${PRESETS.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-opi="${i}">${esc(p.label)}</button>`).join("")}
+        </div>
+        <div class="pipe-track" id="op-track"></div>
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div class="card-h">互動控制台：調整輸入與 <code>int()</code> 轉型開關</div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                <label style="font-weight:800;">input() 原始字串：<input type="text" class="text-input" id="op-raw-in" value="${esc(curRaw)}" style="width:110px;display:inline-block;padding:6px 10px;" /></label>
+                <label style="font-weight:800;">除數：<input type="number" class="text-input" id="op-div-in" value="${curDiv}" min="1" max="100" style="width:82px;display:inline-block;padding:6px 10px;" /></label>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary" id="op-run-btn">送進資料管線 ▶</button>
+                <button type="button" class="btn btn-sm btn-mint" id="op-cast-btn">int() 轉型：已開啟</button>
+              </div>
+              <div class="console-box" id="op-log" style="margin-top:10px;">按下「送進資料管線 ▶」，觀察文字如何通過 .strip() 與 int() 閘門並完成運算！</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${slide.quizKey ? `<div id="op-quiz"></div>` : ""}
+          </div>
+        </div>`;
+
+      const computePipe = () => {
+        const cleaned = curRaw.trim();
+        const isNum = /^-?\d+$/.test(cleaned);
+        const valInt = isNum ? parseInt(cleaned, 10) : NaN;
+        const d = Math.max(1, Number(curDiv) || 1);
+        let opExpr = "", outVal = "", err = false;
+        if (!useCast || curMode === "nocast") {
+          opExpr = `"${cleaned}" * 2`;
+          outVal = `"${cleaned}${cleaned}" (str 文字重複!)`;
+          err = true;
+        } else if (!isNum) {
+          opExpr = `int("${cleaned}")`;
+          outVal = `ValueError（無法轉整數！）`;
+          err = true;
+        } else if (curMode === "tz") {
+          const mod = (((valInt - 15) % 24) + 24) % 24;
+          opExpr = `(${valInt} - 15) % 24`;
+          outVal = `${mod} 點（前一天 ${mod}:00）`;
+        } else {
+          const q = Math.floor(valInt / d);
+          const r = ((valInt % d) + d) % d;
+          opExpr = `${valInt} // ${d} 與 ${valInt} % ${d}`;
+          outVal = `商 = ${q} ，餘數 = ${r}（/ = ${(valInt / d).toFixed(2)}）`;
+        }
+        return { cleaned, valInt, opExpr, outVal, err };
+      };
+
+      const drawPipe = () => {
+        const res = computePipe();
+        $("op-cast-btn").textContent = useCast ? "int() 轉型：已開啟" : "int() 轉型：已關閉（看陷阱！）";
+        $("op-cast-btn").className = `btn btn-sm ${useCast ? "btn-mint" : "btn-amber"}`;
+        $("op-track").innerHTML = `
+          <div class="pipe-node ${litStage === 0 ? "lit" : ""}">
+            <div style="font-size:12px;font-weight:800;color:var(--coral);">1. input() 原始文字</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:17px;margin-top:4px;">"${esc(curRaw)}"</div>
+            <div style="font-size:12px;color:var(--muted);">型態：str</div>
+          </div>
+          <div class="pipe-arrow ${litStage >= 1 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${litStage === 1 ? (useCast ? "lit" : "lit-err") : ""}">
+            <div style="font-size:12px;font-weight:800;color:var(--violet);">2. 清洗與轉型閘門</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:15px;margin-top:4px;">${useCast ? `int("${esc(res.cleaned)}")` : "跳過 int()！"}</div>
+            <div style="font-size:12px;color:var(--muted);">${useCast ? (Number.isNaN(res.valInt) ? "轉型失敗" : `→ ${res.valInt} (int)`) : "仍是 str 文字"}</div>
+          </div>
+          <div class="pipe-arrow ${litStage >= 2 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${litStage === 2 ? "lit" : ""}">
+            <div style="font-size:12px;font-weight:800;color:var(--sky);">3. 運算處理齒輪</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:14.5px;margin-top:4px;">${esc(res.opExpr)}</div>
+            <div style="font-size:12px;color:var(--muted);">// 整除 · % 餘數 · ** 次方</div>
+          </div>
+          <div class="pipe-arrow ${litStage >= 3 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${litStage === 3 ? (res.err ? "lit-err" : "lit-mint") : ""}">
+            <div style="font-size:12px;font-weight:800;color:${res.err ? "var(--coral)" : "var(--mint)"};">4. 最終輸出</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:14.5px;margin-top:4px;color:${res.err ? "#b91c1c" : "#047857"};">${esc(res.outVal)}</div>
+          </div>`;
+      };
+
+      const runAnim = () => {
+        curRaw = $("op-raw-in").value;
+        curDiv = Number($("op-div-in").value) || 1;
+        litStage = 0;
+        drawPipe();
+        const res = computePipe();
+        const logs = [
+          `[1/4] 鍵盤 input() 永遠先讀成文字字串 "${curRaw}"`,
+          useCast ? `[2/4] 通過 .strip() 去掉前後空白 → int() 轉型為整數 ${res.valInt}` : `[2/4] 警告！未經 int() 轉型，保留字串型態！`,
+          `[3/4] 執行運算：${res.opExpr}`,
+          `[4/4] 結果出爐：${res.outVal}`,
+        ];
+        $("op-log").classList.toggle("has-error", false);
+        $("op-log").textContent = logs[0];
+        let step = 0;
+        const t = setInterval(() => {
+          step += 1;
+          if (step > 3) { clearInterval(t); return; }
+          litStage = step;
+          drawPipe();
+          $("op-log").classList.toggle("has-error", step === 3 && res.err);
+          $("op-log").textContent = logs[step];
+        }, 480);
+        activeIntervals.push(t);
+      };
+
+      body.querySelectorAll("#op-presets .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          const p = PRESETS[Number(b.dataset.opi)];
+          body.querySelectorAll("#op-presets .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          curRaw = p.raw; curDiv = p.div; curMode = p.mode;
+          useCast = p.mode !== "nocast";
+          $("op-raw-in").value = curRaw;
+          $("op-div-in").value = curDiv;
+          runAnim();
+        }),
+      );
+      $("op-cast-btn").addEventListener("click", () => {
+        useCast = !useCast;
+        if (useCast && curMode === "nocast") curMode = "divmod";
+        runAnim();
+      });
+      $("op-run-btn").addEventListener("click", runAnim);
+      drawPipe();
+      if (slide.quizKey) mountInlineQuiz($("op-quiz"), slide.quizKey, uid);
+      return;
+    }
+
+    // 39. LIVE ANIMATED 3-LOOP VISUAL RACE TRACK (Lesson 4 Dynamic Visual Simulator)
+    if (slide.layout === "loop-engine") {
+      const MODES = {
+        for_range: {
+          label: "1. 固定次數 for + range(5)",
+          items: ["i=0", "i=1", "i=2", "i=3", "i=4"],
+          code: (brk, cont) => `for i in range(5):\n${cont ? "    if i == 2:\n        continue  # 跳過本輪！\n" : ""}${brk ? "    if i == 3:\n        break     # 立刻撤退！\n" : ""}    print("執行第", i, "回合")`,
+          summary: "明確知道重複幾次時用 for + range()，可搭配 continue（請假一輪）與 break（立刻下課）！",
+        },
+        while_hp: {
+          label: "2. 條件停止 while hp > 0",
+          items: ["HP 100", "HP 75", "HP 50", "HP 25", "HP 0 停!"],
+          code: () => `hp = 100\nwhile hp > 0:\n    print("戰鬥中！剩餘 HP =", hp)\n    hp = hp - 25   # 沒寫這行會變無窮迴圈！\nprint("條件變 False，安全結束！")`,
+          summary: "不確定會跑幾次、只知道「停止條件」時用 while！內部一定要更新條件變數，否則會陷入無窮迴圈。",
+        },
+        for_list: {
+          label: "3. 走訪清單 for song in songs",
+          items: ["晴天", "Idol", "七里香", "小星星", "歡樂頌"],
+          code: () => `songs = ["晴天", "Idol", "七里香", "小星星", "歡樂頌"]\nfor song in songs:\n    print("正在播放：", song)`,
+          summary: "針對清單裡每一筆資料各做一次相同動作，完全不用自己算索引編號！",
+        },
+      };
+      let mode = "for_range";
+      let useCont = false;
+      let useBrk = false;
+      let curStep = -1;
+      let runCount = 0;
+      let loopTimer = null;
+
+      body.innerHTML = `
+        <div class="pill-bar" id="le-tabs">
+          ${Object.entries(MODES).map(([k, v], i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-lem="${k}">${esc(v.label)}</button>`).join("")}
+        </div>
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="role-chip teach" id="le-mode-badge">即時動畫賽道</span>
+                <span style="font-family:var(--font-mono);font-weight:900;color:var(--violet);" id="le-counter">已執行：0 次</span>
+              </div>
+              <div class="loop-slots" id="le-slots"></div>
+              <div id="le-hp-wrap" style="margin:8px 0;" hidden>
+                <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:4px;"><span>主角血條 (while hp &gt; 0)</span><span id="le-hp-txt">100 / 100</span></div>
+                <div class="progress-track" style="height:14px;"><div class="progress-fill" id="le-hp-fill" style="width:100%;transition:width 0.38s ease;"></div></div>
+              </div>
+              <div class="btn-row" id="le-ctrl-toggles" style="margin-top:8px;">
+                <button type="button" class="btn btn-sm" id="le-cont-btn">切換：i==2 continue</button>
+                <button type="button" class="btn btn-sm" id="le-brk-btn">切換：i==3 break</button>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="le-play-btn">啟動迴圈動畫 ▶</button>
+                <button type="button" class="btn btn-sm" id="le-reset-btn">重置</button>
+              </div>
+            </div>
+            <div class="console-box" id="le-log" style="min-height:74px;">按下「啟動迴圈動畫 ▶」親眼看電腦一格格自動巡迴！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card violet" id="le-code-box"></div>
+            <div class="photo-card"><img src="/assets/studio-loop-gears.jpg" alt="陽光下齒輪循環軌道模型" style="height:128px;" /><div class="photo-card-body"><p id="le-summary" style="margin:0;font-weight:700;"></p></div></div>
+          </div>
+        </div>`;
+
+      const stopLoop = () => { if (loopTimer) { clearInterval(loopTimer); loopTimer = null; } };
+      const drawLE = () => {
+        const m = MODES[mode];
+        $("le-ctrl-toggles").style.display = mode === "for_range" ? "flex" : "none";
+        $("le-hp-wrap").hidden = mode !== "while_hp";
+        $("le-cont-btn").className = `btn btn-sm ${useCont ? "btn-amber" : ""}`;
+        $("le-brk-btn").className = `btn btn-sm ${useBrk ? "btn-primary" : ""}`;
+        $("le-code-box").innerHTML = `<div class="card-h">對應 Python 程式碼（會隨上方開關即時更新！）</div>${renderCodeStatic(m.code(useBrk, useCont))}`;
+        $("le-summary").textContent = m.summary;
+        $("le-counter").textContent = `實際印出次數：${runCount} 次`;
+        if (mode === "while_hp") {
+          const hp = Math.max(0, 100 - Math.max(0, curStep) * 25);
+          $("le-hp-txt").textContent = `${hp} / 100`;
+          $("le-hp-fill").style.width = `${hp}%`;
+        }
+        $("le-slots").innerHTML = m.items.map((lbl, i) => {
+          let cls = "";
+          if (mode === "for_range" && useBrk && curStep >= 3 && i >= 3) cls = "stopped";
+          else if (mode === "for_range" && useCont && i === 2 && curStep >= 2) cls = "skipped";
+          else if (i === curStep) cls = "active";
+          else if (i < curStep) cls = "done";
+          return `<div class="loop-slot ${cls}">${esc(lbl)}${cls === "skipped" ? "<div style='font-size:10px;'>跳過</div>" : cls === "stopped" ? "<div style='font-size:10px;'>中斷</div>" : ""}</div>`;
+        }).join("");
+      };
+
+      const startLE = () => {
+        stopLoop();
+        curStep = -1; runCount = 0;
+        const logs = [];
+        drawLE();
+        loopTimer = setInterval(() => {
+          curStep += 1;
+          const m = MODES[mode];
+          if (curStep >= m.items.length) {
+            stopLoop();
+            logs.push("→ 迴圈全部正常結束！");
+            $("le-log").textContent = logs.join("\n");
+            return;
+          }
+          if (mode === "for_range" && useCont && curStep === 2) {
+            logs.push("[i=2] 命中 continue！跳過本輪 print，直接進入下一輪！");
+          } else if (mode === "for_range" && useBrk && curStep === 3) {
+            logs.push("[i=3] 命中 break！立刻跳出整個迴圈，i=3 與 i=4 不再執行！");
+            drawLE();
+            $("le-log").textContent = logs.join("\n");
+            stopLoop();
+            return;
+          } else if (mode === "while_hp" && curStep === 4) {
+            logs.push("[hp=0] 檢查 hp > 0 為 False → 安全跳出 while 迴圈！");
+            drawLE();
+            $("le-log").textContent = logs.join("\n");
+            stopLoop();
+            return;
+          } else {
+            runCount += 1;
+            logs.push(`第 ${runCount} 次執行 → 處理 ${m.items[curStep]}`);
+          }
+          drawLE();
+          $("le-log").textContent = logs.slice(-4).join("\n");
+        }, 620);
+        activeIntervals.push(loopTimer);
+      };
+
+      body.querySelectorAll("#le-tabs .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          stopLoop(); mode = b.dataset.lem; curStep = -1; runCount = 0;
+          body.querySelectorAll("#le-tabs .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          drawLE();
+          startLE();
+        }),
+      );
+      $("le-cont-btn").addEventListener("click", () => { useCont = !useCont; startLE(); });
+      $("le-brk-btn").addEventListener("click", () => { useBrk = !useBrk; startLE(); });
+      $("le-play-btn").addEventListener("click", startLE);
+      $("le-reset-btn").addEventListener("click", () => { stopLoop(); curStep = -1; runCount = 0; $("le-log").textContent = "已重置！按「啟動迴圈動畫 ▶」開始觀察。"; drawLE(); });
+      drawLE();
+      return;
+    }
+
+    // 40. LIVE ANIMATED SECURITY & TRY/EXCEPT INTERCEPTOR (Lesson 5 Dynamic Visual Simulator)
+    if (slide.layout === "try-shield") {
+      const AMMOS = [
+        { id: "ok", label: '正常資料 "10 20 30"', raw: "10 20 30", threat: false, safeMsg: "[安全放行] split() + map(int) 成功算出總分 = 60！", dangerMsg: "eval() 無法直接算空格清單 → SyntaxError 紅字當機！" },
+        { id: "abc", label: '手殘打字 "10 abc 30"', raw: "10 abc 30", threat: true, safeMsg: "[ValueError 氣囊攔截] 友善提示「含非整數內容，請重新輸入」，程式 0 當機！", dangerMsg: "[程式當機] 未加 try/except 直接紅字閃退，使用者資料全消失！" },
+        { id: "zero", label: '除零地雷 "100 / 0"', raw: "100 / 0", threat: true, safeMsg: "[ZeroDivisionError 氣囊攔截] 安全提醒「分母不可為 0」，主程式繼續運作！", dangerMsg: "[ZeroDivisionError 崩潰] 系統無預警中止！" },
+        { id: "hack", label: '駭客攻擊 "__import__(\'os\')"', raw: "__import__('os').system('...')", threat: true, safeMsg: "[禁用 eval() 完勝！] 把惡意文字當純字串拆解並以 ValueError 擋下，攻擊完全無效！", dangerMsg: "[最高級資安災難！] eval() 乖乖把駭客字串當 Python 執行，主機檔案直接被刪光！" },
+      ];
+      let shieldMode = true;
+      let curAmmo = 0;
+      let litPos = -1;
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="role-chip ${shieldMode ? "handout" : "student"}" id="ts-mode-chip">安全寫法：禁用 eval() ＋ try/except</span>
+                <div class="btn-row" style="margin:0;">
+                  <button type="button" class="btn btn-sm" id="ts-danger-btn">切換：危險 eval() 無防護</button>
+                  <button type="button" class="btn btn-sm btn-mint" id="ts-safe-btn">切換：安全 try/except 氣囊</button>
+                </div>
+              </div>
+              <div style="margin:10px 0 6px;font-weight:800;">點擊下方任一測試輸入，親眼看輸入飛進系統的結果！</div>
+              <div class="pill-bar" id="ts-ammo-bar">
+                ${AMMOS.map((a, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-tsi="${i}">${esc(a.label)}</button>`).join("")}
+              </div>
+              <div class="pipe-track" id="ts-track" style="grid-template-columns:1fr auto 1fr auto 1fr;margin-top:8px;"></div>
+              <div class="console-box" id="ts-log" style="margin-top:10px;">點上方任一測試按鈕發射輸入，比較 eval() 與 try/except ValueError 的天壤之別！</div>
+            </div>
+            <div>${renderCodeStatic(`try:\n    nums = list(map(int, raw.split()))\n    print("總分：", sum(nums))\nexcept ValueError:\n    print("含有非整數內容，請重新輸入。")`)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="photo-card"><img src="/assets/studio-security-shield.jpg" alt="水晶稜鏡盾牌" style="height:132px;" /><div class="photo-card-body"><div class="card-h">兩條專業防呆鐵則</div><p>1. <strong>絕對禁止對使用者輸入呼叫 <code>eval()</code></strong>；<br />2. <strong><code>except</code> 必須寫明具體錯誤類型</strong>（如 <code>ValueError</code>），絕不寫空白 <code>except:</code> 把真正的 Bug 藏起來！</p></div></div>
+            ${slide.quizKey ? `<div id="ts-quiz"></div>` : ""}
+          </div>
+        </div>`;
+
+      const drawTS = () => {
+        const a = AMMOS[curAmmo];
+        $("ts-mode-chip").className = `role-chip ${shieldMode ? "handout" : "student"}`;
+        $("ts-mode-chip").textContent = shieldMode ? "安全模式：try / except ValueError" : "危險模式：eval(input()) 無防護！";
+        $("ts-danger-btn").className = `btn btn-sm ${!shieldMode ? "btn-primary" : ""}`;
+        $("ts-safe-btn").className = `btn btn-sm ${shieldMode ? "btn-mint" : ""}`;
+
+        const hitErr = !shieldMode && (a.threat || a.id === "ok");
+        const intercepted = shieldMode && a.threat;
+        $("ts-track").innerHTML = `
+          <div class="pipe-node ${litPos === 0 ? "lit" : ""}">
+            <div style="font-size:12px;font-weight:800;color:var(--coral);">外部輸入</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:13.5px;margin-top:4px;word-break:break-all;">${esc(a.raw)}</div>
+          </div>
+          <div class="pipe-arrow ${litPos >= 1 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${litPos === 1 ? (shieldMode ? "lit-mint" : "lit-err") : ""}">
+            <div style="font-size:12px;font-weight:800;color:${shieldMode ? "var(--mint)" : "var(--coral)"};">${shieldMode ? "try/except 氣囊盾" : "裸奔 eval()"}</div>
+            <div style="font-weight:900;font-size:14px;margin-top:4px;">${shieldMode ? (intercepted ? "精準攔截!" : "安全通過") : "直接執行!"}</div>
+          </div>
+          <div class="pipe-arrow ${litPos >= 2 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${litPos === 2 ? (hitErr ? "lit-err" : "lit-mint") : ""}">
+            <div style="font-size:12px;font-weight:800;color:${hitErr ? "var(--coral)" : "var(--mint)"};">系統狀態</div>
+            <div style="font-weight:900;font-size:14px;margin-top:4px;color:${hitErr ? "#b91c1c" : "#047857"};">${hitErr ? "當機 / 遭駭!" : "穩定運作"}</div>
+          </div>`;
+      };
+
+      const fireTS = () => {
+        const a = AMMOS[curAmmo];
+        litPos = 0; drawTS();
+        let st = 0;
+        const t = setInterval(() => {
+          st += 1;
+          if (st > 2) { clearInterval(t); return; }
+          litPos = st; drawTS();
+          if (st === 2) {
+            const con = $("ts-log");
+            con.classList.toggle("has-error", !shieldMode);
+            con.textContent = shieldMode ? a.safeMsg : a.dangerMsg;
+          }
+        }, 360);
+        activeIntervals.push(t);
+      };
+
+      body.querySelectorAll("#ts-ammo-bar .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          curAmmo = Number(b.dataset.tsi);
+          body.querySelectorAll("#ts-ammo-bar .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          fireTS();
+        }),
+      );
+      $("ts-danger-btn").addEventListener("click", () => { shieldMode = false; fireTS(); });
+      $("ts-safe-btn").addEventListener("click", () => { shieldMode = true; fireTS(); });
+      drawTS();
+      if (slide.quizKey) mountInlineQuiz($("ts-quiz"), slide.quizKey, uid);
+      return;
+    }
+
+    // 41. LIVE ANIMATED FUNCTION CONVEYOR-BELT FACTORY (Lesson 6 Dynamic Visual Simulator)
+    if (slide.layout === "func-machine") {
+      const RECIPES = {
+        double: { fnName: "double", label: "double(x) 雙倍箱", def: "def double(x):", bodyRet: "    return x * 2", bodyPrt: "    print(x * 2)  # 沒寫 return!", calc: (v) => v * 2, unit: "", next: (r) => `${r} + 10 = ${r + 10}` },
+        square: { fnName: "square", label: "square(x) 平方箱", def: "def square(x):", bodyRet: "    return x ** 2", bodyPrt: "    print(x ** 2) # 沒寫 return!", calc: (v) => v * v, unit: "", next: (r) => `${r} + 10 = ${r + 10}` },
+        vip: { fnName: "vip_price", label: "vip_price(p) 八折箱", def: "def vip_price(p):", bodyRet: "    return int(p * 0.8)", bodyPrt: "    print(int(p * 0.8)) # 沒寫 return!", calc: (v) => Math.floor(v * 0.8), unit: " 元", next: (r) => `${r} + 10 = ${r + 10} 元` },
+      };
+      let recKey = "double";
+      let inVal = 5;
+      let useReturn = true;
+      let stageStep = -1;
+
+      body.innerHTML = `
+        <div class="pill-bar" id="fm-tabs">
+          ${Object.entries(RECIPES).map(([k, v], i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-fmk="${k}">${esc(v.label)}</button>`).join("")}
+        </div>
+        <div class="pipe-track" id="fm-track" style="grid-template-columns:1fr auto 1.25fr auto 1fr auto 1.15fr;"></div>
+        <div class="conveyor-belt" id="fm-belt"></div>
+        <div class="split-2" style="margin-top:8px;">
+          <div class="w-card" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <label style="font-weight:800;">投入原料數字：<strong id="fm-in-lbl" style="color:var(--coral);font-size:19px;">5</strong></label>
+                <input type="range" id="fm-slider" min="2" max="100" value="5" style="flex:1;min-width:120px;accent-color:var(--violet);" />
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary" id="fm-run-btn">投料啟動工廠 ▶</button>
+                <button type="button" class="btn btn-sm btn-mint" id="fm-ret-btn">使用 return（送上輸出傳送帶）</button>
+                <button type="button" class="btn btn-sm" id="fm-prt-btn">改用 print()（不回傳）</button>
+              </div>
+              <div id="fm-code-wrap" style="margin-top:10px;"></div>
+              <div class="console-box" id="fm-log" style="margin-top:8px;">按下「投料啟動工廠 ▶」，親眼比較 return 與 print() 在傳送帶上的差別！</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${slide.quizKey ? `<div id="fm-quiz"></div>` : ""}
+          </div>
+        </div>`;
+
+      const drawFM = () => {
+        const r = RECIPES[recKey];
+        const out = r.calc(inVal);
+        $("fm-in-lbl").textContent = String(inVal);
+        $("fm-ret-btn").className = `btn btn-sm ${useReturn ? "btn-mint" : ""}`;
+        $("fm-prt-btn").className = `btn btn-sm ${!useReturn ? "btn-primary" : ""}`;
+        $("fm-code-wrap").innerHTML = renderCodeStatic(`${r.def}\n${useReturn ? r.bodyRet : r.bodyPrt}\n\nans = ${r.fnName}(${inVal})\nprint(ans + 10)`);
+        $("fm-track").innerHTML = `
+          <div class="pipe-node ${stageStep === 0 ? "lit" : ""}">
+            <div style="font-size:12px;font-weight:800;color:var(--coral);">1. 參數原料</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:18px;margin-top:4px;">${inVal}</div>
+          </div>
+          <div class="pipe-arrow ${stageStep >= 1 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${stageStep === 1 ? "lit" : ""}">
+            <div style="font-size:12px;font-weight:800;color:var(--violet);">2. def 食譜加工箱</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:14.5px;margin-top:4px;">${esc(r.def)}</div>
+            <div style="font-size:12px;color:var(--muted);">${useReturn ? "加工完放上傳送帶" : `螢幕印出 ${out}，但箱子沒回傳!`}</div>
+          </div>
+          <div class="pipe-arrow ${stageStep >= 2 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${stageStep === 2 ? (useReturn ? "lit-mint" : "lit-err") : ""}">
+            <div style="font-size:12px;font-weight:800;color:${useReturn ? "var(--mint)" : "var(--coral)"};">3. 傳送帶成品 ans</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:17px;margin-top:4px;color:${useReturn ? "#047857" : "#b91c1c"};">${useReturn ? `${out}${r.unit}` : "None（空的！）"}</div>
+          </div>
+          <div class="pipe-arrow ${stageStep >= 3 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${stageStep === 3 ? (useReturn ? "lit-mint" : "lit-err") : ""}">
+            <div style="font-size:12px;font-weight:800;color:${useReturn ? "var(--sky)" : "var(--coral)"};">4. 下游接力 ans + 10</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:14px;margin-top:4px;color:${useReturn ? "#047857" : "#b91c1c"};">${useReturn ? esc(r.next(out)) : "TypeError 當機!"}</div>
+          </div>`;
+      };
+
+      const fireFM = () => {
+        const r = RECIPES[recKey];
+        const out = r.calc(inVal);
+        $("fm-belt").classList.add("running");
+        stageStep = 0; drawFM();
+        let st = 0;
+        const t = setInterval(() => {
+          st += 1;
+          if (st > 3) { clearInterval(t); $("fm-belt").classList.remove("running"); return; }
+          stageStep = st; drawFM();
+          if (st === 3) {
+            const con = $("fm-log");
+            con.classList.toggle("has-error", !useReturn);
+            con.textContent = useReturn
+              ? `[成功接力] return 把 ${out} 交給變數 ans → 下游算出 ${r.next(out)}！`
+              : `[NoneType 陷阱] 螢幕雖然印出了 ${out}，但沒寫 return 導致 ans = None → None + 10 立刻報 TypeError！`;
+          }
+        }, 420);
+        activeIntervals.push(t);
+      };
+
+      body.querySelectorAll("#fm-tabs .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          recKey = b.dataset.fmk;
+          body.querySelectorAll("#fm-tabs .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          if (recKey === "vip" && inVal < 50) { inVal = 100; $("fm-slider").value = "100"; }
+          fireFM();
+        }),
+      );
+      $("fm-slider").addEventListener("input", () => { inVal = Number($("fm-slider").value); drawFM(); });
+      $("fm-ret-btn").addEventListener("click", () => { useReturn = true; fireFM(); });
+      $("fm-prt-btn").addEventListener("click", () => { useReturn = false; fireFM(); });
+      $("fm-run-btn").addEventListener("click", fireFM);
+      drawFM();
+      if (slide.quizKey) mountInlineQuiz($("fm-quiz"), slide.quizKey, uid);
+      return;
+    }
   }
 
   // ===== Sidebar & Progress Tracking =====
   function slideCategory(s) {
     if (["fill-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
-    if (["music-synth", "magic-studio", "micro-code-pad", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
+    if (["music-synth", "magic-studio", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
     return "concept";
   }
 
@@ -3431,6 +4262,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
   function goToSlide(idx) {
     if (!allSlides.length) return;
     const safe = Math.max(0, Math.min(allSlides.length - 1, idx));
+    slideDir = safe < currentIdx ? "prev" : "next";
     currentIdx = safe;
     state.lastSlide = safe;
     try {
@@ -3548,6 +4380,40 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
   // ===== Boot =====
   async function boot() {
     allSlides = global.LP_COURSE.getAllSlides();
+
+    // Classroom Typography Scale Controls (A- / A+, persisted in localStorage)
+    const FONT_LEVELS = [
+      { key: "sm", label: "精巧 (94%)" },
+      { key: "md", label: "教室標準 (106%)" },
+      { key: "lg", label: "投影大字 (118%)" },
+      { key: "xl", label: "互動超大 (130%)" },
+    ];
+    let fontIdx = 1;
+    try {
+      const savedFont = localStorage.getItem("telearn_lp_font");
+      const foundIdx = FONT_LEVELS.findIndex((f) => f.key === savedFont);
+      if (foundIdx >= 0) fontIdx = foundIdx;
+    } catch {}
+    function applyFontScale(announce) {
+      const cur = FONT_LEVELS[fontIdx];
+      document.body.setAttribute("data-font", cur.key);
+      if ($("font-dec-btn")) $("font-dec-btn").disabled = fontIdx === 0;
+      if ($("font-inc-btn")) $("font-inc-btn").disabled = fontIdx === FONT_LEVELS.length - 1;
+      try { localStorage.setItem("telearn_lp_font", cur.key); } catch {}
+      setTimeout(() => activeEditors.forEach((cm) => cm.refresh()), 50);
+      if (announce) showToast(`投影片字體：${cur.label}`);
+    }
+    applyFontScale(false);
+    if ($("font-dec-btn")) {
+      $("font-dec-btn").addEventListener("click", () => {
+        if (fontIdx > 0) { fontIdx -= 1; applyFontScale(true); }
+      });
+    }
+    if ($("font-inc-btn")) {
+      $("font-inc-btn").addEventListener("click", () => {
+        if (fontIdx < FONT_LEVELS.length - 1) { fontIdx += 1; applyFontScale(true); }
+      });
+    }
 
     // Wire UI buttons
     $("prev-slide-btn").addEventListener("click", () => goToSlide(currentIdx - 1));
