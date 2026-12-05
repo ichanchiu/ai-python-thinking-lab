@@ -67,6 +67,8 @@
       }
       if (s.labId) labs.add(s.labId);
       if (s.micro && s.micro.id) labs.add(s.micro.id);
+      if (s.collab && s.collab.id) labs.add(s.collab.id);
+      if (s.collab && s.collab.qa && s.collab.qa.id) qa.add(s.collab.qa.id);
       if (Array.isArray(s.drillIds)) {
         for (const id of s.drillIds) labs.add(id);
       }

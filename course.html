@@ -11,28 +11,27 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
   <link rel="stylesheet" href="/styles.css?v=15" />
-  <link rel="stylesheet" href="/deck.css?v=5" />
+  <link rel="stylesheet" href="/deck.css?v=6" />
 </head>
 <body data-page="course">
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- ===== Unified Sunlit Top Bar (Both Students & Instructors Share This View) ===== -->
+  <!-- ===== Full-Bleed Top Bar with Clean Extensible Lesson Tabs (Zero Cluttered Slide Sidebar!) ===== -->
   <header class="deck-topbar">
     <div class="deck-top-left">
-      <button type="button" class="icon-btn sidebar-toggle-btn" id="sidebar-toggle">目錄</button>
       <a href="/course" class="brand-mark" style="text-decoration:none;">
         <span class="brand-orb">TL</span>
         <span>Telearn 得能教育</span>
       </a>
-      <a href="/course" class="deck-nav-link active">互動投影片</a>
-      <a href="/assignments" class="deck-nav-link">課後作業與 AI 協作</a>
-      <a href="/teacher/" class="deck-nav-link teacher-pill" id="deck-teacher-link" hidden>講師管理後台</a>
+      <nav class="lesson-tabs-bar" id="lesson-jump-bar" aria-label="Lesson 切換"></nav>
+    </div>
+    <div class="deck-top-right">
+      <a href="/assignments" class="deck-nav-link">課後作業</a>
+      <a href="/teacher/" class="deck-nav-link teacher-pill" id="deck-teacher-link" hidden>講師後台</a>
       <span class="hud-pill py-status" id="pyodide-status">
         <span class="dot"></span>
         <span id="pyodide-status-text">Python 待命</span>
       </span>
-    </div>
-    <div class="deck-top-right">
       <span class="sync-pill" id="deck-sync-pill">雲端同步就緒</span>
       <div style="display:inline-flex;align-items:center;gap:4px;" title="調整投影片字體大小">
         <button type="button" class="icon-btn" id="font-dec-btn" style="padding:5px 9px;font-weight:900;">A-</button>
@@ -41,43 +40,35 @@
       <button type="button" class="icon-btn" id="progress-modal-btn">
         <span id="hud-xp-pill">進度與複習</span>
       </button>
-      <button type="button" class="icon-btn" id="teacher-toggle" hidden>教師引導與解答</button>
+      <button type="button" class="icon-btn" id="teacher-toggle" hidden>教師引導</button>
       <button type="button" class="icon-btn" id="present-toggle" title="快捷鍵 F 切換全螢幕投影">
         <svg class="svg-ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        全螢幕 (F)
+        全螢幕
       </button>
       <span class="user-chip-mini" id="deck-user-chip" hidden></span>
       <button type="button" class="icon-btn" id="deck-logout-btn" hidden style="color:#c93326;">登出</button>
     </div>
   </header>
 
+  <!-- ===== True Full-Bleed Edge-to-Edge Interactive Stage ===== -->
   <div class="deck-shell">
-    <!-- ===== Continuous Extensible Slide Outline Sidebar (Zero Chapter Numbers!) ===== -->
-    <aside class="deck-sidebar" id="deck-sidebar" aria-label="課程探索目錄">
-      <div class="quest-summary">
-        <div class="quest-row"><span>整體互動完成度</span><span id="sidebar-prog-pct">0%</span></div>
-        <div class="progress-track"><div class="progress-fill" id="sidebar-prog-fill"></div></div>
-        <div class="filter-pills" id="lesson-jump-bar" style="margin-top:8px;"></div>
-        <div class="filter-pills" id="role-filter-bar" style="margin-top:6px;">
-          <button type="button" class="filter-pill active" data-filter="all">全部</button>
-          <button type="button" class="filter-pill" data-filter="fillqa">填空問答</button>
-          <button type="button" class="filter-pill" data-filter="quiz">選擇題庫</button>
-          <button type="button" class="filter-pill" data-filter="lab">程式實作</button>
-        </div>
-      </div>
-      <nav id="sidebar-nav"></nav>
-    </aside>
-
-    <!-- ===== Unified Interactive Slide Stage ===== -->
     <main class="deck-stage-wrap">
       <article class="deck-slide-card" id="deck-stage"></article>
-
-      <div class="slide-footer">
-        <button type="button" class="btn" id="prev-slide-btn">← 上一頁</button>
-        <span class="slide-counter" id="slide-counter">第 1 / 1 頁</span>
-        <button type="button" class="btn btn-primary" id="next-slide-btn">下一頁 →</button>
-      </div>
     </main>
+
+    <!-- Minimal Docked Lesson Navigation Footer -->
+    <footer class="slide-footer">
+      <button type="button" class="btn" id="prev-slide-btn">← 上一頁</button>
+      <div class="footer-center">
+        <div class="footer-meta-row">
+          <span class="footer-lesson-label" id="footer-lesson-label">Lesson 1</span>
+          <span class="slide-counter" id="slide-counter">1 / 1</span>
+          <button type="button" class="jump-practice-btn" id="jump-practice-btn" hidden>跳到本課實作練習 →</button>
+        </div>
+        <div class="footer-prog-track"><div class="footer-prog-fill" id="footer-prog-fill"></div></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="next-slide-btn">下一頁 →</button>
+    </footer>
   </div>
 
   <!-- Floating HUD in Fullscreen Projection Mode -->
@@ -129,13 +120,13 @@
   <script src="/deck-diagrams.js?v=4" defer></script>
 
   <!-- Extensible Modular Curriculum Deck (Add new Lesson units/*.js scripts anytime!) -->
-  <script src="/units/catalog.js?v=3" defer></script>
-  <script src="/units/w01.js?v=5" defer></script>
-  <script src="/units/w02.js?v=5" defer></script>
-  <script src="/units/w03.js?v=4" defer></script>
-  <script src="/units/w04.js?v=5" defer></script>
-  <script src="/units/w05.js?v=5" defer></script>
-  <script src="/units/w06.js?v=5" defer></script>
-  <script src="/deck-engine.js?v=6" defer></script>
+  <script src="/units/catalog.js?v=4" defer></script>
+  <script src="/units/w01.js?v=6" defer></script>
+  <script src="/units/w02.js?v=6" defer></script>
+  <script src="/units/w03.js?v=5" defer></script>
+  <script src="/units/w04.js?v=6" defer></script>
+  <script src="/units/w05.js?v=6" defer></script>
+  <script src="/units/w06.js?v=6" defer></script>
+  <script src="/deck-engine.js?v=7" defer></script>
 </body>
 </html>

@@ -5026,13 +5026,589 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       switchAI("hallu");
       return;
     }
+
+    // 45. EVERYDAY BIO STORY 1: HONEYBEE WAGGLE DANCE (One Vivid Easy-to-Tell Story!)
+    if (slide.layout === "bio-story-bee") {
+      let angleDeg = 45;
+      let distM = 150;
+      let beeRaf = 0;
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="role-chip teach">花叢位置參數（方向 ＋ 距離）</span>
+                <button type="button" class="btn btn-sm btn-primary" id="bee-dance-btn">讓蜜蜂跳一次 8 字舞 ▶</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;">
+                <label style="font-weight:800;">花叢方向：<strong id="bee-ang-lbl" style="color:var(--coral);">45°</strong>
+                  <input type="range" id="bee-ang" min="0" max="330" step="15" value="45" style="width:100%;accent-color:var(--coral);" />
+                </label>
+                <label style="font-weight:800;">飛行距離：<strong id="bee-dist-lbl" style="color:var(--violet);">150 公尺</strong>
+                  <input type="range" id="bee-dist" min="50" max="300" step="50" value="150" style="width:100%;accent-color:var(--violet);" />
+                </label>
+              </div>
+              <div class="live-canvas-stage" style="height:245px;margin-top:10px;" title="點畫布讓蜜蜂跳一次 8 字舞！">
+                <canvas id="bee-canvas"></canvas>
+              </div>
+            </div>
+            <div class="console-box" id="bee-log" style="margin-top:0;">調整上方「方向」與「距離」，按「讓蜜蜂跳一次 8 字舞 ▶」，看看蜂巢同伴怎麼秒懂座標！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="w-card peach" style="padding:18px 20px;">
+              <div class="card-h">不用 Google Maps，蜜蜂怎麼告訴同伴「哪裡有超甜花叢」？</div>
+              <p>想像你在巷口發現一家隱藏版超好喝手搖飲，但手機沒電不能傳定位，你怎麼帶路？</p>
+              <p style="margin-top:8px;">蜜蜂發明了超聰明的<strong>「8 字舞」</strong>：只要傳出<strong>兩個數字</strong>——<br />
+              1. <strong>跳舞傾斜的角度</strong> ＝ 往哪個方向飛<br />
+              2. <strong>屁股搖擺的時間</strong> ＝ 要飛多遠（每多搖 1 秒大約多飛 100 公尺！）</p>
+            </div>
+            <div class="w-card violet" style="padding:16px 20px;">
+              <div class="card-h">這跟電腦與 AI 有什麼關係？</div>
+              <p>大自然早就學會<strong>「把模糊的感覺，變成清楚的數字規則」</strong>！只要把方向與距離寫成兩個變數，同伴（或電腦）就能 100% 精準抵達目標。</p>
+              ${renderCodeStatic(`direction = 45    # 角度：方向\ndistance  = 150   # 公尺：距離\nprint("出發！往", direction, "度飛", distance, "公尺")`)}
+            </div>
+          </div>
+        </div>`;
+
+      const cv = $("bee-canvas");
+      const drawMeadow = (phase = -1) => {
+        if (!cv || !cv.isConnected) return;
+        const ctx = cv.getContext("2d");
+        const w = cv.clientWidth || 540;
+        const h = cv.clientHeight || 245;
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        ctx.clearRect(0, 0, w, h);
+
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, "#fffdf7");
+        bg.addColorStop(1, "#ecfdf5");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.28, cy = h * 0.54;
+        const rad = ((angleDeg - 90) * Math.PI) / 180;
+        const rPx = 56 + ((distM - 50) / 250) * Math.min(w * 0.44, 175);
+        const fx = Math.min(w - 36, Math.max(36, cx + Math.cos(rad) * rPx));
+        const fy = Math.min(h - 32, Math.max(32, cy + Math.sin(rad) * rPx));
+
+        // Dashed heading line
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "rgba(244,93,72,0.32)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Hive
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+        ctx.fillStyle = "#fef3c7";
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 2.6;
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#92400e";
+        ctx.font = "900 12.5px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("蜂巢", cx, cy + 5);
+
+        // Flower cluster
+        const petalCols = ["#fb7185", "#f472b6", "#fbbf24", "#c084fc", "#fb7185"];
+        for (let k = 0; k < 5; k++) {
+          const a = (k * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.arc(fx + Math.cos(a) * 10, fy + Math.sin(a) * 10, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = petalCols[k];
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(fx, fy, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#fef08a";
+        ctx.fill();
+        ctx.fillStyle = "#be123c";
+        ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+        ctx.fillText(`花叢 (${distM}m)`, fx, fy + 26);
+
+        // Animated scout bee figure-8 (phase 0..0.55) then teammate bees flying out (0.55..1.0)
+        const drawBee = (bx, by, scale) => {
+          ctx.beginPath();
+          ctx.ellipse(bx, by, 9 * scale, 6 * scale, rad, 0, Math.PI * 2);
+          ctx.fillStyle = "#f59e0b";
+          ctx.strokeStyle = "#221f33";
+          ctx.lineWidth = 1.8;
+          ctx.fill();
+          ctx.stroke();
+        };
+
+        if (phase >= 0 && phase <= 0.55) {
+          const t = (phase / 0.55) * Math.PI * 2;
+          const lx = Math.sin(t) * 20;
+          const ly = Math.sin(t * 2) * 10;
+          const rx = lx * Math.cos(rad) - ly * Math.sin(rad);
+          const ry = lx * Math.sin(rad) + ly * Math.cos(rad);
+          drawBee(cx + rx, cy + ry, 1.15);
+        } else if (phase > 0.55) {
+          const u = Math.min(1, (phase - 0.55) / 0.45);
+          const ease = 1 - Math.pow(1 - u, 3);
+          for (let b = -1; b <= 1; b++) {
+            const off = b * 12 * (1 - ease * 0.6);
+            const bx = cx + (fx - cx) * ease - Math.sin(rad) * off;
+            const by = cy + (fy - cy) * ease + Math.cos(rad) * off;
+            drawBee(bx, by, 1);
+          }
+        } else {
+          drawBee(cx + 16, cy - 16, 1);
+        }
+
+        ctx.fillStyle = "#5d536b";
+        ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`8 字舞編碼：角度 ${angleDeg}° ｜ 搖擺 ${(distM / 100).toFixed(1)} 秒`, 12, 22);
+      };
+
+      const runDance = () => {
+        if (beeRaf) cancelAnimationFrame(beeRaf);
+        const dur = 1100 + distM * 3;
+        const t0 = performance.now();
+        $("bee-log").textContent = `偵查蜂正在以 ${angleDeg}° 角度跳 8 字舞並搖擺 ${(distM / 100).toFixed(1)} 秒…`;
+        const tick = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          drawMeadow(p);
+          if (p < 1) {
+            beeRaf = requestAnimationFrame(tick);
+            activeRafs.push(beeRaf);
+          } else {
+            $("bee-log").textContent = `[抵達花叢！] 同伴收到「角度 ${angleDeg}° ＋ 距離 ${distM} 公尺」兩組數字，一次飛到正確位置！`;
+          }
+        };
+        beeRaf = requestAnimationFrame(tick);
+        activeRafs.push(beeRaf);
+      };
+
+      $("bee-ang").addEventListener("input", (e) => { angleDeg = Number(e.target.value); $("bee-ang-lbl").textContent = `${angleDeg}°`; drawMeadow(-1); });
+      $("bee-dist").addEventListener("input", (e) => { distM = Number(e.target.value); $("bee-dist-lbl").textContent = `${distM} 公尺`; drawMeadow(-1); });
+      $("bee-dance-btn").addEventListener("click", runDance);
+      cv.addEventListener("click", runDance);
+      drawMeadow(-1);
+      return;
+    }
+
+    // 46. EVERYDAY BIO STORY 2: POTTED PLANT WATERING RULES (Relatable If/Elif Storytelling!)
+    if (slide.layout === "bio-story-plant") {
+      let soil = "dry";
+      let action = "water";
+
+      const evaluatePlant = () => {
+        if (soil === "dry" && action === "water") return { mood: "happy", title: "太棒了！葉子挺起來、還開了小花！", desc: "土乾了才補水，根部喝飽水又能透氣，植物最喜歡這種剛好的照顧節奏！", ok: true };
+        if (soil === "dry" && action === "skip") return { mood: "wilted", title: "哎呀！小盆栽口渴垂頭喪氣了…", desc: "土壤已經乾巴巴還不澆水，葉子缺水失去膨壓就軟趴趴的！", ok: false };
+        if (soil === "wet" && action === "water") return { mood: "drowned", title: "糟糕！水太多淹水爛根了！", desc: "多數家裡盆栽都不是渴死的，而是「土還沒乾就一直澆水」，害根部無法呼吸！", ok: false };
+        if (soil === "wet" && action === "skip") return { mood: "happy", title: "忍住不澆水，救了它一命！", desc: "土壤還濕濕的時候先暫停澆水、保持通風，這正是照顧多肉和室內植物最關鍵的規則！", ok: true };
+        if (soil === "ok" && action === "water") return { mood: "drowned", title: "有點太濕囉！土本來剛好，多澆反而不舒服", desc: "已經剛剛好時再灌一大杯水，盆底容易積水悶壞根系。", ok: false };
+        return { mood: "happy", title: "剛剛好！今天只要給它曬曬散射光就好！", desc: "土壤濕度剛剛好、不亂加多餘的水，小盆栽開心地行光合作用！", ok: true };
+      };
+
+      const renderPlantSvg = (mood) => {
+        const leafCol = mood === "happy" ? "#10b981" : mood === "wilted" ? "#eab308" : "#84cc16";
+        const droop = mood === "wilted" ? 18 : mood === "drowned" ? 10 : 0;
+        return `<svg viewBox="0 0 220 185" style="width:210px;height:175px;margin:0 auto;display:block;">
+          <ellipse cx="110" cy="166" rx="58" ry="10" fill="rgba(120,82,52,0.12)"/>
+          <polygon points="72,118 148,118 136,164 84,164" fill="#e07a5f" stroke="#b4533c" stroke-width="2.5"/>
+          <rect x="66" y="106" width="88" height="14" rx="6" fill="#f08c6f" stroke="#b4533c" stroke-width="2.2"/>
+          <ellipse cx="110" cy="108" rx="38" ry="5" fill="${soil === "dry" ? "#d6b892" : soil === "wet" ? "#5c4033" : "#8c6244"}"/>
+          ${mood === "drowned" ? `<ellipse cx="110" cy="109" rx="34" ry="4" fill="#38bdf8" opacity="0.65"/>` : ""}
+          <path d="M110 108 Q110 ${72 + droop * 0.4} 110 ${52 + droop}" stroke="#059669" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M110 ${84 + droop * 0.5} Q78 ${60 + droop} 64 ${76 + droop}" fill="${leafCol}" stroke="#047857" stroke-width="2"/>
+          <path d="M110 ${78 + droop * 0.5} Q142 ${54 + droop} 156 ${72 + droop}" fill="${leafCol}" stroke="#047857" stroke-width="2"/>
+          <path d="M110 ${58 + droop} Q88 ${28 + droop} 110 ${22 + droop} Q132 ${28 + droop} 110 ${58 + droop}" fill="${leafCol}" stroke="#047857" stroke-width="2"/>
+          ${mood === "happy" ? `<circle cx="136" cy="40" r="8" fill="#fb7185"/><circle cx="136" cy="40" r="3.5" fill="#fef08a"/>` : ""}
+        </svg>`;
+      };
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:12px;">
+            <div>
+              <div class="card-h">小盆栽照護小測驗：先看土壤狀況，再做決定！</div>
+              <div style="margin-top:8px;font-weight:800;color:var(--muted);">1. 摸摸看今天的土壤：</div>
+              <div class="pill-bar" id="pl-soil-bar" style="margin-top:5px;">
+                <button type="button" class="pill-btn active" data-ps="dry">土壤乾巴巴</button>
+                <button type="button" class="pill-btn" data-ps="ok">濕度剛剛好</button>
+                <button type="button" class="pill-btn" data-ps="wet">還濕答答的</button>
+              </div>
+              <div style="margin-top:8px;font-weight:800;color:var(--muted);">2. 你的照顧動作：</div>
+              <div class="pill-bar" id="pl-act-bar" style="margin-top:5px;">
+                <button type="button" class="pill-btn active" data-pa="water">澆一大杯水</button>
+                <button type="button" class="pill-btn" data-pa="skip">先不澆水、通風曬太陽</button>
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button type="button" class="btn btn-primary" id="pl-run-btn">過 1 天看看小盆栽 ▶</button>
+              </div>
+            </div>
+            <div class="visual-stage" id="pl-stage" style="min-height:190px;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="w-card mint" id="pl-result-card" style="padding:16px 20px;"></div>
+            <div class="w-card violet" style="padding:16px 20px;flex:1;">
+              <div class="card-h">你看！照顧盆栽的直覺，就是電腦裡的「條件規則」</div>
+              ${renderCodeStatic(`if soil == "乾巴巴":\n    print("立刻澆水！")\nelif soil == "濕答答":\n    print("忍住別澆，會爛根！")\nelse:\n    print("剛剛好，給它曬曬太陽就好！")`)}
+              <p style="margin-top:8px;">到了 Lesson 3，我們就會親手把這段「盆栽照護助手」敲出來跑，還能加上溫度與陽光條件喔！</p>
+            </div>
+          </div>
+        </div>`;
+
+      const drawPlant = (animate = false) => {
+        const res = evaluatePlant();
+        const st = $("pl-stage");
+        st.innerHTML = `<div class="${animate ? (res.ok ? "panel-pop" : "anim-shake-err") : ""}" style="width:100%;text-align:center;">${renderPlantSvg(res.mood)}</div>`;
+        const rc = $("pl-result-card");
+        rc.className = `w-card ${res.ok ? "mint" : "peach"}${animate ? " panel-pop" : ""}`;
+        rc.innerHTML = `<div class="card-h" style="color:${res.ok ? "#047857" : "#c93326"};">${esc(res.title)}</div><p style="margin:4px 0 0;">${esc(res.desc)}</p>`;
+      };
+
+      body.querySelectorAll("#pl-soil-bar .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          soil = b.dataset.ps;
+          body.querySelectorAll("#pl-soil-bar .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          drawPlant(true);
+        }),
+      );
+      body.querySelectorAll("#pl-act-bar .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          action = b.dataset.pa;
+          body.querySelectorAll("#pl-act-bar .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          drawPlant(true);
+        }),
+      );
+      $("pl-run-btn").addEventListener("click", () => {
+        const res = evaluatePlant();
+        drawPlant(true);
+        if (res.ok) fireConfetti();
+      });
+      drawPlant(false);
+      return;
+    }
+
+    // 47. EVERYDAY BIO STORY 3: IMMUNE CHECKPOINT & ALLERGY SNEEZE (Relatable Threshold Story!)
+    if (slide.layout === "bio-story-immune") {
+      let level = "just_right";
+      let visitor = "pollen";
+      let litPos = -1;
+
+      const VIS = {
+        self: { label: "自己人細胞", desc: "身體正常細胞" },
+        pollen: { label: "無害花粉", desc: "春天飄進鼻子的花粉" },
+        virus: { label: "感冒病毒", desc: "想闖進來的壞病毒" },
+      };
+      const evalGate = () => {
+        if (visitor === "self") return { blocked: false, ok: true, msg: "檢查通行證吻合！門禁立刻放行自己人細胞。" };
+        if (visitor === "virus") {
+          if (level === "loose") return { blocked: false, ok: false, msg: "[門禁太鬆！] 感冒病毒大搖大擺溜進來了——明天準備喉嚨痛加發燒！" };
+          return { blocked: true, ok: true, msg: "[精準攔截！] 白血球一秒識破感冒病毒並擋在門外（打疫苗就是先給門禁看過它的通緝照片！）。" };
+        }
+        // pollen
+        if (level === "strict") return { blocked: true, ok: false, msg: "[門禁設太嚴格 → 過敏大爆發！] 只是無害花粉卻拉響最高警報，害你連打 10 個噴嚏、眼睛超癢！" };
+        return { blocked: false, ok: true, msg: "[聰明判斷！] 確認花粉只是無害路人，平安放過、不會害你過敏流鼻水。" };
+      };
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-weight:800;color:var(--muted);">1. 設定身體免疫門禁的「嚴格程度」：</div>
+              <div class="pill-bar" id="im-lvl-bar" style="margin-top:5px;">
+                <button type="button" class="pill-btn" data-il="loose">太鬆（誰都放行）</button>
+                <button type="button" class="pill-btn active" data-il="just_right">剛剛好（精準辨識）</button>
+                <button type="button" class="pill-btn" data-il="strict">太嚴格（過度敏感）</button>
+              </div>
+              <div style="margin-top:10px;font-weight:800;color:var(--muted);">2. 派一位訪客走到門禁前：</div>
+              <div class="pill-bar" id="im-vis-bar" style="margin-top:5px;">
+                <button type="button" class="pill-btn active" data-iv="pollen">無害花粉</button>
+                <button type="button" class="pill-btn" data-iv="virus">感冒病毒</button>
+                <button type="button" class="pill-btn" data-iv="self">自己人細胞</button>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary" id="im-run-btn">通過免疫門禁測試 ▶</button>
+              </div>
+              <div class="pipe-wrap" style="margin-top:10px;">
+                <div class="pipe-track" id="im-track" style="grid-template-columns:1fr auto 1fr auto 1fr;"></div>
+                <div class="pipe-orb" id="im-orb"></div>
+              </div>
+            </div>
+            <div class="console-box" id="im-log" style="margin-top:0;">試試把門禁調成「太嚴格」再送進「無害花粉」，看看過敏到底是怎麼發生的！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="w-card peach" style="padding:18px 20px;">
+              <div class="card-h">為什麼有人春天聞到花粉就狂打噴嚏？</div>
+              <p>我們的免疫系統就像 24 小時全年無休的「智慧門禁」，每天都要快速判斷：<strong>眼前這個東西，是自己人、無害路人，還是危險病毒？</strong></p>
+              <p style="margin-top:8px;">規則設太鬆會感冒生病；規則設太嚴格就會把無害花粉當成大敵（過敏）！而「打疫苗」就像先幫門禁系統更新最新黑名單，下次真病毒來就能一秒認出來。</p>
+            </div>
+            <div class="w-card sky" style="padding:16px 20px;">
+              <div class="card-h">跟設計軟體防呆、AI 過濾器一模一樣！</div>
+              <p style="margin:0;">設計垃圾信過濾器或網站防呆時，也永遠在找那個「剛剛好」的界線——既要擋下壞東西，又不能把好人的正常資料誤殺！</p>
+            </div>
+          </div>
+        </div>`;
+
+      const drawIM = () => {
+        const res = evalGate();
+        const v = VIS[visitor];
+        $("im-track").innerHTML = `
+          <div class="pipe-node ${litPos === 0 ? "lit" : ""}">
+            <div style="font-size:12px;font-weight:800;color:var(--coral);">訪客抵達</div>
+            <div style="font-weight:900;font-size:16px;margin-top:4px;">${esc(v.label)}</div>
+          </div>
+          <div class="pipe-arrow ${litPos >= 1 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${litPos === 1 ? "lit" : ""}">
+            <div style="font-size:12px;font-weight:800;color:var(--violet);">白血球門禁</div>
+            <div style="font-weight:900;font-size:15px;margin-top:4px;">${level === "loose" ? "太鬆" : level === "strict" ? "太嚴格" : "剛剛好"}</div>
+          </div>
+          <div class="pipe-arrow ${litPos >= 2 ? "lit" : ""}">→</div>
+          <div class="pipe-node ${litPos === 2 ? (res.ok ? "lit-mint" : "lit-err") : ""}">
+            <div style="font-size:12px;font-weight:800;color:${res.ok ? "var(--mint)" : "var(--coral)"};">身體反應</div>
+            <div style="font-weight:900;font-size:15px;margin-top:4px;color:${res.ok ? "#047857" : "#b91c1c"};">${res.ok ? (res.blocked ? "安全擋下!" : "和平通過") : (visitor === "pollen" ? "過敏噴嚏!" : "感冒中標!")}</div>
+          </div>`;
+      };
+
+      const fireIM = () => {
+        const res = evalGate();
+        const orb = $("im-orb");
+        const stops = ["16%", "50%", "84%"];
+        litPos = 0; drawIM();
+        if (orb) { orb.className = "pipe-orb show"; orb.style.left = stops[0]; }
+        let st = 0;
+        const t = setInterval(() => {
+          st += 1;
+          if (st > 2) {
+            clearInterval(t);
+            if (orb) setTimeout(() => orb.classList.remove("show"), 280);
+            return;
+          }
+          litPos = st; drawIM();
+          if (orb) { orb.className = `pipe-orb show${st === 2 ? (res.ok ? " ok" : " err") : ""}`; orb.style.left = stops[st]; }
+          if (st === 2) {
+            const con = $("im-log");
+            con.classList.toggle("has-error", !res.ok);
+            con.textContent = res.msg;
+            con.classList.remove("panel-pop"); void con.offsetWidth; con.classList.add("panel-pop");
+          }
+        }, 350);
+        activeIntervals.push(t);
+      };
+
+      body.querySelectorAll("#im-lvl-bar .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          level = b.dataset.il;
+          body.querySelectorAll("#im-lvl-bar .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          fireIM();
+        }),
+      );
+      body.querySelectorAll("#im-vis-bar .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          visitor = b.dataset.iv;
+          body.querySelectorAll("#im-vis-bar .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          fireIM();
+        }),
+      );
+      $("im-run-btn").addEventListener("click", fireIM);
+      drawIM();
+      return;
+    }
+
+    // 48. EVERYDAY ECONOMICS & FINANCE STORY: LATTE FACTOR × COMPOUND INTEREST SNOWBALL!
+    if (slide.layout === "econ-story-coffee") {
+      let dailySave = 70;
+      let ratePct = 7;
+      let years = 20;
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:12px;">
+            <div>
+              <div class="card-h">手搖飲變大錢？拉動拉桿，看看複利雪球怎麼滾！</div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+                <label style="font-weight:800;">每天少花（1 杯手搖飲／咖啡）：<strong id="ec-day-lbl" style="color:var(--coral);">70 元</strong>（一年省 <span id="ec-yr-lbl">25,550</span> 元）
+                  <input type="range" id="ec-day" min="30" max="150" step="10" value="70" style="width:100%;accent-color:var(--coral);" />
+                </label>
+                <label style="font-weight:800;">年報酬率（0% 放抽屜 / 2% 定存 / 7% 大盤指數）：<strong id="ec-rate-lbl" style="color:var(--violet);">7%</strong>
+                  <input type="range" id="ec-rate" min="0" max="10" step="1" value="7" style="width:100%;accent-color:var(--violet);" />
+                </label>
+                <label style="font-weight:800;">持續累積年數：<strong id="ec-yrs-lbl" style="color:var(--mint);">20 年</strong>
+                  <input type="range" id="ec-yrs" min="5" max="35" step="5" value="20" style="width:100%;accent-color:var(--mint);" />
+                </label>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-primary" id="ec-calc-btn">滾一次複利雪球 ▶</button>
+                <button type="button" class="btn btn-sm" data-ecp="0">放抽屜 (0%)</button>
+                <button type="button" class="btn btn-sm" data-ecp="2">銀行定存 (2%)</button>
+                <button type="button" class="btn btn-sm btn-mint" data-ecp="7">長期投資 (7%)</button>
+              </div>
+            </div>
+            <div class="visual-stage" id="ec-chart" style="min-height:175px;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="w-card peach" style="padding:18px 20px;">
+              <div class="card-h">經濟學裡超有名的「拿鐵因子 × 複利效應」</div>
+              <p>每天 70 元手搖飲看起來沒什麼感覺——因為人腦習慣用<strong>「加法」</strong>估計，覺得 20 年大概就 50 萬左右。</p>
+              <p style="margin-top:8px;">但如果是<strong>「錢滾錢的複利（每年連本帶利一起乘上報酬率）」</strong>，20 年後竟然會滾破 <strong>100 萬元</strong>，其中一半以上是時間幫你多賺的！</p>
+            </div>
+            <div class="w-card violet" style="padding:16px 20px;flex:1;">
+              <div class="card-h">只要 4 行 Python 迴圈，就能算完銀行理財專員的試算表！</div>
+              <div id="ec-code"></div>
+              <p style="margin-top:8px;">等一下到 Lesson 4，你就能親手改寫這 4 行程式，甚至加上「每年通貨膨脹 2%」來算真實購買力！</p>
+            </div>
+          </div>
+        </div>`;
+
+      const drawEcon = (animate = false) => {
+        const annual = dailySave * 365;
+        const principal = annual * years;
+        let total = 0;
+        const r = ratePct / 100;
+        for (let y = 0; y < years; y++) total = (total + annual) * (1 + r);
+        total = Math.round(total);
+        const interest = Math.max(0, total - principal);
+        const maxRef = Math.max(total, 1);
+
+        $("ec-day-lbl").textContent = `${dailySave} 元`;
+        $("ec-yr-lbl").textContent = annual.toLocaleString();
+        $("ec-rate-lbl").textContent = `${ratePct}%`;
+        $("ec-yrs-lbl").textContent = `${years} 年`;
+        $("ec-code").innerHTML = renderCodeStatic(`money = 0\nfor year in range(${years}):\n    money = (money + ${annual}) * ${(1 + r).toFixed(2)}\nprint("最終總額：", round(money), "元")`);
+
+        const ch = $("ec-chart");
+        ch.innerHTML = `<div style="width:100%;" class="${animate ? "panel-pop" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:15px;">${years} 年後總金額：</strong>
+            <strong style="font-size:26px;font-family:var(--font-display);color:var(--coral);">$${total.toLocaleString()} 元</strong>
+          </div>
+          ${renderBarsHTML("自己存的本金 vs 複利多滾出來的錢", [
+            { label: "自己存進去的本金", val: Math.round(principal / 10000), unit: " 萬元", pct: Math.round((principal / maxRef) * 100) },
+            { label: "複利幫你多滾出來的錢", val: Math.round(interest / 10000), unit: " 萬元", pct: Math.max(2, Math.round((interest / maxRef) * 100)) },
+            { label: "總計滾出的雪球", val: Math.round(total / 10000), unit: " 萬元", pct: 100 },
+          ])}
+        </div>`;
+      };
+
+      $("ec-day").addEventListener("input", (e) => { dailySave = Number(e.target.value); drawEcon(false); });
+      $("ec-rate").addEventListener("input", (e) => { ratePct = Number(e.target.value); drawEcon(false); });
+      $("ec-yrs").addEventListener("input", (e) => { years = Number(e.target.value); drawEcon(false); });
+      $("ec-calc-btn").addEventListener("click", () => { drawEcon(true); if (ratePct >= 5) fireConfetti(); });
+      body.querySelectorAll("[data-ecp]").forEach((b) =>
+        b.addEventListener("click", () => {
+          ratePct = Number(b.dataset.ecp);
+          $("ec-rate").value = String(ratePct);
+          drawEcon(true);
+        }),
+      );
+      drawEcon(false);
+      return;
+    }
+
+    // 49. AI DISCUSSION + LIVE PYTHON CODE COLLABORATION WORKBENCH (End-of-Lesson Practice!)
+    if (slide.layout === "ai-code-collab") {
+      const c = slide.collab;
+      if (!c) return;
+      const rec = state.labs[c.id] || {};
+      const passed = Boolean(rec.passed);
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card peach" style="padding:14px 16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="card-h" style="margin:0;">${esc(c.missionTitle || "生活實作 × AI 討論任務")}</div>
+                <span class="role-chip ${passed ? "handout" : "student"}" id="ac-badge">${passed ? "已親手實跑完成" : "等你改程式實跑"}</span>
+              </div>
+              <p style="margin:6px 0 0;">${c.mission}</p>
+            </div>
+            <div class="w-card violet" style="padding:14px 16px;gap:8px;">
+              <div class="card-h" style="margin:0;">步驟 1 · 跟 AI（或老師同學）聊聊這兩個生活問題！</div>
+              ${(c.prompts || []).map((pr, i) => `
+                <div style="padding:10px 12px;border-radius:11px;background:#fff;border:1.5px solid var(--line-strong);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong style="color:var(--violet);">${esc(pr.title)}</strong>
+                    <button type="button" class="btn btn-sm" data-ac-copy="${i}">複製問 AI</button>
+                  </div>
+                  <p style="margin:4px 0 0;font-size:13.8px;">${esc(pr.text)}</p>
+                  ${pr.talkTip ? `<details style="margin-top:5px;"><summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--mint);">點這裡看討論切入點／AI 常見回應</summary><p style="margin:4px 0 0;font-size:13px;color:var(--ink-secondary);">${esc(pr.talkTip)}</p></details>` : ""}
+                </div>`).join("")}
+            </div>
+            ${c.qa ? `<div id="ac-qa" style="flex:1;"></div>` : ""}
+          </div>
+          <div style="display:flex;flex-direction:column;">
+            <div style="font-weight:900;color:var(--ink);margin-bottom:6px;">步驟 2 · 把討論完的想法，親手改進右邊程式碼並實跑！</div>
+            <textarea class="code-input" id="ac-cm-ta"></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="ac-run-btn">執行我的程式 ▶</button>
+              <button type="button" class="btn btn-sm" id="ac-reset-btn">還原起始碼</button>
+              ${c.improvedCode ? `<button type="button" class="btn btn-sm btn-mint" id="ac-imp-btn">偷看討論後改良版</button>` : ""}
+            </div>
+            <div class="console-box" id="ac-console" style="min-height:115px;">先直接按「執行我的程式 ▶」看看目前效果，再依照左側跟 AI 的討論試著改幾行！</div>
+          </div>
+        </div>`;
+
+      body.querySelectorAll("[data-ac-copy]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const txt = c.prompts[Number(b.dataset.acCopy)].text;
+          if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+          showToast("已複製提問！可以直接貼去跟 AI 聊，再把點子改進右邊程式！");
+        }),
+      );
+      if (c.qa) mountQABlock($("ac-qa"), c.qa, uid);
+
+      const ed = mountCodeMirror($("ac-cm-ta"), rec.code || c.starter || "", (val) => {
+        state.labs[c.id] = { ...(state.labs[c.id] || {}), unitId: uid, title: c.title || c.missionTitle, code: val, updatedAt: Date.now() };
+        persistState(false);
+      });
+      $("ac-reset-btn").addEventListener("click", () => ed.set(c.starter || ""));
+      if ($("ac-imp-btn") && c.improvedCode) {
+        $("ac-imp-btn").addEventListener("click", () => {
+          ed.set(c.improvedCode);
+          showToast("已載入改良示範版！按下「執行我的程式 ▶」看看差別！");
+        });
+      }
+      $("ac-run-btn").addEventListener("click", async () => {
+        const btn = $("ac-run-btn");
+        const con = $("ac-console");
+        const code = ed.get();
+        btn.disabled = true; btn.textContent = "執行中…";
+        con.classList.remove("has-error");
+        try {
+          const res = await runPythonScript(code);
+          if (res.error) {
+            con.classList.add("has-error");
+            con.textContent = friendlyPyError(res.error);
+            recordLab(c.id, uid, c.title || c.missionTitle, code, false);
+          } else {
+            const outText = res.stdout.trim();
+            const ok = outText.length > 0;
+            con.textContent = (outText ? `程式輸出結果：\n${outText}\n\n` : "（執行成功，加上 print() 就能印出結果！）\n\n") + (ok ? "[太棒了！] 已成功實跑並同步進雲端紀錄！" : "");
+            recordLab(c.id, uid, c.title || c.missionTitle, code, ok);
+            if (ok) {
+              $("ac-badge").className = "role-chip handout";
+              $("ac-badge").textContent = "已親手實跑完成";
+            }
+          }
+        } catch (err) {
+          con.classList.add("has-error");
+          con.textContent = err.message;
+        } finally {
+          btn.disabled = false; btn.textContent = "執行我的程式 ▶";
+        }
+      });
+      return;
+    }
   }
 
-  // ===== Sidebar & Progress Tracking =====
+  // ===== Navigation & Progress Tracking =====
   function slideCategory(s) {
     if (["fill-lab", "icebreaker-chat", "ai-try-sandbox", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
-    if (["music-synth", "magic-studio", "bio-lab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
+    if (["music-synth", "magic-studio", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
     return "concept";
   }
 
@@ -5045,6 +5621,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     }
     if (s.layout === "micro-code-pad" && s.micro?.id) {
       return Boolean(state.labs[s.micro.id]?.passed);
+    }
+    if (s.layout === "ai-code-collab" && s.collab?.id) {
+      return Boolean(state.labs[s.collab.id]?.passed);
     }
     if (s.layout === "paper-sketch-studio" && s.paperCheck?.id) {
       return Boolean(state.fills[s.paperCheck.id]?.passed);
@@ -5060,70 +5639,30 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
   }
 
   function buildSidebar() {
-    const nav = $("sidebar-nav");
-    if (!nav) return;
     const units = global.LP_COURSE.getUnits();
     const curUnitId = allSlides[currentIdx]?._unitId || units[0]?.id;
     const jumpBar = $("lesson-jump-bar");
-    if (jumpBar) {
-      jumpBar.innerHTML = units
-        .map(
-          (u) =>
-            `<button type="button" class="filter-pill ${u.id === curUnitId ? "active" : ""}" data-jump-lesson="${esc(u.id)}">${esc(u.badge || u.shortTitle)}</button>`,
-        )
-        .join("");
-      jumpBar.querySelectorAll("[data-jump-lesson]").forEach((btn) =>
-        btn.addEventListener("click", () => {
-          const found = allSlides.findIndex((s) => s._unitId === btn.dataset.jumpLesson);
-          if (found >= 0) goToSlide(found);
-        }),
-      );
-    }
-    let html = "";
-    for (const u of units) {
-      const uSlides = allSlides.filter((s) => s._unitId === u.id);
-      const prog = global.LP_COURSE.computeUnitProgress(u, state);
-      html += `<div class="nav-group">
-        <div class="nav-group-title">
-          <span>${esc(u.shortTitle || u.title)}</span>
-          <span class="nav-group-pct">${prog.pct}%</span>
-        </div>`;
-      for (const s of uSlides) {
-        const cat = slideCategory(s);
-        const done = isSlideCompleted(s);
-        const dotCls = cat === "lab" ? "project" : cat === "quiz" ? "quiz" : cat === "fillqa" ? "student" : "";
-        html += `<button type="button" class="nav-item ${s._globalIdx === currentIdx ? "active" : ""} ${done ? "done" : ""}" data-gidx="${s._globalIdx}" data-cat="${cat}">
-          <span class="nav-num">${String(s._globalIdx + 1).padStart(2, "0")}</span>
-          <span>${esc(s.navTitle || s.title.replace(/<[^>]+>/g, ""))}</span>
-          <span class="nav-role-dot ${dotCls}"></span>
+    if (!jumpBar) return;
+    jumpBar.innerHTML = units
+      .map((u) => {
+        const prog = global.LP_COURSE.computeUnitProgress(u, state);
+        return `<button type="button" class="lesson-tab ${u.id === curUnitId ? "active" : ""}" data-jump-lesson="${esc(u.id)}" title="${esc(u.shortTitle || u.title)}">
+          <span>${esc(u.badge || u.shortTitle)}</span>
+          <span class="lesson-tab-pct">${prog.pct}%</span>
         </button>`;
-      }
-      html += `</div>`;
-    }
-    nav.innerHTML = html;
-    applySidebarFilter();
-    nav.querySelectorAll(".nav-item").forEach((b) =>
-      b.addEventListener("click", () => {
-        goToSlide(Number(b.dataset.gidx));
-        $("deck-sidebar").classList.remove("open");
+      })
+      .join("");
+    jumpBar.querySelectorAll("[data-jump-lesson]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const found = allSlides.findIndex((s) => s._unitId === btn.dataset.jumpLesson);
+        if (found >= 0) goToSlide(found);
       }),
     );
   }
 
-  function applySidebarFilter() {
-    document.querySelectorAll("#sidebar-nav .nav-item").forEach((item) => {
-      const c = item.dataset.cat;
-      const show = activeFilter === "all" || c === activeFilter;
-      item.classList.toggle("hidden-by-filter", !show);
-    });
-  }
-
   function updateProgressUI() {
     const overall = global.LP_COURSE.computeOverallProgress(state);
-    if ($("sidebar-prog-pct")) $("sidebar-prog-pct").textContent = `${overall.overallPct}%`;
-    if ($("sidebar-prog-fill")) $("sidebar-prog-fill").style.width = `${overall.overallPct}%`;
     if ($("hud-xp-pill")) $("hud-xp-pill").textContent = `${overall.done} / ${overall.total} 完成`;
-    // Update group pcts and checkmarks cleanly
     buildSidebar();
   }
 
@@ -5139,18 +5678,43 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       history.replaceState(null, "", u.pathname + u.search);
     } catch {}
     renderCurrentSlide();
+    buildSidebar();
+
+    // Per-Lesson progress indicator in docked bottom bar (clean, zero clutter!)
+    const curSlide = allSlides[safe];
+    const lessonSlides = allSlides.filter((s) => s._unitId === curSlide._unitId);
+    const posInLesson = lessonSlides.findIndex((s) => s._globalIdx === safe);
+    const lessonPct = lessonSlides.length ? Math.round(((posInLesson + 1) / lessonSlides.length) * 100) : 0;
     const total = allSlides.length;
-    if ($("slide-counter")) $("slide-counter").textContent = `第 ${safe + 1} / ${total} 頁`;
-    if ($("hud-counter")) $("hud-counter").textContent = `${safe + 1} / ${total}`;
+
+    if ($("footer-lesson-label")) {
+      $("footer-lesson-label").textContent = curSlide._unitTitle || curSlide._unitBadge || "Lesson";
+    }
+    if ($("slide-counter")) {
+      $("slide-counter").textContent = `本課第 ${posInLesson + 1} / ${lessonSlides.length} 頁`;
+    }
+    if ($("footer-prog-fill")) {
+      $("footer-prog-fill").style.width = `${lessonPct}%`;
+    }
+    // Quick jump to end-of-lesson Practice & AI Discussion zone
+    const practiceSlide = lessonSlides.find(
+      (s) => s.practiceStart || ["micro-code-pad", "ai-code-collab", "code-dojo"].includes(s.layout),
+    );
+    const jpBtn = $("jump-practice-btn");
+    if (jpBtn) {
+      if (practiceSlide && safe < practiceSlide._globalIdx) {
+        jpBtn.hidden = false;
+        jpBtn.onclick = () => goToSlide(practiceSlide._globalIdx);
+      } else {
+        jpBtn.hidden = true;
+      }
+    }
+
+    if ($("hud-counter")) $("hud-counter").textContent = `${posInLesson + 1} / ${lessonSlides.length}`;
     if ($("prev-slide-btn")) $("prev-slide-btn").disabled = safe === 0;
     if ($("next-slide-btn")) $("next-slide-btn").disabled = safe === total - 1;
     if ($("hud-prev-btn")) $("hud-prev-btn").disabled = safe === 0;
     if ($("hud-next-btn")) $("hud-next-btn").disabled = safe === total - 1;
-    document.querySelectorAll("#sidebar-nav .nav-item").forEach((b) => {
-      const hit = Number(b.dataset.gidx) === safe;
-      b.classList.toggle("active", hit);
-      if (hit) b.scrollIntoView({ block: "nearest" });
-    });
     global.scrollTo({ top: 0, behavior: "instant" });
     persistState(false);
   }
@@ -5288,7 +5852,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     $("next-slide-btn").addEventListener("click", () => goToSlide(currentIdx + 1));
     $("hud-prev-btn").addEventListener("click", () => goToSlide(currentIdx - 1));
     $("hud-next-btn").addEventListener("click", () => goToSlide(currentIdx + 1));
-    $("sidebar-toggle").addEventListener("click", () => $("deck-sidebar").classList.toggle("open"));
+    if ($("sidebar-toggle") && $("deck-sidebar")) {
+      $("sidebar-toggle").addEventListener("click", () => $("deck-sidebar").classList.toggle("open"));
+    }
     $("present-toggle").addEventListener("click", () => togglePresentMode());
     $("hud-exit-btn").addEventListener("click", () => togglePresentMode(false));
     $("progress-modal-btn").addEventListener("click", openProgressModal);
@@ -5312,14 +5878,6 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       e.currentTarget.classList.toggle("active", teacherMode);
       renderCurrentSlide();
     });
-
-    document.querySelectorAll("#role-filter-bar .filter-pill").forEach((btn) =>
-      btn.addEventListener("click", () => {
-        activeFilter = btn.dataset.filter;
-        document.querySelectorAll("#role-filter-bar .filter-pill").forEach((b) => b.classList.toggle("active", b === btn));
-        applySidebarFilter();
-      }),
-    );
 
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement && document.body.classList.contains("present-mode")) {

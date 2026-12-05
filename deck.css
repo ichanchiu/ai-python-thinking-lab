@@ -106,64 +106,156 @@ body[data-page="course"] {
   font-weight: 900;
 }
 
-/* App Shell Layout */
-.deck-shell {
-  display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
-  flex: 1;
-  min-height: calc(100vh - 60px);
-}
-.deck-sidebar {
-  position: sticky;
-  top: 60px;
-  height: calc(100vh - 60px);
-  overflow-y: auto;
-  background: rgba(255, 252, 247, 0.88);
-  backdrop-filter: blur(14px);
-  border-right: 1px solid var(--line);
-  padding: 12px 11px 28px;
-}
-.deck-sidebar .nav-group {
-  margin-bottom: 12px;
-}
-.deck-sidebar .nav-group-title {
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: var(--coral);
-  padding: 5px 8px 4px;
-  display: flex;
-  justify-content: space-between;
+/* Full-Bleed App Shell Layout (No Cluttered Sidebar, No Cramped Center Box!) */
+.lesson-tabs-bar {
+  display: inline-flex;
   align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-left: 6px;
 }
-.deck-sidebar .nav-group-pct {
+.lesson-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink-secondary);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.lesson-tab:hover {
+  border-color: var(--violet);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.lesson-tab.active {
+  background: linear-gradient(135deg, #fff0eb, #f3ecff);
+  border-color: var(--coral);
+  color: var(--coral);
+  box-shadow: 0 4px 12px rgba(244, 93, 72, 0.16);
+}
+.lesson-tab-pct {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.1);
   color: var(--violet);
 }
+.lesson-tab.active .lesson-tab-pct {
+  background: rgba(244, 93, 72, 0.14);
+  color: var(--coral);
+}
 
-.deck-stage-wrap {
-  padding: 16px 24px 28px;
-  max-width: 1280px;
+.deck-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: calc(100vh - 60px);
   width: 100%;
-  margin: 0 auto;
+}
+.deck-stage-wrap {
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 .deck-slide-card {
-  background: var(--surface);
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  outline: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 22px 26px;
-  box-shadow: var(--shadow);
-  min-height: calc(100vh - 152px);
+  background: transparent;
+  backdrop-filter: none;
+  border: none;
+  outline: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 26px clamp(24px, 4.2vw, 64px) 96px;
+  min-height: calc(100vh - 126px);
+  width: 100%;
   display: flex;
   flex-direction: column;
-  animation: slideFade 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Minimal Docked Bottom Navigation Bar */
+body[data-page="course"] .slide-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  margin: 0;
+  padding: 10px clamp(20px, 4vw, 56px);
+  background: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.footer-center {
+  flex: 1;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.footer-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.footer-lesson-label {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--violet);
+}
+.jump-practice-btn {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(5, 150, 105, 0.35);
+  background: var(--mint-soft);
+  color: #047857;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.jump-practice-btn:hover {
+  background: #d1fae5;
+  transform: translateY(-1px);
+}
+.footer-prog-track {
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.12);
+  overflow: hidden;
+}
+.footer-prog-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--coral), var(--violet), var(--mint));
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body[data-page="course"].present-mode .slide-footer {
+  display: none;
+}
+body[data-page="course"].present-mode .deck-slide-card {
+  padding: 32px clamp(32px, 5vw, 76px) 84px;
 }
 
 /* Concept SVG Frame */
@@ -364,24 +456,24 @@ body[data-page="course"] {
 
 /* Fullscreen Projection Mode */
 body.present-mode .deck-topbar,
-body.present-mode .deck-sidebar,
 body.present-mode .slide-footer {
   display: none !important;
 }
 body.present-mode .deck-shell {
-  display: block;
+  display: flex;
   min-height: 100vh;
 }
 body.present-mode .deck-stage-wrap {
-  max-width: 1480px;
+  max-width: none;
+  width: 100%;
   height: 100vh;
-  padding: 14px 26px 64px;
+  padding: 0;
 }
 body.present-mode .deck-slide-card {
   height: 100%;
   min-height: 0;
   overflow-y: auto;
-  padding: 22px 30px;
+  padding: 28px clamp(28px, 4.8vw, 72px) 78px;
 }
 
 /* Progress & Offline Handbook Modal */
@@ -443,27 +535,11 @@ body.present-mode .deck-slide-card {
 }
 
 @media (max-width: 980px) {
-  .deck-shell {
-    grid-template-columns: 1fr;
-  }
-  .deck-sidebar {
-    position: fixed;
-    left: 0;
-    top: 60px;
-    bottom: 0;
-    width: 286px;
-    z-index: 70;
-    transform: translateX(-105%);
-    transition: transform 0.2s;
-  }
-  .deck-sidebar.open {
-    transform: translateX(0);
-  }
-  .deck-stage-wrap {
-    padding: 12px 12px 24px;
-  }
   .deck-slide-card {
-    padding: 16px 16px;
+    padding: 18px 16px 96px;
+  }
+  .lesson-tabs-bar {
+    margin-left: 0;
   }
 }
 
