@@ -19,7 +19,7 @@
         lead: "不枯燥背語法！我們先從破冰聊天、音樂與視覺體驗、生活裡的自然與財經故事出發，直球探討『AI 這麼強為何還要學程式與架構』（楊立昆 × CMU 教授核心洞見），再一路畫流程圖、實戰驗收 AI 並敲出你的第一段程式。",
         pillars: [
           { tag: "Lesson 1", title: "破冰、大師洞見、驗證與起步", desc: "先玩音樂與星雲、自然與財經故事、楊立昆與 CMU 觀點、AI 驗證 4 招與手打起步", tone: "peach", jumpUnit: "w01-ai-era-systems" },
-          { tag: "Lesson 2–3", title: "資料、財務計算與條件判斷", desc: "分帳與匯率計算、寵物換算、盆栽與週年慶折扣判斷、互動決策小 App", tone: "sky", pillTone: "sky", jumpUnit: "w02-memory-and-data-traps" },
+          { tag: "Lesson 2–3", title: "資料、財務計算與條件判斷", desc: "RPG 數值變數遊樂場、匯率與寵物換算、網購折扣判斷與互動決策小 App", tone: "sky", pillTone: "sky", jumpUnit: "w02-memory-and-data-traps" },
           { tag: "Lesson 4–5", title: "複利迴圈、記帳與防呆保護", desc: "親手寫複利雪球與通膨模擬、機率實驗、本週記帳分類字典與資安防呆", tone: "violet", pillTone: "violet", jumpUnit: "w04-simulation-and-loops" },
           { tag: "Lesson 6+", title: "工具函式、除錯與個人專題", desc: "打造可重複使用的生活工具函式、跟 AI 互抓 Bug 與發表你的專屬小作品", tone: "mint", pillTone: "mint", jumpUnit: "w06-debug-algorithms-architecture" },
         ],
@@ -62,6 +62,16 @@
         chip: "視覺創作實驗室",
         chipKind: "project",
         teacherNote: "挑 1–2 個模式玩一下即可，讓學生感受程式碼其實就像畫筆與積木。",
+      },
+      {
+        id: "w01-wow-arcade",
+        layout: "wow-arcade",
+        navTitle: "現場試玩 3 款互動小作品：反應力／物理煙火／輪盤",
+        kicker: "動機點火 · 學會思維與程式後，這些你都能親手做出來！",
+        title: "先玩個過癮！<span class='grad-text'>測反應神經、點放物理煙火、轉出今天吃什麼！</span>",
+        chip: "互動遊樂場 · 3 合 1",
+        chipKind: "project",
+        teacherNote: "超高動機點火頁！請學生真的動手玩：① 測 3 次反應力挑戰破 240 ms（順便試故意偷跑被防呆抓包）；② 把物理煙火調成「太空零重力」點擊畫布放煙火；③ 改輪盤選項轉出今天想吃的東西！玩完再指右側給學生看：這三款超好玩的作品，底層竟然全部只靠幾行變數、條件與迴圈規則！",
       },
       {
         id: "w01-bio-bee",

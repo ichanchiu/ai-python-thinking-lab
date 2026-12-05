@@ -9,6 +9,16 @@
     title: "Lesson 2｜Python 記憶核心：變數、型態、運算子與輸入轉型",
     slides: [
       {
+        id: "w02-var-playground",
+        layout: "var-playground",
+        navTitle: "先玩再學：RPG 英雄控制台 ＋ 手搖飲目標換算機",
+        kicker: "Lesson 2 動機點火 · 變數與型態就是所有遊戲與 App 的引擎！",
+        title: "改一個變數直接改變戰局：<span class='grad-text'>親手調數值打 Boss、故意引爆字串型態 Bug！</span>",
+        chip: "RPG ＋ 理財變數遊樂場",
+        chipKind: "project",
+        teacherNote: "Lesson 2 超強開場！讓學生先改主角名字與攻擊力、按『發動普攻／爆擊』看 boss_hp 即時倒扣；接著務必按一次「開啟字串 Bug 模式」把 atk 加上引號變文字再攻擊，親眼看到 TypeError 與 \"3535\" 笑話，立刻秒懂接下來為什麼要學變數設值、資料型態與 // %！",
+      },
+      {
         id: "w02-assign-boxes",
         layout: "assign-boxes",
         navTitle: "變數核心：設值 = 不是數學等於！",

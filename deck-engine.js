@@ -5871,13 +5871,765 @@ def split_bill(total, people):
       if (slide.qa) mountQABlock($("av-qa"), slide.qa, uid);
       return;
     }
+
+    // 50. PLAYABLE CREATOR SHOWCASE ARCADE (Lesson 1 Motivation Booster: Reflex / Gravity Sparks / Spin Wheel)
+    if (slide.layout === "wow-arcade") {
+      let tab = "reflex";
+      let rxTimer = null;
+
+      body.innerHTML = `
+        <div class="pill-bar" id="wa-tabs">
+          <button type="button" class="pill-btn active" data-wa="reflex">試玩 1 · 極限反應力雷達</button>
+          <button type="button" class="pill-btn" data-wa="sparks">試玩 2 · 物理粒子煙火畫布</button>
+          <button type="button" class="pill-btn" data-wa="wheel">試玩 3 · 今天吃什麼命運輪盤</button>
+        </div>
+        <div id="wa-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const clearRxTimer = () => {
+        if (rxTimer) { clearTimeout(rxTimer); rxTimer = null; }
+      };
+
+      const playTick = (freq = 640, dur = 0.032) => {
+        try {
+          const AC = global.AudioContext || global.webkitAudioContext;
+          if (!AC) return;
+          if (!global._telearnTickCtx) global._telearnTickCtx = new AC();
+          const ctx = global._telearnTickCtx;
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + dur);
+        } catch {}
+      };
+
+      // --- Tab 1: Reaction Reflex Lab ---
+      const rxRecords = [];
+      const mountReflex = () => {
+        clearRxTimer();
+        let rxState = "idle"; // idle | waiting | go | early | done
+        let goAt = 0;
+        let lastMs = null;
+
+        $("wa-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="justify-content:space-between;gap:12px;">
+              <div class="rx-pad" id="wa-rx-pad">
+                <div style="font-size:13px;font-weight:900;letter-spacing:0.06em;opacity:0.75;" id="wa-rx-kicker">REACTION REFLEX LAB</div>
+                <div class="rx-big" id="wa-rx-title">點我開始測反應</div>
+                <div style="font-size:15px;font-weight:700;" id="wa-rx-sub">畫面變成翠綠色時，以最快速度點下去！（千萬別偷跑！）</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div id="wa-rx-hist" style="font-size:13.5px;font-weight:800;color:var(--ink-secondary);">尚無紀錄：來測 3 次，看看你能不能打破 240 ms！</div>
+                <button type="button" class="btn btn-sm" id="wa-rx-clear">清空紀錄</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="w-card violet">
+                <div class="card-h">這麼好玩的小遊戲，背後其實只靠這 5 條規則！</div>
+                ${renderCodeStatic(`state = "waiting"
+delay = random.uniform(1.2, 3.0)   # 隨機等 1.2~3 秒
+if clicked_before_green:           # 偷跑防呆！
+    show("偷跑抓包！不算成績！")
+else:
+    reaction_ms = now() - green_at # 結束時間減開始時間`)}
+              </div>
+              <div class="w-card mint">
+                <div class="card-h">冷知識 × 程式思維</div>
+                <p style="margin:0;">人類眼睛看到變綠 → 視覺訊號傳進大腦 → 手指肌肉按下去，生理極限大約落在 <strong>150–250 毫秒（ms）</strong>！只要懂<strong>狀態變數、亂數與防呆條件</strong>，你也能幫全班做一個反應力擂台！</p>
+              </div>
+            </div>
+          </div>`;
+
+        const pad = $("wa-rx-pad");
+        const syncRxUI = (kicker, title, sub, cls = "") => {
+          pad.className = `rx-pad ${cls}`.trim();
+          $("wa-rx-kicker").textContent = kicker;
+          $("wa-rx-title").textContent = title;
+          $("wa-rx-sub").textContent = sub;
+          if (rxRecords.length) {
+            const best = Math.min(...rxRecords);
+            $("wa-rx-hist").innerHTML = `最佳紀錄：<strong style="color:var(--mint);">${best} ms</strong> ｜ 最近紀錄：${rxRecords.slice(-5).map((v) => `<code>${v}ms</code>`).join(" ")}`;
+          } else {
+            $("wa-rx-hist").textContent = "尚無紀錄：來測 3 次，看看你能不能打破 240 ms！";
+          }
+        };
+
+        pad.addEventListener("click", () => {
+          if (rxState === "idle" || rxState === "done" || rxState === "early") {
+            rxState = "waiting";
+            syncRxUI("READY...", "盯緊螢幕，等變綠！", "隨機倒數中……太早點會被防呆規則抓包喔！", "is-waiting");
+            const waitMs = 1200 + Math.random() * 1900;
+            clearRxTimer();
+            rxTimer = setTimeout(() => {
+              if (!body.isConnected || rxState !== "waiting") return;
+              rxState = "go";
+              goAt = performance.now();
+              playTick(880, 0.05);
+              syncRxUI("GO!!", "現在立刻點擊！", "快點下去！計時進行中……", "is-go");
+            }, waitMs);
+          } else if (rxState === "waiting") {
+            clearRxTimer();
+            rxState = "early";
+            playTick(220, 0.09);
+            syncRxUI("ANTI-CHEAT TRIGGERED", "偷跑抓包！", "還沒變綠就按下去了——這就是 if 偷跑防呆！點我重新挑戰", "is-early anim-shake-err");
+          } else if (rxState === "go") {
+            lastMs = Math.max(1, Math.round(performance.now() - goAt));
+            rxRecords.push(lastMs);
+            rxState = "done";
+            const tier =
+              lastMs <= 210 ? "電競選手級神速神經！"
+                : lastMs <= 265 ? "獵豹級超快反射神經！"
+                  : lastMs <= 340 ? "穩定敏銳的日常反應！"
+                    : "悠哉散步模式，再測一次破紀錄！";
+            playTick(1040, 0.06);
+            if (lastMs <= 265) fireConfetti();
+            syncRxUI("RESULT · 點擊再玩一次", `${lastMs} ms`, tier, "is-done panel-pop");
+          }
+        });
+
+        $("wa-rx-clear").addEventListener("click", () => {
+          rxRecords.length = 0;
+          clearRxTimer();
+          rxState = "idle";
+          syncRxUI("REACTION REFLEX LAB", "點我開始測反應", "畫面變成翠綠色時，以最快速度點下去！（千萬別偷跑！）", "");
+        });
+      };
+
+      // --- Tab 2: Interactive Gravity Sparks Canvas (100% Calm at Rest!) ---
+      const mountSparks = () => {
+        clearRxTimer();
+        let gravity = 0.38;
+        let bounce = 0.78;
+        let particles = [];
+        let animRunning = false;
+        let totalClicks = 0;
+        const COLORS = ["#f45d48", "#fbbf24", "#38bdf8", "#a78bfa", "#34d399", "#fb7185"];
+
+        $("wa-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:14.5px;">點擊下方星空畫布任一處，發射物理粒子煙火！</strong>
+                <div class="btn-row" style="margin:0;">
+                  <button type="button" class="btn btn-sm" data-sp-pre="earth">地球重力</button>
+                  <button type="button" class="btn btn-sm" data-sp-pre="space">太空零重力</button>
+                  <button type="button" class="btn btn-sm" data-sp-pre="super">超級彈力球</button>
+                  <button type="button" class="btn btn-sm" id="wa-sp-clear">清除</button>
+                </div>
+              </div>
+              <canvas id="wa-sp-canvas" width="540" height="270" style="width:100%;height:260px;border-radius:16px;background:linear-gradient(160deg,#18152b,#252044);cursor:crosshair;display:block;"></canvas>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <label style="font-size:13.5px;font-weight:800;display:flex;flex-direction:column;gap:4px;">
+                  <span>重力 GRAVITY：<strong id="wa-g-val" style="color:var(--coral);">${gravity.toFixed(2)}</strong></span>
+                  <input type="range" id="wa-g-slider" min="0" max="0.85" step="0.05" value="${gravity}" />
+                </label>
+                <label style="font-size:13.5px;font-weight:800;display:flex;flex-direction:column;gap:4px;">
+                  <span>彈性 BOUNCE：<strong id="wa-b-val" style="color:var(--violet);">${bounce.toFixed(2)}</strong></span>
+                  <input type="range" id="wa-b-slider" min="0.2" max="0.95" step="0.05" value="${bounce}" />
+                </label>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="w-card sky">
+                <div class="card-h">只改 2 個變數，就改變整個宇宙的物理法則！</div>
+                <div id="wa-sp-code"></div>
+              </div>
+              <div class="w-card peach">
+                <div class="card-h">試試看這 2 個酷實驗</div>
+                <p style="margin:0;">1. 按<strong>「太空零重力」</strong>（<code>GRAVITY = 0.00</code>），再點畫布看粒子朝四面八方無重力飄散並反彈牆壁！<br />2. 按<strong>「超級彈力球」</strong>（<code>BOUNCE = 0.95</code>），看煙火落地後像彈力球一樣瘋狂彈跳！所有遊戲物理引擎的起點都在這裡！</p>
+              </div>
+            </div>
+          </div>`;
+
+        const canvas = $("wa-sp-canvas");
+        const ctx = canvas.getContext("2d");
+
+        const syncSpCode = () => {
+          $("wa-g-val").textContent = gravity.toFixed(2);
+          $("wa-b-val").textContent = bounce.toFixed(2);
+          $("wa-g-slider").value = gravity;
+          $("wa-b-slider").value = bounce;
+          $("wa-sp-code").innerHTML = renderCodeStatic(`GRAVITY = ${gravity.toFixed(2)}   # 每一幀往下拉的速度
+BOUNCE  = ${bounce.toFixed(2)}   # 撞地板反彈保留的能量
+
+# 每顆粒子在迴圈裡的 4 行物理公式：
+vy = vy + GRAVITY
+x, y = x + vx, y + vy
+if y > FLOOR:
+    vy = -vy * BOUNCE   # 撞地板反向彈起！`);
+        };
+
+        const drawRestFrame = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          // subtle grid dots
+          ctx.fillStyle = "rgba(255,255,255,0.09)";
+          for (let gx = 30; gx < canvas.width; gx += 45) {
+            for (let gy = 30; gy < canvas.height - 20; gy += 45) {
+              ctx.beginPath();
+              ctx.arc(gx, gy, 1.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // floor line
+          ctx.strokeStyle = "rgba(167,139,250,0.4)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(16, canvas.height - 14);
+          ctx.lineTo(canvas.width - 16, canvas.height - 14);
+          ctx.stroke();
+
+          if (particles.length === 0) {
+            ctx.fillStyle = "rgba(248,250,252,0.82)";
+            ctx.font = "700 17px 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(totalClicks === 0 ? "在這裡任一處點擊滑鼠，發射你的物理粒子煙火！" : "粒子已平靜落定！再點任一處發射下一波煙火", canvas.width / 2, canvas.height / 2);
+          }
+        };
+
+        const stepPhysics = () => {
+          if (!body.isConnected || tab !== "sparks") { animRunning = false; return; }
+          drawRestFrame();
+          const floorY = canvas.height - 16;
+          const next = [];
+          for (const p of particles) {
+            p.vy += gravity;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.992;
+            if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * bounce; }
+            if (p.x > canvas.width - p.r) { p.x = canvas.width - p.r; p.vx = -Math.abs(p.vx) * bounce; }
+            if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy) * bounce; }
+            if (p.y > floorY - p.r) {
+              p.y = floorY - p.r;
+              p.vy = -Math.abs(p.vy) * bounce;
+              p.vx *= 0.92;
+            }
+            p.life -= 0.011;
+            if (p.life > 0.03) {
+              ctx.globalAlpha = Math.min(1, p.life * 1.4);
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+              next.push(p);
+            }
+          }
+          ctx.globalAlpha = 1;
+          particles = next;
+          if (particles.length > 0) {
+            activeRafs.push(requestAnimationFrame(stepPhysics));
+          } else {
+            animRunning = false;
+            drawRestFrame();
+          }
+        };
+
+        canvas.addEventListener("click", (ev) => {
+          const rect = canvas.getBoundingClientRect();
+          const cx = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+          const cy = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+          totalClicks += 1;
+          playTick(520 + (totalClicks % 5) * 90, 0.045);
+          for (let i = 0; i < 28; i++) {
+            const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.25;
+            const spd = 2.4 + Math.random() * 5.6;
+            particles.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - (gravity > 0 ? 2.2 : 0),
+              r: 3 + Math.random() * 3.8,
+              color: COLORS[i % COLORS.length],
+              life: 0.9 + Math.random() * 0.55,
+            });
+          }
+          if (!animRunning) {
+            animRunning = true;
+            activeRafs.push(requestAnimationFrame(stepPhysics));
+          }
+        });
+
+        $("wa-g-slider").addEventListener("input", (e) => { gravity = Number(e.target.value); syncSpCode(); });
+        $("wa-b-slider").addEventListener("input", (e) => { bounce = Number(e.target.value); syncSpCode(); });
+        body.querySelectorAll("[data-sp-pre]").forEach((b) =>
+          b.addEventListener("click", () => {
+            const p = b.dataset.spPre;
+            if (p === "earth") { gravity = 0.38; bounce = 0.78; }
+            else if (p === "space") { gravity = 0.0; bounce = 0.92; }
+            else { gravity = 0.55; bounce = 0.95; }
+            syncSpCode();
+          }),
+        );
+        $("wa-sp-clear").addEventListener("click", () => {
+          particles = [];
+          drawRestFrame();
+        });
+
+        syncSpCode();
+        drawRestFrame();
+      };
+
+      // --- Tab 3: Smart Spin Wheel ---
+      const mountWheel = () => {
+        clearRxTimer();
+        let items = ["黑糖珍奶", "豚骨拉麵", "奶油義麵", "酥脆炸雞", "迴轉壽司", "超商省錢餐"];
+        let angle = 0;
+        let spinning = false;
+        const SLICE_COLORS = ["#f45d48", "#8b5cf6", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#6366f1", "#14b8a6"];
+
+        $("wa-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="align-items:center;justify-content:space-between;gap:10px;">
+              <canvas id="wa-wh-canvas" width="320" height="320" style="width:270px;height:270px;display:block;"></canvas>
+              <div id="wa-wh-res" style="padding:8px 14px;border-radius:12px;background:var(--violet-soft);color:var(--violet);font-weight:900;font-size:16px;text-align:center;width:100%;">按下「旋轉命運輪盤 ▶」，幫你決定今天吃什麼！</div>
+              <button type="button" class="btn btn-primary" id="wa-wh-spin" style="width:100%;">旋轉命運輪盤 ▶</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="w-card peach">
+                <div class="card-h">改成你們班自己的選項試試看！（用逗號分隔）</div>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                  <input type="text" class="text-input" id="wa-wh-input" value="${esc(items.join("、"))}" style="flex:1;" />
+                  <button type="button" class="btn btn-sm btn-violet" id="wa-wh-apply">更新選項</button>
+                </div>
+              </div>
+              <div class="w-card violet">
+                <div class="card-h">這個實用小工具只靠 3 個核心積木！</div>
+                <div id="wa-wh-code"></div>
+              </div>
+            </div>
+          </div>`;
+
+        const canvas = $("wa-wh-canvas");
+        const ctx = canvas.getContext("2d");
+
+        const syncWhCode = () => {
+          $("wa-wh-code").innerHTML = renderCodeStatic(`options = ${JSON.stringify(items.slice(0, 6))}
+step_deg = 360 / len(options)   # 每個選項分到幾度
+winner = random.choice(options) # 隨機抽出幸運兒！
+print("今天決定吃：", winner)`);
+        };
+
+        const drawWheel = () => {
+          const cx = canvas.width / 2;
+          const cy = canvas.height / 2;
+          const R = 136;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const n = items.length;
+          const arc = (Math.PI * 2) / n;
+
+          for (let i = 0; i < n; i++) {
+            const a0 = angle + i * arc;
+            const a1 = a0 + arc;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, R, a0, a1);
+            ctx.closePath();
+            ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(a0 + arc / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 14px 'Noto Sans TC', sans-serif";
+            ctx.fillText(items[i].slice(0, 7), R - 14, 5);
+            ctx.restore();
+          }
+
+          // Center hub
+          ctx.beginPath();
+          ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.strokeStyle = "#2b2540";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Top pointer triangle pointing down into top slice (-PI/2)
+          ctx.beginPath();
+          ctx.moveTo(cx - 12, 10);
+          ctx.lineTo(cx + 12, 10);
+          ctx.lineTo(cx, 32);
+          ctx.closePath();
+          ctx.fillStyle = "#1c1f2a";
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        };
+
+        $("wa-wh-apply").addEventListener("click", () => {
+          if (spinning) return;
+          const parsed = $("wa-wh-input").value
+            .split(/[,，、\n]+/)
+            .map((x) => x.trim())
+            .filter(Boolean)
+            .slice(0, 8);
+          if (parsed.length < 2) {
+            showToast("請至少輸入 2 個選項喔！");
+            return;
+          }
+          items = parsed;
+          syncWhCode();
+          drawWheel();
+          $("wa-wh-res").textContent = `已更新為 ${items.length} 個專屬選項！點擊下方開始旋轉 ▶`;
+        });
+
+        $("wa-wh-spin").addEventListener("click", () => {
+          if (spinning) return;
+          spinning = true;
+          $("wa-wh-spin").disabled = true;
+          $("wa-wh-res").textContent = "命運轉盤加速旋轉中……";
+          const startAngle = angle;
+          const extra = Math.PI * 2 * (5 + Math.random() * 3) + Math.random() * Math.PI * 2;
+          const duration = 3100;
+          const t0 = performance.now();
+          let lastSliceIdx = -1;
+
+          const tickWheel = (now) => {
+            if (!body.isConnected || tab !== "wheel") { spinning = false; return; }
+            const u = Math.min(1, (now - t0) / duration);
+            const eased = 1 - Math.pow(1 - u, 3);
+            angle = startAngle + extra * eased;
+            drawWheel();
+
+            const n = items.length;
+            const arc = (Math.PI * 2) / n;
+            const norm = (((-Math.PI / 2 - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const curSlice = Math.floor(norm / arc) % n;
+            if (curSlice !== lastSliceIdx) {
+              lastSliceIdx = curSlice;
+              playTick(540 + (curSlice % 4) * 70, 0.025);
+            }
+
+            if (u < 1) {
+              activeRafs.push(requestAnimationFrame(tickWheel));
+            } else {
+              spinning = false;
+              $("wa-wh-spin").disabled = false;
+              const winner = items[curSlice];
+              $("wa-wh-res").innerHTML = `命運抽出：<span style="font-size:20px;color:var(--coral);">「${esc(winner)}」</span>！`;
+              fireConfetti();
+            }
+          };
+          activeRafs.push(requestAnimationFrame(tickWheel));
+        });
+
+        syncWhCode();
+        drawWheel();
+      };
+
+      const switchWA = (nextTab) => {
+        tab = nextTab;
+        body.querySelectorAll("#wa-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.wa === nextTab));
+        if (nextTab === "reflex") mountReflex();
+        else if (nextTab === "sparks") mountSparks();
+        else mountWheel();
+      };
+      body.querySelectorAll("#wa-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchWA(b.dataset.wa)));
+      switchWA("reflex");
+      return;
+    }
+
+    // 51. PLAYABLE VARIABLE & OPERATOR PLAYGROUND (Lesson 2 Opener: RPG Hero Stats + Drink Savings Dashboard)
+    if (slide.layout === "var-playground") {
+      let mode = "rpg";
+
+      body.innerHTML = `
+        <div class="pill-bar" id="vp-tabs">
+          <button type="button" class="pill-btn active" data-vp="rpg">玩玩看 1 · RPG 英雄數值打 Boss（體驗 int / str / float / bool）</button>
+          <button type="button" class="pill-btn" data-vp="goal">玩玩看 2 · 手搖飲 × 夢想物品換算機（體驗 // 整除與 % 餘數）</button>
+        </div>
+        <div id="vp-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountRPG = () => {
+        let heroName = "星辰旅人";
+        let atk = 35;
+        let critMult = 2.0;
+        let hasShield = true;
+        let bugStrMode = false;
+        let bossHp = 300;
+        const bossMax = 300;
+        let lastEvent = "試著調整左側的變數箱子，再按下「發動普攻」或「發動爆擊」！";
+        let lastDmgBadge = "";
+        let lastDmgTone = "#fbbf24";
+
+        $("vp-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:9px;justify-content:space-between;">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="card-h" style="margin-bottom:2px;">即時變數控制台（改動左邊的值，右邊戰場立刻同步！）</div>
+                <div class="var-ctrl-row">
+                  <code>hero_name</code>
+                  <span class="var-type-pill t-str">str</span>
+                  <input type="text" class="text-input" id="vp-name" value="${esc(heroName)}" style="padding:6px 10px;" />
+                </div>
+                <div class="var-ctrl-row">
+                  <code>atk</code>
+                  <span class="var-type-pill ${bugStrMode ? "t-str" : "t-int"}" id="vp-atk-type">int</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <input type="range" id="vp-atk" min="10" max="95" value="${atk}" style="flex:1;" />
+                    <strong id="vp-atk-val" style="min-width:44px;text-align:right;font-family:var(--font-mono);">${atk}</strong>
+                  </div>
+                </div>
+                <div class="var-ctrl-row">
+                  <code>crit_mult</code>
+                  <span class="var-type-pill t-float">float</span>
+                  <div class="btn-row" id="vp-crit-row" style="margin:0;">
+                    <button type="button" class="btn btn-sm" data-cm="1.5">1.5x</button>
+                    <button type="button" class="btn btn-sm btn-primary" data-cm="2.0">2.0x</button>
+                    <button type="button" class="btn btn-sm" data-cm="3.0">3.0x</button>
+                  </div>
+                </div>
+                <div class="var-ctrl-row">
+                  <code>has_shield</code>
+                  <span class="var-type-pill t-bool">bool</span>
+                  <button type="button" class="btn btn-sm btn-mint" id="vp-shield-btn">True（光盾開啟中）</button>
+                </div>
+                <div style="padding:9px 12px;border-radius:12px;background:var(--amber-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:13px;font-weight:800;color:var(--amber);">故意測試型態地雷：把 <code>atk</code> 加上引號變成文字？</span>
+                  <button type="button" class="btn btn-sm" id="vp-bug-btn">開啟字串 Bug 模式</button>
+                </div>
+              </div>
+              <div id="vp-rpg-code"></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="rpg-arena" id="vp-arena">
+                <div id="vp-dmg-pop"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div>
+                    <div style="font-size:12px;font-weight:800;color:#c4b5fd;letter-spacing:0.06em;">BOSS BATTLE · LIVE MEMORY</div>
+                    <div style="font-size:22px;font-weight:900;">果凍史萊姆王</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-family:var(--font-mono);font-size:20px;font-weight:900;color:#34d399;" id="vp-boss-hp-txt">300 / 300</div>
+                    <div style="font-size:12px;color:#cbd5e1;">變數 <code>boss_hp</code> 即時數值</div>
+                  </div>
+                </div>
+                <div style="height:16px;border-radius:999px;background:rgba(255,255,255,0.14);overflow:hidden;">
+                  <div id="vp-boss-bar" style="height:100%;width:100%;background:linear-gradient(90deg,#f45d48,#fbbf24);border-radius:999px;transition:width 240ms ease;"></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,0.08);">
+                  <div id="vp-hero-summary" style="font-size:14px;font-weight:700;line-height:1.5;"></div>
+                  <svg viewBox="0 0 88 76" style="width:78px;height:68px;flex-shrink:0;" aria-hidden="true">
+                    <ellipse cx="44" cy="64" rx="28" ry="7" fill="rgba(0,0,0,0.28)"/>
+                    <path d="M16 54 C16 26, 28 14, 44 14 C60 14, 72 26, 72 54 C72 62, 62 64, 44 64 C26 64, 16 62, 16 54 Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="2.5"/>
+                    <circle cx="34" cy="40" r="4.2" fill="#0f172a"/>
+                    <circle cx="54" cy="40" r="4.2" fill="#0f172a"/>
+                    <path d="M37 49 Q44 54 51 49" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+                    <polygon points="32,16 38,5 44,13 50,5 56,16" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div class="btn-row" style="margin:0;">
+                  <button type="button" class="btn btn-primary" id="vp-hit-btn">發動普攻 ▶</button>
+                  <button type="button" class="btn btn-violet" id="vp-crit-btn">發動爆擊 ▶</button>
+                  <button type="button" class="btn btn-sm" id="vp-reset-boss" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);">Boss 重生</button>
+                </div>
+              </div>
+              <div class="console-box" id="vp-rpg-log" style="margin-top:0;flex:1;">${esc(lastEvent)}</div>
+            </div>
+          </div>`;
+
+        const syncRPG = (shake = false) => {
+          $("vp-atk-type").className = `var-type-pill ${bugStrMode ? "t-str" : "t-int"}`;
+          $("vp-atk-type").textContent = bugStrMode ? "str!" : "int";
+          $("vp-atk-val").textContent = bugStrMode ? `"${atk}"` : String(atk);
+          $("vp-bug-btn").className = `btn btn-sm ${bugStrMode ? "btn-primary" : ""}`;
+          $("vp-bug-btn").textContent = bugStrMode ? "改回正常 int 數字" : "開啟字串 Bug 模式";
+          $("vp-shield-btn").className = `btn btn-sm ${hasShield ? "btn-mint" : ""}`;
+          $("vp-shield-btn").textContent = hasShield ? "True（光盾開啟中）" : "False（無光盾）";
+          body.querySelectorAll("#vp-crit-row [data-cm]").forEach((b) =>
+            b.classList.toggle("btn-primary", Number(b.dataset.cm) === critMult),
+          );
+
+          const pct = Math.max(0, Math.round((bossHp / bossMax) * 100));
+          $("vp-boss-hp-txt").textContent = `${bossHp} / ${bossMax}`;
+          $("vp-boss-bar").style.width = `${pct}%`;
+          $("vp-hero-summary").innerHTML = `主角：<strong>${esc(heroName || "無名勇者")}</strong><br />攻擊力：<code>${bugStrMode ? `"${atk}" (文字!)` : `${atk} (整數)`}</code> ｜ 爆擊：<code>${critMult.toFixed(1)}x</code> ｜ 光盾：<code>${hasShield ? "True" : "False"}</code>`;
+
+          $("vp-rpg-code").innerHTML = renderCodeStatic(`hero_name = "${heroName.replace(/"/g, "")}"
+atk = ${bugStrMode ? `"${atk}"   # 糟糕！加上引號變字串了！` : `${atk}`}
+crit_mult = ${critMult.toFixed(1)}
+has_shield = ${hasShield ? "True" : "False"}
+boss_hp = ${bossHp}   # 每次攻擊執行：boss_hp = boss_hp - dmg`);
+
+          const logEl = $("vp-rpg-log");
+          logEl.classList.toggle("has-error", bugStrMode && lastEvent.includes("TypeError"));
+          logEl.textContent = lastEvent;
+
+          const arena = $("vp-arena");
+          if (shake) {
+            arena.classList.remove("is-hit");
+            void arena.offsetWidth;
+            arena.classList.add("is-hit");
+          }
+          if (lastDmgBadge) {
+            $("vp-dmg-pop").innerHTML = `<div class="dmg-float" style="background:${lastDmgTone};color:#1c1f2a;">${esc(lastDmgBadge)}</div>`;
+          }
+        };
+
+        const doAttack = (isCrit) => {
+          if (bugStrMode) {
+            lastDmgBadge = isCrit ? `"${atk}" * 2 = "${atk}${atk}"?!` : "TypeError!!";
+            lastDmgTone = "#fb7185";
+            lastEvent = isCrit
+              ? `[型態大爆笑 / TypeError！] 因為 atk 是文字 "${atk}"，乘上 2 會變成文字重複 "${atk}${atk}"；乘上小數 ${critMult} 或用 boss_hp - "${atk}" 更直接報 TypeError 當機！這就是下一頁學資料型態的原因！`
+              : `[TypeError 當機！] 電腦無法執行 boss_hp - "${atk}"（整數減去文字）！把 atk 改回正常 int 整數才能造成傷害！`;
+            syncRPG(true);
+            return;
+          }
+          if (bossHp <= 0) {
+            lastEvent = "史萊姆王已經被擊敗了！按「Boss 重生」可以調新數值再挑戰一次！";
+            lastDmgBadge = "VICTORY!";
+            lastDmgTone = "#34d399";
+            syncRPG(false);
+            return;
+          }
+          const dmg = isCrit ? Math.round(atk * critMult) : atk;
+          const oldHp = bossHp;
+          bossHp = Math.max(0, bossHp - dmg);
+          lastDmgBadge = isCrit ? `CRIT -${dmg}` : `-${dmg}`;
+          lastDmgTone = isCrit ? "#fbbf24" : "#38bdf8";
+          lastEvent =
+            bossHp === 0
+              ? `[勝利！] ${heroName} 造成 ${dmg} 傷害：boss_hp = ${oldHp} - ${dmg} → 歸零擊敗史萊姆王！`
+              : `[攻擊成功] ${heroName} 造成 ${dmg} 傷害！記憶體更新：boss_hp = ${oldHp} - ${dmg} → 剩下 ${bossHp}！`;
+          if (bossHp === 0) fireConfetti();
+          syncRPG(true);
+        };
+
+        $("vp-name").addEventListener("input", (e) => { heroName = e.target.value; syncRPG(false); });
+        $("vp-atk").addEventListener("input", (e) => { atk = Number(e.target.value); syncRPG(false); });
+        body.querySelectorAll("#vp-crit-row [data-cm]").forEach((b) =>
+          b.addEventListener("click", () => { critMult = Number(b.dataset.cm); syncRPG(false); }),
+        );
+        $("vp-shield-btn").addEventListener("click", () => { hasShield = !hasShield; syncRPG(false); });
+        $("vp-bug-btn").addEventListener("click", () => {
+          bugStrMode = !bugStrMode;
+          lastEvent = bugStrMode
+            ? `已把 atk 偷偷加上引號變成文字 "${atk}"！快按「發動普攻」或「發動爆擊」，看遊戲發生什麼事！`
+            : `已把 atk 恢復成正確的整數 ${atk}！現在再攻擊試試看！`;
+          lastDmgBadge = "";
+          syncRPG(false);
+        });
+        $("vp-hit-btn").addEventListener("click", () => doAttack(false));
+        $("vp-crit-btn").addEventListener("click", () => doAttack(true));
+        $("vp-reset-boss").addEventListener("click", () => {
+          bossHp = bossMax;
+          lastDmgBadge = "HP 300";
+          lastDmgTone = "#34d399";
+          lastEvent = "史萊姆王滿血復活（boss_hp = 300）！改改攻擊力或爆擊倍率再來一局！";
+          syncRPG(false);
+        });
+        syncRPG(false);
+      };
+
+      const mountGoal = () => {
+        let drinkName = "黑糖珍奶";
+        let drinkPrice = 65;
+        let budget = 500;
+        let wantItem = "降噪藍牙耳機";
+        let goalPrice = 2990;
+
+        $("vp-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:9px;">
+              <div class="card-h">改改看你的生活變數（立刻感受 // 整除與 % 餘數多實用！）</div>
+              <div class="var-ctrl-row">
+                <code>drink_name</code>
+                <span class="var-type-pill t-str">str</span>
+                <input type="text" class="text-input" id="vg-drink" value="${esc(drinkName)}" style="padding:6px 10px;" />
+              </div>
+              <div class="var-ctrl-row">
+                <code>drink_price</code>
+                <span class="var-type-pill t-int">int</span>
+                <input type="number" class="text-input" id="vg-price" value="${drinkPrice}" min="10" max="500" style="padding:6px 10px;" />
+              </div>
+              <div class="var-ctrl-row">
+                <code>budget</code>
+                <span class="var-type-pill t-int">int</span>
+                <input type="number" class="text-input" id="vg-budget" value="${budget}" min="50" max="50000" style="padding:6px 10px;" />
+              </div>
+              <div class="var-ctrl-row">
+                <code>want_item</code>
+                <span class="var-type-pill t-str">str</span>
+                <input type="text" class="text-input" id="vg-want" value="${esc(wantItem)}" style="padding:6px 10px;" />
+              </div>
+              <div class="var-ctrl-row">
+                <code>goal_price</code>
+                <span class="var-type-pill t-int">int</span>
+                <input type="number" class="text-input" id="vg-goal" value="${goalPrice}" min="100" max="100000" style="padding:6px 10px;" />
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="w-card mint" id="vg-out-1"></div>
+              <div class="w-card violet" id="vg-out-2"></div>
+              <div class="w-card" style="flex:1;" id="vg-code"></div>
+            </div>
+          </div>`;
+
+        const syncGoal = () => {
+          const p = Math.max(1, Number(drinkPrice) || 65);
+          const b = Math.max(0, Number(budget) || 0);
+          const g = Math.max(0, Number(goalPrice) || 0);
+          const canBuy = Math.floor(b / p);
+          const change = b % p;
+          const skipCups = Math.floor(g / p);
+          const remain = g % p;
+
+          $("vg-out-1").innerHTML = `
+            <div class="card-h">手邊 ${b} 元零用錢，最多買幾杯「${esc(drinkName)}」？</div>
+            <p style="margin:0;font-size:17px;">可以買 <strong style="color:var(--mint);font-size:24px;">${canBuy} 杯</strong>（<code>${b} // ${p}</code>），口袋找零 <strong style="color:var(--coral);font-size:22px;">${change} 元</strong>（<code>${b} % ${p}</code>）！</p>`;
+
+          $("vg-out-2").innerHTML = `
+            <div class="card-h">想買「${esc(wantItem)}」（${g.toLocaleString()} 元）要少喝幾杯？</div>
+            <p style="margin:0;font-size:17px;">少喝 <strong style="color:var(--violet);font-size:24px;">${skipCups} 杯</strong> 存下 ${(skipCups * p).toLocaleString()} 元，${remain === 0 ? "剛好一毛不差達標！" : `還只差 <strong style="color:var(--coral);">${remain} 元</strong>（再多存 1 杯就超過囉！）`}</p>`;
+
+          $("vg-code").innerHTML = `
+            <div class="card-h">你剛剛即時驅動的 Python 變數算式</div>
+            ${renderCodeStatic(`cups_can_buy = ${b} // ${p}    # 整除取得 ${canBuy} 杯
+change_money = ${b} % ${p}     # 取餘數找零 ${change} 元
+skip_cups    = ${g} // ${p}   # 少喝 ${skipCups} 杯
+still_need   = ${g} % ${p}    # 零頭餘數 ${remain} 元`)}`;
+        };
+
+        $("vg-drink").addEventListener("input", (e) => { drinkName = e.target.value; syncGoal(); });
+        $("vg-price").addEventListener("input", (e) => { drinkPrice = Number(e.target.value); syncGoal(); });
+        $("vg-budget").addEventListener("input", (e) => { budget = Number(e.target.value); syncGoal(); });
+        $("vg-want").addEventListener("input", (e) => { wantItem = e.target.value; syncGoal(); });
+        $("vg-goal").addEventListener("input", (e) => { goalPrice = Number(e.target.value); syncGoal(); });
+        syncGoal();
+      };
+
+      const switchVP = (m) => {
+        mode = m;
+        body.querySelectorAll("#vp-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.vp === m));
+        if (m === "rpg") mountRPG();
+        else mountGoal();
+      };
+      body.querySelectorAll("#vp-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchVP(b.dataset.vp)));
+      switchVP("rpg");
+      return;
+    }
   }
 
   // ===== Navigation & Progress Tracking =====
   function slideCategory(s) {
     if (["fill-lab", "icebreaker-chat", "ai-try-sandbox", "ai-verify-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
-    if (["music-synth", "magic-studio", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
+    if (["music-synth", "magic-studio", "wow-arcade", "var-playground", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
     return "concept";
   }
 
