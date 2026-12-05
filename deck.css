@@ -1593,6 +1593,49 @@ body[data-page="course"] .quiz-tag {
 .var-type-pill.t-float { background: #ede9fe; color: #6d28d9; }
 .var-type-pill.t-bool { background: #d1fae5; color: #047857; }
 
+.vision-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #1e1b33;
+  width: 100%;
+  max-width: 310px;
+  aspect-ratio: 1 / 1;
+  user-select: none;
+}
+.vision-cell {
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 100ms ease, background 120ms ease;
+}
+.vision-cell:hover {
+  transform: scale(1.06);
+  border-color: rgba(167, 139, 250, 0.7);
+}
+.vision-cell.on {
+  background: linear-gradient(135deg, #f45d48, #fbbf24);
+  border-color: #fef3c7;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+}
+.gate-msg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: calc(13.5px * var(--fs-scale));
+  font-weight: 700;
+  border: 1.5px solid var(--line-strong);
+  background: #fff;
+}
+.gate-msg-row.is-ok { border-color: rgba(16, 185, 129, 0.45); background: #ecfdf5; color: #065f46; }
+.gate-msg-row.is-err { border-color: rgba(225, 29, 116, 0.5); background: #fff1f2; color: #9f1239; }
+
 @media (max-width: 900px) {
   .pipe-track {
     grid-template-columns: 1fr;

@@ -655,6 +655,136 @@
         "如果走廊從 5 扇門變成 10 扇門，第幾號學生會回家？（$2^{10} = 1024$ 號！）我們還能直接寫 10 行 Python 迴圈模擬驗證！"
       ],
       explain: "每位同學進教室都會讓五扇門代表的二進位數加 1。當第 31 號同學進去後，五扇門狀態成為 11111（即 1+2+4+8+16 = 31）；因此「第 32 號」同學一走進走廊，就會看到 5 扇門全開並直接回家喝茶！"
+    },
+    {
+      id: "b08", ch: 3, difficulty: "進階",
+      ctConcept: "條件搶佔規則 × 排程佇列模擬",
+      title: "Bebras 精選｜機器人任務排程（誰先誰後？）",
+      story: "海狸的任務機器人每小時只能做 1 件工作，每小時結束時依 2 條條件決定下一小時要做誰：① 若剛好收到「新任務」，立刻改做新任務；② 否則挑「等最久沒被輪到」的未完成任務繼續做！今天收到 4 項任務：T1（5h，8:00到）、T2（3h，11:00到）、T3（5h，14:00到）、T4（2h，17:00到）。",
+      svg: `<svg viewBox="0 0 420 124" style="width:100%;max-height:124px;">
+        <rect x="6" y="6" width="408" height="112" rx="14" fill="#fffaf4" stroke="#d8cbe8" stroke-width="1.5"/>
+        <g font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="800">
+          <text x="18" y="28" fill="#7c3aed">規則 if 新任務剛抵達 → 立刻先做新任務（搶佔）</text>
+          <text x="18" y="46" fill="#0284c7">規則 else → 挑「等待最久」的未完成任務輪流做</text>
+          <rect x="18" y="58" width="90" height="46" rx="10" fill="#fff1ee" stroke="#f45d48"/><text x="63" y="77" text-anchor="middle" fill="#c2410c">T1 · 5小時</text><text x="63" y="95" text-anchor="middle" fill="#6b647d">08:00 抵達</text>
+          <rect x="116" y="58" width="90" height="46" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="161" y="77" text-anchor="middle" fill="#0369a1">T2 · 3小時</text><text x="161" y="95" text-anchor="middle" fill="#6b647d">11:00 抵達</text>
+          <rect x="214" y="58" width="90" height="46" rx="10" fill="#ede9fe" stroke="#7c3aed"/><text x="259" y="77" text-anchor="middle" fill="#6d28d9">T3 · 5小時</text><text x="259" y="95" text-anchor="middle" fill="#6b647d">14:00 抵達</text>
+          <rect x="312" y="58" width="90" height="46" rx="10" fill="#ecfdf5" stroke="#059669"/><text x="357" y="77" text-anchor="middle" fill="#047857">T4 · 2小時</text><text x="357" y="95" text-anchor="middle" fill="#6b647d">17:00 抵達</text>
+        </g>
+      </svg>`,
+      question: "按照這兩條 if / else 排程規則逐小時追蹤，機器人會在幾點整完成「任務 4（T4）」？",
+      options: ["19:00", "20:00", "21:00", "23:00"],
+      correct: 1,
+      hint: "T4 在 17:00 抵達會先做第 1 小時（17:00–18:00），但 18:00 時沒有新任務——這時候誰等得比 T4 更久？",
+      discussion: [
+        "17:00 做完 1 小時 T4 後，18:00 要回頭輪到從 15:00 就一直在等的 T3 做 1 小時，19:00 才回來把 T4 第 2 小時做完 → 20:00 完工！",
+        "這正是電腦作業系統（CPU Scheduling）與 AI Agent 多任務排程的真實條件設計：規則寫得稍微不同，完成順序就會天差地遠！"
+      ],
+      explain: "追蹤各小時：8–11點做T1(剩2h)→11點T2(剩2h)→12點T1(剩1h)→13點T2(剩1h)→14點T3(剩4h)→15點T1完工(16:00)→16點T2完工(17:00)→17點T4抵達先做(剩1h)→18點T3等最久先做(剩3h)→19點輪回T4完工！因此 T4 在 20:00 完成。"
+    },
+    {
+      id: "b09", ch: 4, difficulty: "入門",
+      ctConcept: "圖論著色與條件約束（相鄰不可同色）",
+      title: "Bebras 精選｜海狸島地圖最少需要幾種顏色？",
+      story: "海狸要替 6 個相鄰區域（A～F）上色，規定：(1) 任何「有線相連（相鄰）」的兩個區域不可塗同色；(2) 使用的顏色總數越少越好！下圖中每個圓代表一個區域，連線代表彼此相鄰。",
+      svg: `<svg viewBox="0 0 420 134" style="width:100%;max-height:134px;">
+        <rect x="6" y="6" width="408" height="122" rx="14" fill="#fffaf4" stroke="#d8cbe8" stroke-width="1.5"/>
+        <g stroke="#8b7aa8" stroke-width="2.2">
+          <line x1="150" y1="30" x2="90" y2="96"/>
+          <line x1="150" y1="30" x2="210" y2="96"/>
+          <line x1="150" y1="30" x2="150" y2="74"/>
+          <line x1="90" y1="96" x2="210" y2="96"/>
+          <line x1="90" y1="96" x2="150" y2="74"/>
+          <line x1="210" y1="96" x2="150" y2="74"/>
+          <line x1="90" y1="96" x2="290" y2="42"/>
+          <line x1="150" y1="74" x2="290" y2="42"/>
+          <line x1="210" y1="96" x2="345" y2="96"/>
+          <line x1="150" y1="74" x2="345" y2="96"/>
+        </g>
+        <g font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="900" text-anchor="middle">
+          <circle cx="150" cy="30" r="15" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2"/><text x="150" y="35" fill="#221f33">A</text>
+          <circle cx="90" cy="96" r="15" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2"/><text x="90" y="101" fill="#221f33">B</text>
+          <circle cx="210" cy="96" r="15" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2"/><text x="210" y="101" fill="#221f33">C</text>
+          <circle cx="150" cy="74" r="15" fill="#ffffff" stroke="#f45d48" stroke-width="2.2"/><text x="150" y="79" fill="#221f33">D</text>
+          <circle cx="290" cy="42" r="15" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/><text x="290" y="47" fill="#221f33">E</text>
+          <circle cx="345" cy="96" r="15" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/><text x="345" y="101" fill="#221f33">F</text>
+        </g>
+      </svg>`,
+      question: "在「相鄰不可同色」的約束下，整張 6 區海狸島地圖最少需要幾種顏色才能全部塗完？",
+      options: ["2 種顏色", "3 種顏色", "4 種顏色", "5 種顏色"],
+      correct: 2,
+      hint: "先盯緊左邊的 A、B、C、D 四個圓：你看看它們之間是不是「任兩個都有線連在一起」？",
+      discussion: [
+        "A、B、C、D 兩兩全部相連（完全圖 K4），因此光這四區就絕不可能只用 3 種顏色，至少需要 4 種！",
+        "那 E 和 F 需要第 5 種嗎？不需要！E 只鄰 B 和 D、F 只鄰 C 和 D，所以 E 跟 F 都可以直接重複使用跟 A 一樣的顏色！電腦排「不撞堂課表」與「基地台頻道分配」全都在解這道著色問題！"
+      ],
+      explain: "左半部的 A、B、C、D 彼此兩兩相連，必須各自不同色（共 4 色）；右邊的 E 只連 B、D，F 只連 C、D，兩者都可安心重複使用 A 的顏色。因此整張圖最少只要 4 種顏色！"
+    },
+    {
+      id: "b10", ch: 5, difficulty: "入門",
+      ctConcept: "雙列表同步索引遍歷（path_a[i] == path_b[i]）",
+      title: "Bebras 精選｜公園散步：兩個家族相遇了幾次？",
+      story: "星期天朗家族與莫恩家族「同時出發」在公園散步，每走 1 步（從一棵樹走到下一棵樹）花費時間完全相同。下表紀錄了兩隊在第 0 步到第 7 步所在的樹名清單（list）。",
+      svg: `<svg viewBox="0 0 420 120" style="width:100%;max-height:120px;">
+        <rect x="6" y="6" width="408" height="108" rx="14" fill="#fffaf4" stroke="#d8cbe8" stroke-width="1.5"/>
+        <g font-family="JetBrains Mono,monospace" font-size="12" font-weight="800">
+          <text x="18" y="32" fill="#6b647d">索引 i  :   0    1    2    3    4    5    6    7</text>
+          <text x="18" y="60" fill="#7c3aed">朗家族  :  [A,   B,   D,   E,   C,   D,   F,   E]</text>
+          <text x="18" y="88" fill="#0284c7">莫恩家族:  [F,   D,   B,   E,   F,   D,   C,   E]</text>
+          <text x="18" y="106" fill="#c2410c" font-size="10.5">提示：必須在「同一個時間索引 i」走到「同一棵樹」才算相遇喔！</text>
+        </g>
+      </svg>`,
+      question: "請問這兩個家族在散步過程中，總共在樹下「同時相遇」了幾次？",
+      options: ["2 次", "3 次", "4 次", "5 次"],
+      correct: 1,
+      hint: "小心別把「不同時間經過同一棵樹」（例如 B 或 C）算進去！用眼睛對齊上下同一欄索引 i 比對看看！",
+      discussion: [
+        "對齊同一欄索引 i 檢查：i=0(A≠F)、i=1(B≠D)、i=2(D≠B)、i=3(E==E 遇見!)、i=4(C≠F)、i=5(D==D 遇見!)、i=6(F≠C)、i=7(E==E 遇見!) → 共 3 次！",
+        "用 Python 寫只要一行：`sum(1 for i in range(len(a)) if a[i] == b[i])`——這就是列表索引同步掃描的威力！"
+      ],
+      explain: "只有在相同時間步數（相同 list 索引）位於同一地點才算相遇：索引 3（都在 E）、索引 5（都在 D）、索引 7（都在 E），總共相遇 3 次！"
+    },
+    {
+      id: "b11", ch: 6, difficulty: "挑戰",
+      ctConcept: "排序 ＋ 貪婪最小生成樹（Kruskal MST）",
+      title: "Bebras 精選｜七座城市最低成本光纖網路架設",
+      story: "網路公司要替 7 座城市（A～G）鋪設光纖，讓任兩座城市都能互相傳訊息（全部連通即可，不一定要直連！）。每條線上的數字代表鋪設費用（萬元）。請問連通全部 7 座城市的「最低總成本」是多少？",
+      svg: `<svg viewBox="0 0 420 144" style="width:100%;max-height:144px;">
+        <rect x="6" y="6" width="408" height="132" rx="14" fill="#fffaf4" stroke="#d8cbe8" stroke-width="1.5"/>
+        <g stroke="#9b8bb4" stroke-width="2">
+          <line x1="56" y1="72" x2="128" y2="30"/><line x1="56" y1="72" x2="146" y2="76"/><line x1="56" y1="72" x2="132" y2="118"/>
+          <line x1="128" y1="30" x2="146" y2="76"/><line x1="128" y1="30" x2="246" y2="30"/>
+          <line x1="146" y1="76" x2="132" y2="118"/><line x1="146" y1="76" x2="246" y2="30"/><line x1="146" y1="76" x2="262" y2="86"/>
+          <line x1="132" y1="118" x2="262" y2="86"/><line x1="132" y1="118" x2="360" y2="108"/>
+          <line x1="246" y1="30" x2="262" y2="86"/><line x1="246" y1="30" x2="360" y2="108"/>
+          <line x1="262" y1="86" x2="360" y2="108"/>
+        </g>
+        <g font-family="JetBrains Mono,monospace" font-size="11" font-weight="900" fill="#c2410c" text-anchor="middle">
+          <text x="86" y="46">4</text><text x="102" y="69">7</text><text x="88" y="103">6</text>
+          <text x="148" y="52">3</text><text x="188" y="24">8</text>
+          <text x="128" y="99">2</text><text x="196" y="48">5</text><text x="206" y="76">9</text>
+          <text x="202" y="109">4</text><text x="248" y="124">10</text>
+          <text x="264" y="58">3</text><text x="316" y="64">6</text><text x="314" y="106">2</text>
+        </g>
+        <g font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="900" text-anchor="middle">
+          <circle cx="56" cy="72" r="13" fill="#fff" stroke="#7c3aed" stroke-width="2"/><text x="56" y="76" fill="#221f33">A</text>
+          <circle cx="128" cy="30" r="13" fill="#fff" stroke="#7c3aed" stroke-width="2"/><text x="128" y="34" fill="#221f33">B</text>
+          <circle cx="146" cy="76" r="13" fill="#fff" stroke="#7c3aed" stroke-width="2"/><text x="146" y="80" fill="#221f33">C</text>
+          <circle cx="132" cy="118" r="13" fill="#fff" stroke="#7c3aed" stroke-width="2"/><text x="132" y="122" fill="#221f33">D</text>
+          <circle cx="246" cy="30" r="13" fill="#fff" stroke="#0284c7" stroke-width="2"/><text x="246" y="34" fill="#221f33">E</text>
+          <circle cx="262" cy="86" r="13" fill="#fff" stroke="#0284c7" stroke-width="2"/><text x="262" y="90" fill="#221f33">F</text>
+          <circle cx="360" cy="108" r="13" fill="#fff" stroke="#059669" stroke-width="2"/><text x="360" y="112" fill="#221f33">G</text>
+        </g>
+      </svg>`,
+      question: "連通全部 7 座城市（只需挑 6 條不形成迴圈的線），最低總成本是多少萬元？",
+      options: ["16 萬元", "18 萬元", "20 萬元", "22 萬元"],
+      correct: 1,
+      hint: "先用「排序」把 13 條線由便宜到貴排隊，從最便宜的 2、2、3、3、4、4 依序挑——只要不會圍成封閉迴圈就收下！",
+      discussion: [
+        "由便宜到貴挑 6 條：C–D(2) + F–G(2) + B–C(3) + E–F(3) + A–B(4) + D–F(4) = 18 萬元！7 座城市全部打通且零迴圈！",
+        "這就是經典的「克魯斯卡爾最小生成樹（Kruskal MST）」演算法——把本課學的「排序」結合「貪婪策略」，瞬間解決電信佈線、電力網與物流路線最佳化！"
+      ],
+      explain: "將所有連線依費用排序後，貪婪挑選不形成迴圈的最便宜 6 條線：C-D(2)、F-G(2)、B-C(3)、E-F(3)、A-B(4)、D-F(4)，總成本 = 2+2+3+3+4+4 = 18 萬元！"
     }
   ];
 

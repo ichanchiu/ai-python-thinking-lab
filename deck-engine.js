@@ -6623,13 +6623,595 @@ still_need   = ${g} % ${p}    # 零頭餘數 ${remain} 元`)}`;
       switchVP("rpg");
       return;
     }
+
+    // 52. PLAYABLE AI DECISION GATE (Lesson 3 Opener: Threshold + Boolean AND/NOT Spam & Safety Guard)
+    if (slide.layout === "ai-gate-play") {
+      const MSGS = [
+        { text: "媽媽：今晚回家吃飯嗎？我煮了玉米濃湯", score: 12, spam: false, contact: true },
+        { text: "同學阿明：明天數學小考免費整理重點連結！", score: 42, spam: false, contact: true },
+        { text: "社團學長：週末團練時間改到下午兩點喔", score: 18, spam: false, contact: true },
+        { text: "導師通知：請記得填寫班遊保險同意書", score: 26, spam: false, contact: true },
+        { text: "陌生帳號：恭喜抽中最新手機！立刻點我領獎", score: 88, spam: true, contact: false },
+        { text: "不明簡訊：您的包裹卡海關，補繳 35 元連結", score: 74, spam: true, contact: false },
+        { text: "投資群組：保證月賺 30%，限量名額倒數！", score: 63, spam: true, contact: false },
+        { text: "假客服：帳號異常即將停權，請立即輸入密碼", score: 48, spam: true, contact: false },
+      ];
+      let threshold = 55;
+      let useWhitelist = false;
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="gap:10px;justify-content:space-between;">
+            <div>
+              <div class="card-h">調整 AI 守門員的判斷規則，看看會誤殺好友還是放過詐騙！</div>
+              <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
+                <span style="font-size:14px;font-weight:800;">風險分數門檻 <code>score &gt;=</code> <strong id="agp-th-val" style="color:var(--coral);font-size:18px;">55</strong></span>
+                <input type="range" id="agp-th" min="15" max="90" step="5" value="55" style="flex:1;" />
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:var(--violet-soft);margin-bottom:10px;flex-wrap:wrap;">
+                <span style="font-size:13.5px;font-weight:800;color:var(--violet);">布林進階條件：加上 <code>and not is_contact</code>（好友白名單保護）？</span>
+                <button type="button" class="btn btn-sm btn-violet" id="agp-wl-btn">目前：未開啟白名單</button>
+              </div>
+              <div id="agp-code"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="agp-stats"></div>
+          </div>
+          <div class="w-card" style="gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:14.5px;">即時 8 則訊息審核結果（分數越高越可疑）</strong>
+              <span id="agp-badge" class="role-chip student">調整滑桿試試看</span>
+            </div>
+            <div id="agp-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div id="agp-tip" style="padding:9px 12px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:13.5px;font-weight:800;"></div>
+          </div>
+        </div>`;
+
+      const syncGate = () => {
+        $("agp-th-val").textContent = threshold;
+        $("agp-wl-btn").textContent = useWhitelist ? "已開啟：and not is_contact" : "目前：未開啟白名單";
+        $("agp-wl-btn").className = `btn btn-sm ${useWhitelist ? "btn-mint" : "btn-violet"}`;
+
+        $("agp-code").innerHTML = renderCodeStatic(
+          useWhitelist
+            ? `if score >= ${threshold} and (not is_contact):
+    action = "攔截進垃圾桶"
+else:
+    action = "安全放行收件匣"`
+            : `if score >= ${threshold}:
+    action = "攔截進垃圾桶"
+else:
+    action = "安全放行收件匣"`,
+        );
+
+        let caughtSpam = 0;
+        let missedSpam = 0;
+        let falseBlock = 0;
+        let safeFriend = 0;
+
+        $("agp-list").innerHTML = MSGS.map((m) => {
+          const blocked = m.score >= threshold && (!useWhitelist || !m.contact);
+          const correct = blocked === m.spam;
+          if (m.spam && blocked) caughtSpam += 1;
+          if (m.spam && !blocked) missedSpam += 1;
+          if (!m.spam && blocked) falseBlock += 1;
+          if (!m.spam && !blocked) safeFriend += 1;
+          const tag = blocked ? (m.spam ? "成功攔截詐騙" : "誤殺好友!") : (m.spam ? "漏放詐騙!" : "正常放行");
+          return `<div class="gate-msg-row ${correct ? "is-ok" : "is-err"}">
+            <span>${esc(m.text)} <code style="opacity:0.75;">(風險 ${m.score})</code></span>
+            <span style="white-space:nowrap;font-weight:900;">${tag}</span>
+          </div>`;
+        }).join("");
+
+        const perfect = caughtSpam === 4 && falseBlock === 0;
+        $("agp-stats").innerHTML = `
+          <div class="w-card ${missedSpam === 0 ? "mint" : "peach"}" style="padding:10px 12px;">
+            <div style="font-size:12.5px;font-weight:800;">詐騙攔截率</div>
+            <div style="font-size:22px;font-weight:900;">${caughtSpam} / 4 則</div>
+          </div>
+          <div class="w-card ${falseBlock === 0 ? "mint" : "peach"}" style="padding:10px 12px;">
+            <div style="font-size:12.5px;font-weight:800;">誤殺好友數</div>
+            <div style="font-size:22px;font-weight:900;">${falseBlock} 則</div>
+          </div>`;
+        $("agp-badge").className = `role-chip ${perfect ? "handout" : "student"}`;
+        $("agp-badge").textContent = perfect ? "8 / 8 完美把關！" : `目前答對 ${caughtSpam + safeFriend} / 8 則`;
+        $("agp-tip").textContent = perfect
+          ? "破關成功！光靠單一門檻（45）會誤殺傳連結的好友阿明；加上布林條件 `and not is_contact` 後，4 則詐騙全擋、4 位好友全放行——這就是 AI 搭配精準布林條件的威力！"
+          : falseBlock > 0
+            ? `糟糕！門檻設 ${threshold} 雖然擋到詐騙，卻把朋友的訊息也誤殺進垃圾桶了！試著開啟「and not is_contact」白名單看看！`
+            : `還有 ${missedSpam} 則假客服詐騙溜進收件匣了！試著把門檻調低到 45 左右，再看看會發生什麼新問題！`;
+        if (perfect) fireConfetti();
+      };
+
+      $("agp-th").addEventListener("input", (e) => { threshold = Number(e.target.value); syncGate(); });
+      $("agp-wl-btn").addEventListener("click", () => { useWhitelist = !useWhitelist; syncGate(); });
+      syncGate();
+      return;
+    }
+
+    // 53. PLAYABLE AI TRAINING LOOP + EXPONENTIAL BACTERIA/TOAST LAB (Lesson 4 Opener)
+    if (slide.layout === "ai-loop-play") {
+      let tab = "train";
+      body.innerHTML = `
+        <div class="pill-bar" id="alp-tabs">
+          <button type="button" class="pill-btn active" data-al="train">玩玩看 1 · 親眼看 AI 靠「for 迴圈」從笨變聰明！</button>
+          <button type="button" class="pill-btn" data-al="bio">玩玩看 2 · 資訊騎士一萬份吐司 × 細菌 20 分鐘倍增</button>
+        </div>
+        <div id="alp-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountTrain = () => {
+        // Real data points: study hours x -> quiz score y (~ 9*x + 22)
+        const PTS = [
+          { x: 1, y: 30 }, { x: 2, y: 41 }, { x: 3, y: 48 },
+          { x: 4, y: 59 }, { x: 5, y: 66 }, { x: 6, y: 77 }, { x: 7, y: 84 },
+        ];
+        let w = 0.5;
+        let b = 6.0;
+        let epoch = 0;
+
+        $("alp-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:14.5px;">AI 預測線（橘線）如何靠迴圈逼近真實資料（藍點）？</strong>
+                <span class="role-chip project" id="alp-ep-chip">已訓練 0 輪 (Epoch)</span>
+              </div>
+              <canvas id="alp-canvas" width="480" height="250" style="width:100%;height:245px;border-radius:14px;background:#fffaf4;border:1.5px solid var(--line-strong);display:block;"></canvas>
+              <div class="btn-row" style="margin:0;">
+                <button type="button" class="btn btn-sm btn-primary" data-step="1">跑 1 輪迴圈 ▶</button>
+                <button type="button" class="btn btn-sm btn-violet" data-step="15">跑 15 輪 ▶</button>
+                <button type="button" class="btn btn-sm btn-mint" data-step="80">一口氣跑 80 輪 ▶</button>
+                <button type="button" class="btn btn-sm" id="alp-reset">重置成笨 AI</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="w-card violet">
+                <div class="card-h">AI 訓練的真相：底層竟然就是一個 <code>for</code> 迴圈！</div>
+                <div id="alp-code"></div>
+              </div>
+              <div class="w-card mint" id="alp-stat-card" style="flex:1;"></div>
+            </div>
+          </div>`;
+
+        const canvas = $("alp-canvas");
+        const ctx = canvas.getContext("2d");
+
+        const calcLoss = () => {
+          let s = 0;
+          for (const p of PTS) {
+            const diff = w * p.x + b - p.y;
+            s += diff * diff;
+          }
+          return s / PTS.length;
+        };
+
+        const stepOnce = () => {
+          const lr = 0.025;
+          let dw = 0;
+          let db = 0;
+          for (const p of PTS) {
+            const pred = w * p.x + b;
+            const err = pred - p.y;
+            dw += (2 / PTS.length) * err * p.x;
+            db += (2 / PTS.length) * err;
+          }
+          w -= lr * dw;
+          b -= lr * db;
+          epoch += 1;
+        };
+
+        const drawPlot = () => {
+          const W = canvas.width;
+          const H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
+          const padL = 44, padR = 20, padT = 18, padB = 34;
+          const toX = (x) => padL + (x / 8) * (W - padL - padR);
+          const toY = (y) => H - padB - (Math.max(0, Math.min(100, y)) / 100) * (H - padT - padB);
+
+          // Axes
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT);
+          ctx.lineTo(padL, H - padB);
+          ctx.lineTo(W - padR, H - padB);
+          ctx.stroke();
+
+          ctx.fillStyle = "#64748b";
+          ctx.font = "700 11px 'Noto Sans TC', sans-serif";
+          ctx.fillText("段考分數", 6, 22);
+          ctx.fillText("讀書小時數 (0 ~ 8 hr)", W / 2 - 48, H - 10);
+
+          // Error vertical lines
+          ctx.strokeStyle = "rgba(244, 93, 72, 0.35)";
+          ctx.setLineDash([4, 3]);
+          for (const p of PTS) {
+            ctx.beginPath();
+            ctx.moveTo(toX(p.x), toY(p.y));
+            ctx.lineTo(toX(p.x), toY(w * p.x + b));
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+
+          // AI line
+          ctx.strokeStyle = "#f45d48";
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(toX(0), toY(b));
+          ctx.lineTo(toX(8), toY(w * 8 + b));
+          ctx.stroke();
+
+          // Real data points
+          for (const p of PTS) {
+            ctx.beginPath();
+            ctx.arc(toX(p.x), toY(p.y), 6, 0, Math.PI * 2);
+            ctx.fillStyle = "#0284c7";
+            ctx.fill();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          const loss = calcLoss();
+          $("alp-ep-chip").textContent = `已訓練 ${epoch} 輪 (Epoch)`;
+          $("alp-code").innerHTML = renderCodeStatic(`# AI 學習公式：y = w * x + b
+for epoch in range(${epoch || 1}):
+    error = (w * x + b) - real_y   # 算出猜錯多少
+    w = w - 0.025 * slope_w        # 往錯誤更小的方向微調！
+    b = b - 0.025 * slope_b
+# 目前參數：w = ${w.toFixed(2)}, b = ${b.toFixed(1)}`);
+          $("alp-stat-card").innerHTML = `
+            <div class="card-h">目前 AI 誤差（Loss）：<span style="color:${loss < 15 ? "var(--mint)" : "var(--coral)"};font-size:24px;">${loss.toFixed(1)}</span></div>
+            <p style="margin:0;">${
+              epoch === 0
+                ? "一開始 AI 完全瞎猜（誤差超過 2,000！），按下左方「跑 1 輪」或「跑 15 輪」，親眼看橘線怎麼自動對準所有藍點！"
+                : loss < 15
+                  ? `只跑了 ${epoch} 輪迴圈，誤差從 2,000+ 狂降到 ${loss.toFixed(1)}！現在 AI 已經學會預測：讀 5 小時大約考 ${Math.round(w * 5 + b)} 分！`
+                  : `誤差正在快速下降中！再多跑幾輪迴圈，看看橘線怎麼越貼越準！`
+            }</p>`;
+        };
+
+        const animateSteps = (count) => {
+          let left = count;
+          const tick = () => {
+            if (!body.isConnected || tab !== "train") return;
+            const batch = count >= 60 ? 4 : 1;
+            for (let k = 0; k < batch && left > 0; k++) { stepOnce(); left -= 1; }
+            drawPlot();
+            if (left > 0) activeRafs.push(requestAnimationFrame(tick));
+            else if (calcLoss() < 15) fireConfetti();
+          };
+          activeRafs.push(requestAnimationFrame(tick));
+        };
+
+        body.querySelectorAll("[data-step]").forEach((btn) =>
+          btn.addEventListener("click", () => animateSteps(Number(btn.dataset.step))),
+        );
+        $("alp-reset").addEventListener("click", () => { w = 0.5; b = 6.0; epoch = 0; drawPlot(); });
+        drawPlot();
+      };
+
+      const mountBioExp = () => {
+        let gen = 6;
+        $("alp-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:10px;justify-content:space-between;">
+              <div>
+                <div class="card-h">資訊騎士經典故事 × 生物指數爆炸（大腸桿菌每 20 分鐘翻倍！）</div>
+                <p style="margin:0 0 10px;color:var(--ink-secondary);">如果叫你手動做 10,000 份吐司你會崩潰，但電腦寫一個 <code>for</code> 迴圈 0.001 秒就跑完！拉動下方「翻倍世代數」，看 1 隻細菌短短幾小時變成多少隻：</p>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                  <span style="font-size:14px;font-weight:800;">經過 <strong id="alb-gen" style="color:var(--violet);">6</strong> 次分裂（<span id="alb-time">2.0 小時</span>）</span>
+                  <input type="range" id="alb-slider" min="0" max="16" value="6" style="flex:1;" />
+                </div>
+                <div id="alb-bars" class="visual-stage" style="min-height:145px;"></div>
+              </div>
+              <div id="alb-verdict" style="padding:10px 12px;border-radius:10px;background:var(--mint-soft);color:var(--mint);font-weight:800;"></div>
+            </div>
+            <div class="w-card sky" style="justify-content:center;">
+              <div class="card-h">3 行 Python 迴圈算出指數威力</div>
+              <div id="alb-code"></div>
+              <p style="margin:10px 0 0;">不論是<strong>做一萬份吐司、計算 20 年複利、模擬細菌繁殖，還是訓練 AI 模型</strong>，只要發現「重複的規律」，電腦的迴圈就能瞬間替你做完上百萬次！</p>
+            </div>
+          </div>`;
+
+        const syncBio = () => {
+          const cells = Math.pow(2, gen);
+          const hrs = ((gen * 20) / 60).toFixed(1);
+          $("alb-gen").textContent = gen;
+          $("alb-time").textContent = `${hrs} 小時`;
+          $("alb-bars").innerHTML = renderBarsHTML("指數倍增 vs 線性增加（同樣跑 n 輪迴圈）：", [
+            { label: `每次只 +10 份吐司（10 × ${gen}）`, val: 10 * gen, unit: " 份", pct: Math.min(100, Math.round((10 * gen / 65536) * 100) + 6) },
+            { label: `每次翻倍 ×2 細菌（2 的 ${gen} 次方）`, val: cells.toLocaleString(), unit: " 隻", pct: Math.min(100, Math.max(5, Math.round((Math.log2(cells + 1) / 16) * 100))) },
+          ]);
+          $("alb-verdict").textContent =
+            gen >= 14
+              ? `震撼！才過 ${hrs} 小時（分裂 ${gen} 次），1 隻細菌竟然就暴增到 ${cells.toLocaleString()} 隻！這也是為什麼食物放室溫太久很快壞掉！`
+              : `目前經過 ${hrs} 小時：1 隻變 ${cells.toLocaleString()} 隻！把滑桿拉到 15～16 感受指數爆炸！`;
+          $("alb-code").innerHTML = renderCodeStatic(`cells = 1
+for step in range(${gen}):
+    cells = cells * 2
+print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} 隻`);
+        };
+        $("alb-slider").addEventListener("input", (e) => { gen = Number(e.target.value); syncBio(); });
+        syncBio();
+      };
+
+      const switchAL = (next) => {
+        tab = next;
+        body.querySelectorAll("#alp-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.al === next));
+        if (next === "train") mountTrain();
+        else mountBioExp();
+      };
+      body.querySelectorAll("#alp-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchAL(b.dataset.al)));
+      switchAL("train");
+      return;
+    }
+
+    // 54. PLAYABLE 8x8 AI VISION MATRIX DRAWER (Lesson 5 Opener: Draw -> Live matrix[r][c] -> AI Pattern Recognizer!)
+    if (slide.layout === "ai-vision-play") {
+      const TEMPLATES = {
+        heart: {
+          name: "愛心 Heart",
+          grid: [
+            [0,1,1,0,0,1,1,0],
+            [1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,0,0],
+            [0,0,0,1,1,0,0,0],
+            [0,0,0,0,0,0,0,0],
+          ],
+        },
+        smile: {
+          name: "笑臉 Smile",
+          grid: [
+            [0,0,1,1,1,1,0,0],
+            [0,1,0,0,0,0,1,0],
+            [1,0,1,0,0,1,0,1],
+            [1,0,0,0,0,0,0,1],
+            [1,0,1,0,0,1,0,1],
+            [1,0,0,1,1,0,0,1],
+            [0,1,0,0,0,0,1,0],
+            [0,0,1,1,1,1,0,0],
+          ],
+        },
+        seven: {
+          name: "數字 7",
+          grid: [
+            [0,1,1,1,1,1,1,0],
+            [0,1,1,1,1,1,1,0],
+            [0,0,0,0,0,1,0,0],
+            [0,0,0,0,1,0,0,0],
+            [0,0,0,1,0,0,0,0],
+            [0,0,1,0,0,0,0,0],
+            [0,0,1,0,0,0,0,0],
+            [0,0,1,0,0,0,0,0],
+          ],
+        },
+        bolt: {
+          name: "閃電 Bolt",
+          grid: [
+            [0,0,0,1,1,1,0,0],
+            [0,0,1,1,1,0,0,0],
+            [0,1,1,1,0,0,0,0],
+            [0,1,1,1,1,1,1,0],
+            [0,0,0,1,1,1,0,0],
+            [0,0,1,1,1,0,0,0],
+            [0,1,1,0,0,0,0,0],
+            [1,1,0,0,0,0,0,0],
+          ],
+        },
+      };
+
+      let grid = TEMPLATES.heart.grid.map((r) => r.slice());
+      let lastCell = [1, 2];
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="align-items:center;justify-content:space-between;gap:10px;">
+            <div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:14.5px;">點擊格子點亮／熄滅像素（0 ↔ 1）</strong>
+              <div class="btn-row" style="margin:0;">
+                <button type="button" class="btn btn-sm" data-tpl="heart">愛心</button>
+                <button type="button" class="btn btn-sm" data-tpl="smile">笑臉</button>
+                <button type="button" class="btn btn-sm" data-tpl="seven">數字 7</button>
+                <button type="button" class="btn btn-sm" data-tpl="bolt">閃電</button>
+                <button type="button" class="btn btn-sm" id="avp-clear">清空</button>
+              </div>
+            </div>
+            <div class="vision-grid" id="avp-grid"></div>
+            <div id="avp-last" style="width:100%;padding:8px 12px;border-radius:10px;background:var(--violet-soft);color:var(--violet);font-weight:800;font-size:13.5px;text-align:center;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card sky">
+              <div class="card-h">AI 眼裡看到的二維陣列 <code>matrix[row][col]</code></div>
+              <pre id="avp-mat" style="margin:0;padding:10px 12px;border-radius:12px;background:#1e1b33;color:#e2e8f0;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;overflow-x:auto;"></pre>
+            </div>
+            <div class="w-card mint" style="flex:1;">
+              <div class="card-h" id="avp-guess">AI 即時辨識結果：愛心 Heart</div>
+              <div id="avp-bars" style="margin-top:6px;"></div>
+              <p style="margin:8px 0 0;font-size:13.5px;">原來人臉辨識、手寫辨識和所有 AI 視覺模型，第一步都是把畫面切成 <strong>二維矩陣 <code>matrix[r][c]</code></strong>，再比對數字特徵！試著故意改壞 3 格看 AI 還認不認得出來！</p>
+            </div>
+          </div>
+        </div>`;
+
+      const renderVision = () => {
+        const gEl = $("avp-grid");
+        gEl.innerHTML = grid
+          .map((row, r) =>
+            row
+              .map((v, c) => `<div class="vision-cell ${v ? "on" : ""}" data-r="${r}" data-c="${c}" title="matrix[${r}][${c}] = ${v}"></div>`)
+              .join(""),
+          )
+          .join("");
+
+        gEl.querySelectorAll(".vision-cell").forEach((cell) =>
+          cell.addEventListener("click", () => {
+            const r = Number(cell.dataset.r);
+            const c = Number(cell.dataset.c);
+            grid[r][c] = grid[r][c] ? 0 : 1;
+            lastCell = [r, c];
+            renderVision();
+          }),
+        );
+
+        const [lr, lc] = lastCell;
+        const litCount = grid.flat().reduce((a, b) => a + b, 0);
+        $("avp-last").innerHTML = `剛點擊：<code>matrix[${lr}][${lc}] = ${grid[lr][lc]}</code> ｜ 目前共點亮 <strong>${litCount} / 64</strong> 格像素`;
+
+        $("avp-mat").innerHTML = grid
+          .map((row, r) => {
+            const cols = row
+              .map((v, c) => {
+                const isLast = r === lr && c === lc;
+                if (isLast) return `<span style="background:#f45d48;color:#fff;padding:0 3px;border-radius:4px;font-weight:900;">${v}</span>`;
+                return v ? `<span style="color:#fbbf24;font-weight:900;">1</span>` : `<span style="opacity:0.42;">0</span>`;
+              })
+              .join(", ");
+            return `row ${r}: [ ${cols} ]`;
+          })
+          .join("\n");
+
+        // Compute transparent IoU + match similarity against 4 templates
+        const scores = Object.entries(TEMPLATES).map(([k, tpl]) => {
+          let inter = 0;
+          let union = 0;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if (grid[r][c] && tpl.grid[r][c]) inter += 1;
+              if (grid[r][c] || tpl.grid[r][c]) union += 1;
+            }
+          }
+          const pct = union === 0 ? 0 : Math.round((inter / union) * 100);
+          return { key: k, name: tpl.name, pct };
+        });
+        scores.sort((a, b) => b.pct - a.pct);
+        const top = scores[0];
+        $("avp-guess").innerHTML = litCount === 0
+          ? "畫布是空的！請點幾個格子或按上方預設圖案"
+          : `AI 辨識結果：<span style="color:var(--mint);">${esc(top.name)}</span>（矩陣重疊度 ${top.pct}%）`;
+        $("avp-bars").innerHTML = renderBarsHTML(
+          "特徵矩陣比對分數（存成字典 dict 排序）：",
+          scores.map((s) => ({ label: s.name, val: s.pct, unit: "%", pct: Math.max(4, s.pct) })),
+        );
+      };
+
+      body.querySelectorAll("[data-tpl]").forEach((b) =>
+        b.addEventListener("click", () => {
+          grid = TEMPLATES[b.dataset.tpl].grid.map((r) => r.slice());
+          lastCell = [0, 1];
+          renderVision();
+        }),
+      );
+      $("avp-clear").addEventListener("click", () => {
+        grid = Array.from({ length: 8 }, () => Array(8).fill(0));
+        lastCell = [0, 0];
+        renderVision();
+      });
+      renderVision();
+      return;
+    }
+
+    // 55. PLAYABLE AI AGENT FUNCTION CALLING SIMULATOR (Lesson 6 Bridge: Why def Functions Power Modern AI Agents!)
+    if (slide.layout === "ai-tools-play") {
+      const TASKS = [
+        {
+          label: "高鐵速度 × 自由落體（資訊騎士物理）",
+          prompt: "高鐵 350 公里開 1.5 小時平均時速多少？另外球自由落體掉 4 秒速度是多少？",
+          toolCall: `hsr_speed(km=350, hr=1.5)  &  free_fall(sec=4)`,
+          pyCode: `def hsr_speed(km, hr):\n    return round(km / hr, 1)\n\ndef free_fall(sec):\n    return round(9.8 * sec, 1)`,
+          retVal: `{"hsr_kmh": 233.3, "fall_ms": 39.2}`,
+          noToolReply: "純文字預測模式：可能隨口估一個大概數字（例如「大約 230 公里、落體約 40 公尺/秒」），遇到複雜小數容易有誤差！",
+          withToolReply: "AI 呼叫你寫的 Python 函式後精準回覆：「高鐵平均時速為 233.3 公里/小時；自由落體 4 秒後速度為 39.2 公尺/秒（9.8 × 4）！」",
+        },
+        {
+          label: "週年慶折扣 × 珍奶總帳",
+          prompt: "幫我算外套 1,680 元打 85 折，再買 6 杯 65 元珍奶，總共要帶多少錢？",
+          toolCall: `calc_checkout(coat=1680, rate=0.85, drinks=6, unit=65)`,
+          pyCode: `def calc_checkout(coat, rate, drinks, unit):\n    return round(coat * rate) + drinks * unit`,
+          retVal: `1818`,
+          noToolReply: "純文字預測模式：沒有掛工具時若碰上 10 項商品連算，偶爾會漏算一項或進位不一致，而且沒辦法留下可重複驗證的程式！",
+          withToolReply: "AI 呼叫你寫的 def 工具函式後精準回覆：「外套 85 折是 1,428 元，6 杯珍奶 390 元，合計剛好 1,818 元！」",
+        },
+        {
+          label: "班級活動分帳（含零頭對帳）",
+          prompt: "班遊點心總共 2,500 元、7 個人平分，每人付多少整數？會剩多少零頭？",
+          toolCall: `split_budget(total=2500, people=7)`,
+          pyCode: `def split_budget(total, people):\n    return {"each": total // people, "rem": total % people}`,
+          retVal: `{"each": 357, "rem": 1}`,
+          noToolReply: "純文字預測模式：可能只回答約 357.14 元，卻沒按你們班的規則明確拆分出「每人付整數＋剩餘零頭」！",
+          withToolReply: "AI 呼叫你寫的 def 工具函式後精準回覆：「每人付 357 元，剩餘 1 元零頭（驗證 357 × 7 + 1 = 2,500，一毛不差）！」",
+        },
+      ];
+      let idx = 0;
+      let ranMode = null;
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div class="card-h">選一個真實任務，看現代 AI Agent 怎麼呼叫你寫的 <code>def</code> 函式！</div>
+              <div class="pill-bar" id="atp-list" style="margin:8px 0;">
+                ${TASKS.map((t, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-ti="${i}">${esc(t.label)}</button>`).join("")}
+              </div>
+              <div id="atp-prompt" class="chat-bubble user" style="max-width:100%;margin-bottom:10px;"></div>
+              <div class="btn-row" style="margin:0 0 10px;">
+                <button type="button" class="btn btn-sm" id="atp-no-tool">純文字估計（不掛函式）</button>
+                <button type="button" class="btn btn-sm btn-mint" id="atp-run-tool">掛上你寫的 Python def 工具執行 ▶</button>
+              </div>
+              <div id="atp-flow"></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card violet">
+              <div class="card-h">被 AI Agent 呼叫的 Python 工具箱（就是本課要學的 <code>def</code>！）</div>
+              <div id="atp-code"></div>
+            </div>
+            <div class="w-card peach" style="flex:1;">
+              <div class="card-h">2026 最強 AI 工程真相：Function Calling（函式呼叫）</div>
+              <p style="margin:0;">現代最強的 AI Agent（像幫你訂機票、查股價、算帳的 AI 助理）背後都靠同一個祕密：<strong>AI 負責聽懂人話並決定傳什麼參數 → 真正把事情算準、查準的，就是工程師寫好的一顆顆 <code>def</code> 工具函式！</strong>學會寫乾淨的函式與三模組架構，你就擁有打造自己 AI 助理的鑰匙！</p>
+            </div>
+          </div>
+        </div>`;
+
+      const syncATP = () => {
+        const t = TASKS[idx];
+        body.querySelectorAll("#atp-list .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.ti) === idx));
+        $("atp-prompt").innerHTML = `<span class="chat-role-tag">使用者提問</span>${esc(t.prompt)}`;
+        $("atp-code").innerHTML = renderCodeStatic(t.pyCode);
+        if (!ranMode) {
+          $("atp-flow").innerHTML = `<div class="console-box" style="margin:0;">點上方「掛上你寫的 Python def 工具執行 ▶」，親眼看 AI 大腦如何把參數傳進你的函式！</div>`;
+        } else if (ranMode === "raw") {
+          $("atp-flow").innerHTML = `<div class="chat-bubble ai hallu panel-pop" style="max-width:100%;"><span class="chat-role-tag">未掛工具（純文字接龍）</span>${esc(t.noToolReply)}</div>`;
+        } else {
+          $("atp-flow").innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:8px;" class="panel-pop">
+              <div class="gate-msg-row" style="background:var(--violet-soft);border-color:var(--violet);color:var(--violet);">
+                <span>步驟 1 · AI 決定呼叫你的工具</span><code>${esc(t.toolCall)}</code>
+              </div>
+              <div class="gate-msg-row" style="background:var(--sky-soft);border-color:var(--sky);color:var(--sky);">
+                <span>步驟 2 · Python def 精準 return</span><code>${esc(t.retVal)}</code>
+              </div>
+              <div class="chat-bubble ai safe" style="max-width:100%;"><span class="chat-role-tag">步驟 3 · AI 結合精準結果回覆人類</span>${esc(t.withToolReply)}</div>
+            </div>`;
+        }
+      };
+
+      body.querySelectorAll("#atp-list .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => { idx = Number(b.dataset.ti); ranMode = null; syncATP(); }),
+      );
+      $("atp-no-tool").addEventListener("click", () => { ranMode = "raw"; syncATP(); });
+      $("atp-run-tool").addEventListener("click", () => { ranMode = "tool"; syncATP(); fireConfetti(); });
+      syncATP();
+      return;
+    }
   }
 
   // ===== Navigation & Progress Tracking =====
   function slideCategory(s) {
     if (["fill-lab", "icebreaker-chat", "ai-try-sandbox", "ai-verify-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
-    if (["music-synth", "magic-studio", "wow-arcade", "var-playground", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
+    if (["music-synth", "magic-studio", "wow-arcade", "var-playground", "ai-gate-play", "ai-loop-play", "ai-vision-play", "ai-tools-play", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
     return "concept";
   }
 
