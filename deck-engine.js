@@ -1585,9 +1585,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             ${(slide.cards || []).map((c) => `<div class="w-card ${esc(c.tone || "")}"><div class="num-pill ${esc(c.pillTone || "")}">${esc(c.pill)}</div><div class="card-h">${c.title}</div><p>${c.body}</p></div>`).join("")}
           </div>
           <div class="w-card violet">
-            <div class="card-h">互動模擬：傑文斯悖論（拖動 AI 效率倍數！）</div>
+            <div class="card-h">互動模擬：楊立昆演講 × 傑文斯悖論（拖動 AI 效率倍數！）</div>
             <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
-              <span style="font-size:13px;font-weight:800;">AI 工具效率提升：<strong id="jev-val" style="color:var(--violet);">5</strong> 倍</span>
+              <span style="font-size:13.5px;font-weight:800;">AI 工具效率提升：<strong id="jev-val" style="color:var(--violet);">5</strong> 倍</span>
               <input type="range" id="jev-slider" min="1" max="10" value="5" style="flex:1;" />
             </div>
             <div id="jev-visual" class="visual-stage" style="flex:1;"></div>
@@ -1621,7 +1621,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="split-2">
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:13.5px;">CMU 核心六大觀點（點擊卡片翻開）</strong>
+              <strong style="font-size:14px;">CMU 五位教授座談〈Are We Cooked?〉六大觀點（點擊卡片翻開）</strong>
               <button type="button" class="btn btn-sm" id="cmu-toggle-all">全部翻開</button>
             </div>
             <div class="split-even" id="cmu-cards-grid" style="gap:8px;">
@@ -1632,15 +1632,16 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="w-card peach" style="padding:12px 14px;">
-              <div class="card-h">5 步驟人機協作 SOP（拒絕當人肉複製貼上機）</div>
+              <div class="card-h">5 步驟人機協作 SOP × 能力放大乘數（試著把「基數」拉到 0！）</div>
               <p><strong>1. 定規格</strong> → <strong>2. 親手寫核心</strong> → <strong>3. 帶架構請 AI 擴充</strong> → <strong>4. 口譯＋邊界抓錯</strong> → <strong>5. 客製發表</strong>。</p>
-              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;font-weight:800;">
-                <span>基數 <strong id="mult-base-val" style="color:var(--coral);">3</strong></span>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;font-weight:800;">
+                <span>你的思考架構基數 <strong id="mult-base-val" style="color:var(--coral);">3</strong></span>
                 <input type="range" id="mult-base" min="0" max="10" value="3" style="flex:1;" />
-                <span>× AI <strong id="mult-ai-val" style="color:var(--violet);">10</strong></span>
+                <span>× AI 倍數 <strong id="mult-ai-val" style="color:var(--violet);">10</strong></span>
                 <input type="range" id="mult-ai" min="1" max="20" value="10" style="flex:1;" />
-                <span class="grad-text" style="font-size:18px;" id="mult-score">30</span>
+                <span class="grad-text" style="font-size:20px;" id="mult-score">30</span>
               </div>
+              <div id="mult-verdict" style="margin-top:6px;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:800;"></div>
             </div>
             <div id="cmu-quiz" style="flex:1;"></div>
           </div>
@@ -1652,9 +1653,22 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         cards.forEach((c) => c.classList.toggle("open", !allOpen));
       });
       const updM = () => {
-        $("mult-base-val").textContent = $("mult-base").value;
-        $("mult-ai-val").textContent = $("mult-ai").value;
-        $("mult-score").textContent = Number($("mult-base").value) * Number($("mult-ai").value);
+        const b = Number($("mult-base").value);
+        const a = Number($("mult-ai").value);
+        const total = b * a;
+        $("mult-base-val").textContent = b;
+        $("mult-ai-val").textContent = a;
+        $("mult-score").textContent = total;
+        const v = $("mult-verdict");
+        if (b === 0) {
+          v.style.background = "var(--rose-soft)";
+          v.style.color = "var(--rose)";
+          v.textContent = `警訊：0 × ${a} = 0！如果完全不懂規則與架構、只當複製貼上機，AI 放大再多倍依然是 0！`;
+        } else {
+          v.style.background = "var(--mint-soft)";
+          v.style.color = "var(--mint)";
+          v.textContent = `打好基數 ${b} × AI 放大 ${a} 倍 = ${total} 分戰力！這就是我們先打穩思考與程式底層的原因！`;
+        }
       };
       $("mult-base").addEventListener("input", updM);
       $("mult-ai").addEventListener("input", updM);
@@ -4826,32 +4840,46 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       return;
     }
 
-    // 44. INTERACTIVE AI PLAYGROUND & ROLEPLAY CHAT SANDBOX (Lesson 1 Hands-on AI Tryout!)
+    // 44. INTERACTIVE AI PLAYGROUND & FUTURE-PROOF REALITY LAB (Lesson 1 Pivot: AI is 99% Smart — So Why Learn Code & Verification?)
     if (slide.layout === "ai-try-sandbox") {
-      const HALLU_CASES = [
+      const REALITY_CASES = [
         {
-          label: "實測 1 · 規則沒寫死的「隱形假設」（算數全對卻差 450 元！）",
-          q: "班遊團報：滿 5 人打 9 折、滿 10 人打 8 折、帶隊老師免費。現在有 9 位學生＋1 位老師（每人原價 500 元），請直接給我一個最終應付總金額！",
-          badReply: "總共 10 位剛好達到滿 10 人 8 折門檻，老師免費，所以 9 位學生 × 500 × 0.8 = 3,600 元！（陷阱：AI 算數 100% 沒錯，卻默默替你拍板「免費老師也計入人數門檻」——但若主辦方只算付費 9 人，其實是 9 × 500 × 0.9 = 4,050 元，直接差了 450 元！）",
-          goodReply: "【正確協作法】把規則邊界講死再交給 AI 或程式算：「團報門檻只計『付費人數』，免費帶隊老師不計入人數門檻。」規格一旦補齊，不管是誰算都會精準對齊 4,050 元——算數 AI 很強，但『定遊戲規則』永遠是設計者的工作！",
+          label: "現實 1 · 計算機 100% 不會算錯，為何商店天天對帳？",
+          q: "現代 AI 單題幾乎不會胡說八道，就像計算機 50 年來從沒算錯過 1500 × 0.85——那為什麼店家關店還是要對帳？",
+          insight: "因為「驗證」從來不是因為工具笨，而是因為『工具不對你的真實世界負責』！會出包的原因通常是：規則漏講、原始輸入按錯、或算出來不是顧客真正要的結果。",
         },
         {
-          label: "實測 2 · 精準字數＋多重約束（AI 用詞塊接字，不靠程式很難數準）",
-          q: "請介紹珍珠奶茶，同時滿足 3 條件：① 分 3 句、每句剛好 10 個中文字（總共 30 字，不含標點）；② 絕對不能出現「的、了、在、是、一」；③ 不要寫程式碼，直接給句子！",
-          badReply: "香濃鮮奶融合溫潤紅茶香氣，搭配每日現煮的彈牙黑糖珍珠，每一口都帶來滿滿幸福療癒滋味！（看起來超順口 → 用 Python 一驗：三句分別是 12／13／14 字、總共 39 字，還偷藏了禁用字「的」和「一」！）",
-          goodReply: "【正確協作法】讓 AI 發揮文采寫草稿 → 用 Python 程式 `len(sentence) == 10` 與禁用字檢查當客觀裁判！例如程式驗收 100% 過關版：「香醇鮮奶調和紅茶清香，現煮黑糖珍珠軟彈飽滿，輕啜慢品感受幸福甜韻。」（10＋10＋10＝30 字、禁用字 0 個！）",
+          label: "現實 2 · 自動駕駛 99.99% 準，為何機長還要懂儀表？",
+          q: "如果 AI 一次吐出 80 行看起來超專業的 Python 程式或財報分析，不懂程式邏輯的人有辦法知道它到底過沒過關嗎？",
+          insight: "你必須自己懂基礎邏輯與架構，才具備『裁判的眼力』！當 AI 寫對時你能安心確認它對了；在關鍵時刻出 1 個隱形漏洞時，你是那個救得回來的機長！",
+        },
+        {
+          label: "現實 3 · 規則沒講死：9 學生＋1 老師團報（3,600 vs 4,050）",
+          q: "「滿 5 人 9 折、滿 10 人 8 折、老師免費。9 學生＋1 老師（每人 500 元）該收多少？」AI 算數 100 分，但誰來決定老師算不算進 10 人門檻？",
+          insight: "把老師算進門檻是 3,600 元；只計付費 9 人是 4,050 元，直接差 450 元！AI 要嘛默默幫你猜一個、要嘛反問你——定義規則永遠是『人（設計者）』的工作！",
         },
       ];
       const PERSONAS = {
         darwin: {
-          name: "達爾文（物種演化探險家）",
-          greeting: "你好啊！我剛從加拉巴哥群島觀察完雀鳥回來。你可以問我關於「演化、天擇、為什麼長頸鹿脖子這麼長」或任何生物好奇問題！",
+          name: "達爾文（自然觀察探險家）",
+          greeting: "你好啊！我剛從加拉巴哥群島觀察完雀鳥回來。你可以問我關於「演化、天擇、自然觀察怎麼轉成數據」等任何好奇問題！",
           quick: ["為什麼海島上的雀鳥嘴型長得不一樣？", "演化是生物自己「想變強」就變強嗎？", "如果現在你有 AI 幫手，你想拿它研究什麼？"],
           reply: (txt) => {
             if (txt.includes("嘴") || txt.includes("雀")) return "我在群島上發現：吃硬種子的島上，嘴厚實的雀鳥活下來機會高；吃花蜜或昆蟲的島上，嘴細長的更吃香！這正是環境篩選出的「天擇」。";
             if (txt.includes("想變強") || txt.includes("自己")) return "超棒的迷思破解！演化不是生物「努力許願」變出來的，而是族群裡本來就有隨機基因變異，剛好適合當下環境的個體比較容易活下來並留下後代！";
             if (txt.includes("AI") || txt.includes("電腦") || txt.includes("研究")) return "天哪！我當年手繪標本筆記畫了二十年！如果我有 AI 與程式幫我比對百萬張鳥喙照片和 DNA 序列，大概一個下午就能畫出整棵生命演化樹吧！";
-            return `很有趣的問題（「${txt.slice(0, 22)}」）！站在自然觀察者的角度，我會先做三件事：① 實地收集不同環境的標本數據；② 比較牠們的差異與生存優勢；③ 提出假設再用更多證據驗證！你覺得如果用電腦幫我們整理這些觀察紀錄，第一步該記下哪些欄位？`;
+            return `很有趣的問題（「${txt.slice(0, 22)}」）！站在自然觀察者的角度，我會先做三件事：① 實地收集數據；② 比較差異與生存優勢；③ 提出假設再用證據驗證！你覺得如果用電腦幫我們整理這些觀察紀錄，第一步該記下哪些欄位？`;
+          },
+        },
+        finance: {
+          name: "生活理財教練（財務決策顧問）",
+          greeting: "哈囉！我是你的日常財務教練。無論是「滿千送百 vs 打折」、「複利雪球」、「預算分配」或「怎麼用程式自動記帳」，都可以問我！",
+          quick: ["為什麼同樣的錢，提早 5 年開始存複利差這麼多？", "週年慶買一送一跟直接打 6 折怎麼算才不吃虧？", "我想做一個零用錢記帳小工具，第一步該設計什麼？"],
+          reply: (txt) => {
+            if (txt.includes("複利") || txt.includes("存") || txt.includes("5")) return "複利的關鍵在於『時間是指數』！前幾年看起來漲很慢，但後面每一年的利息都會一起滾雪球——寫一個 5 行的 Python for 迴圈跑 20 年，你就能一眼看穿直覺算不到的差距！";
+            if (txt.includes("打") || txt.includes("折") || txt.includes("買一送一")) return "買一送一聽起來像 5 折，但前提是兩件一樣貴而且你真的用得完！如果第二件便宜很多或買了放著過期，換算下來的『真實單價』反而比直接打折更貴喔！";
+            if (txt.includes("記帳") || txt.includes("工具") || txt.includes("第一步")) return "最棒的做法是先定 3 條規則：① 紀錄哪 3 個欄位（日期、類別、金額）；② 怎麼防呆（金額不能是負數或文字）；③ 每週自動算出哪一類花最多！接下來我們就能用 Python 親手寫出來！";
+            return `好問題（「${txt.slice(0, 22)}」）！做任何財務判斷前，我都習慣先「把口語感覺轉成明確公式」，再用程式跑幾組邊界數字檢查，才不會被行銷話術牽著鼻子走！`;
           },
         },
         wbc: {
@@ -4862,68 +4890,110 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             if (txt.includes("分辨") || txt.includes("病毒") || txt.includes("自己")) return "就像電腦檢查身分證一樣！每個自己人細胞表面都帶著專屬通行證蛋白（MHC），外來細菌或病毒沒有正確通行證，我們的受體一掃描就會立刻拉響警報！";
             if (txt.includes("疫苗")) return "疫苗就像先發給我們「通緝犯的練習照片（無害特徵）」！讓我們先在安全沙盒裡演練並存下「記憶細胞」，以後真病毒闖進來，幾小時內就能精準秒殺！";
             if (txt.includes("嚴格") || txt.includes("誤判") || txt.includes("過敏")) return "抓到核心了！如果我們的辨識門檻調太敏感，就會把無害的花粉、花生誤當成敵人狂攻（這就是「過敏」或自體免疫問題）——跟設計程式防呆規則時要拿捏界線一模一樣！";
-            return `收到提問（「${txt.slice(0, 22)}」）！在免疫系統裡，我們永遠遵守「先辨識身分 → 呼叫對應兵種 → 任務結束存下記憶」三步驟。你覺得這套防禦邏輯，跟剛剛的 AI 系統安全防護是不是超像？`;
+            return `收到提問（「${txt.slice(0, 22)}」）！在免疫系統裡，我們永遠遵守「先辨識身分 → 呼叫對應兵種 → 任務結束存下記憶」三步驟。你覺得這套防禦邏輯，跟軟體系統的架構設計是不是超像？`;
           },
         },
       };
       const REAL_MISSIONS = [
-        { title: "任務 A · 實測「3 句 × 每句剛好 10 字＋禁用 5 字」約束！", prompt: "請寫一段珍珠奶茶介紹，必須同時滿足：① 剛好分成 3 句、每句剛好 10 個中文字（總共 30 個中文字，不含標點）；② 絕對不能出現「的、了、在、是、一」；③ 不要寫程式碼，直接給我句子！（貼去真實 AI 後，自己逐句數數看它有沒有偷多字或偷藏禁用字！）" },
-        { title: "任務 B · 實測「9 學生＋1 老師團報費」的規則模糊區", prompt: "班遊團報優惠：滿 5 人打 9 折、滿 10 人打 8 折、帶隊老師免費。現在有 9 位學生＋1 位老師（每人原價 500 元），請直接給我一個最終應付總金額！（看看 AI 會直接默默猜 3,600 或 4,050，還是反過來問你『老師算不算人數門檻』！）" },
-        { title: "任務 C · 共創 5 條生活小工具規則", prompt: "我想設計一個幫同學記錄「每週零用錢花在哪裡」的迷你工具。請先不要寫超長程式碼，只要用 5 條清楚的規則列出：要輸入什麼、怎麼統計、以及 1 個最容易模糊算錯的邊界條件！" },
+        { title: "任務 A · 體驗當「架構師」：請 AI 幫點子拆規則與找漏洞", prompt: "我想設計一個幫同學記錄「每週零用錢花在哪裡」的迷你工具。請先不要寫超長程式碼，只要用 5 條清楚的規則列出：要輸入什麼、怎麼統計、以及 2 個最容易讓人算錯的模糊邊界！" },
+        { title: "任務 B · 實測「沒寫死的規則」：看 AI 是幫你猜還是等你拍板", prompt: "班遊團報優惠：滿 5 人打 9 折、滿 10 人打 8 折、帶隊老師免費。現在有 9 位學生＋1 位老師（每人原價 500 元），請直接給我一個最終應付總金額！（看看 AI 會直接猜 3,600 或 4,050，還是反過來問你『老師算不算人數門檻』！）" },
+        { title: "任務 C · 請 AI 當「魔鬼評審」幫你把關一個生活點子", prompt: "我打算跟同學合資買飲料再均分費用。請扮演一位最嚴格的軟體架構師，列出 3 種我可能沒想到的『真實分帳尷尬狀況』（例如除不盡、有人臨時加料），並告訴我設計規則時該怎麼提前講清楚！" },
       ];
 
       let mode = "hallu";
-      let halluIdx = 0;
+      let realityIdx = 0;
+      let stepsVal = 1;
       let personaKey = "darwin";
       let chatLog = [{ who: "ai", tag: PERSONAS.darwin.name, text: PERSONAS.darwin.greeting, tone: "" }];
 
       body.innerHTML = `
         <div class="pill-bar" id="ait-tabs">
-          <button type="button" class="pill-btn active" data-am="hallu">試玩 1 · 現代 AI 的 2 大真實界線</button>
-          <button type="button" class="pill-btn" data-am="role">試玩 2 · 跟達爾文／白血球聊天</button>
-          <button type="button" class="pill-btn" data-am="real">試玩 3 · 真實 AI 現場實測任務</button>
+          <button type="button" class="pill-btn active" data-am="hallu">試玩 1 · AI 已經 99% 正確，還需要學程式與驗證嗎？</button>
+          <button type="button" class="pill-btn" data-am="role">試玩 2 · 跟達爾文／理財教練／白血球聊天</button>
+          <button type="button" class="pill-btn" data-am="real">試玩 3 · 真實 AI 現場協作任務</button>
         </div>
         <div id="ait-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
 
-      const renderHallu = (modeAns = null) => {
-        const c = HALLU_CASES[halluIdx];
-        const msgs = [{ who: "user", tag: "你的提問", text: c.q, tone: "" }];
-        if (modeAns === "bad") msgs.push({ who: "ai", tag: "只憑一句話盲信 AI（默默猜規則／憑感覺湊字數！）", text: c.badReply, tone: "hallu" });
-        if (modeAns === "good") msgs.push({ who: "ai", tag: "補齊規則規格 ＋ 用程式客觀驗收後的結果", text: c.goodReply, tone: "safe" });
+      const renderHallu = () => {
+        const c = REALITY_CASES[realityIdx];
 
         $("ait-stage").innerHTML = `
           <div class="split-2">
             <div class="w-card" style="justify-content:space-between;gap:10px;">
               <div>
+                <div class="card-h" style="margin-bottom:6px;">互動算盤：單題 99% 正確 ≠ 整個作品 99% 沒事！</div>
+                <div class="btn-row" id="st-presets" style="margin:0 0 8px;">
+                  <button type="button" class="btn btn-sm" data-st="1">單題問答 (1 步)</button>
+                  <button type="button" class="btn btn-sm" data-st="30">小工具 (30 步)</button>
+                  <button type="button" class="btn btn-sm" data-st="100">完整作品 (100 步)</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                  <span style="font-size:13.5px;font-weight:800;">互動步驟數：<strong id="st-num" style="color:var(--violet);">${stepsVal}</strong> 步</span>
+                  <input type="range" id="st-slider" min="1" max="150" value="${stepsVal}" style="flex:1;" />
+                  <span style="font-size:18px;font-weight:900;" id="st-prob">99%</span>
+                </div>
+                <div style="height:12px;border-radius:999px;background:rgba(28,31,42,0.08);overflow:hidden;margin-bottom:6px;">
+                  <div id="st-bar" style="height:100%;width:99%;border-radius:999px;transition:width 180ms ease,background 180ms ease;"></div>
+                </div>
+                <div id="st-note" style="font-size:13px;font-weight:800;color:var(--ink-secondary);margin-bottom:10px;"></div>
+
                 <div class="pill-bar" id="hl-cases" style="margin-bottom:8px;">
-                  ${HALLU_CASES.map((hc, i) => `<button type="button" class="pill-btn ${i === halluIdx ? "active" : ""}" data-hi="${i}">${esc(hc.label)}</button>`).join("")}
+                  ${REALITY_CASES.map((rc, i) => `<button type="button" class="pill-btn ${i === realityIdx ? "active" : ""}" data-hi="${i}">${esc(rc.label)}</button>`).join("")}
                 </div>
-                <div class="chat-feed">
-                  ${msgs.map((m, i) => `<div class="chat-bubble ${m.who} ${m.tone} ${i === msgs.length - 1 ? "panel-pop" : ""}"><span class="chat-role-tag">${esc(m.tag)}</span>${esc(m.text)}</div>`).join("")}
+                <div class="chat-feed" id="hl-feed">
+                  <div class="chat-bubble user"><span class="chat-role-tag">靈魂拷問</span>${esc(c.q)}</div>
+                  <div class="chat-bubble ai safe panel-pop"><span class="chat-role-tag">2026 真相</span>${esc(c.insight)}</div>
                 </div>
-                <div class="btn-row" style="margin-top:10px;">
-                  <button type="button" class="btn btn-sm btn-primary" id="hl-bad-btn">看直接盲信會發生什麼 ▶</button>
-                  <button type="button" class="btn btn-sm btn-mint" id="hl-good-btn">看補齊規則＋程式驗收 ▶</button>
-                </div>
-              </div>
-              <div style="padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-weight:800;color:var(--amber);">
-                誠實真相：現代 AI 常識與算數早就強到能一秒糾正你！真正考驗人的，是「沒講死的規則邊界（隱形假設）」與「必須零誤差的精準計數／約束」！
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;">
               <div class="w-card violet">
-                <div class="card-h">跟現代 AI 合作的黃金 3 原則（寫報告、算帳、寫程式都通用！）</div>
-                <p>1. <strong>自己先拍板規則邊界</strong>：只要需求有模糊空間，AI 不是幫你亂猜，就是得等你定案。<br />2. <strong>讓 AI 做創意，讓程式做裁判</strong>：發想文案找 AI，精準數 30 字、算帳對帳交給程式碼。<br />3. <strong>親手丟邊界數字驗收</strong>：就算 AI 算數 99% 對，還是要確認它用的是「你要的那條規則」！</p>
+                <div class="card-h">所以「現代 AI 超強」正好說明這堂課真正要學什麼！</div>
+                <p>1. <strong>不是跟 AI 比背語法、比打字快</strong>——單題問答現代 AI 早就滿分。<br />2. <strong>我們要學的是「當機長」的能力</strong>：定義清楚規則、設計系統架構、看得懂 AI 寫對還是寫錯、用測試把關複雜作品。<br />3. <strong>接下來三頁</strong>，我們一起看看全球頂尖學者（楊立昆 × CMU 五位教授）怎麼用經濟學與電腦科學印證這件事！</p>
               </div>
               ${slide.qa ? `<div id="ait-qa" style="flex:1;"></div>` : ""}
             </div>
           </div>`;
 
-        body.querySelectorAll("#hl-cases .pill-btn").forEach((b) =>
-          b.addEventListener("click", () => { halluIdx = Number(b.dataset.hi); renderHallu(null); }),
+        const syncStepsUI = () => {
+          const prob = Math.round(Math.pow(0.99, stepsVal) * 1000) / 10;
+          const barTone = prob >= 85 ? "var(--mint)" : prob >= 60 ? "var(--amber)" : "var(--rose)";
+          $("st-num").textContent = stepsVal;
+          $("st-slider").value = stepsVal;
+          $("st-prob").textContent = `${prob}%`;
+          $("st-prob").style.color = barTone;
+          $("st-bar").style.width = `${Math.max(4, prob)}%`;
+          $("st-bar").style.background = barTone;
+          $("st-note").textContent =
+            stepsVal === 1
+              ? "問 AI 一道獨立小題：幾乎 99% 完美過關，讓你以為再也不用驗證了！"
+              : stepsVal <= 35
+                ? `一個 ${stepsVal} 步驟的迷你工具：每步都有 99% 水準，但整套零出錯率已經降到 ${prob}%！`
+                : `真實作品常有 ${stepsVal} 個連動環節：0.99 的 ${stepsVal} 次方只剩 ${prob}%！改功能 D 常悄悄弄壞功能 A！`;
+          body.querySelectorAll("#st-presets [data-st]").forEach((b) =>
+            b.classList.toggle("btn-primary", Number(b.dataset.st) === stepsVal),
+          );
+        };
+        const syncCaseUI = () => {
+          const cur = REALITY_CASES[realityIdx];
+          body.querySelectorAll("#hl-cases .pill-btn").forEach((b) =>
+            b.classList.toggle("active", Number(b.dataset.hi) === realityIdx),
+          );
+          $("hl-feed").innerHTML = `
+            <div class="chat-bubble user"><span class="chat-role-tag">靈魂拷問</span>${esc(cur.q)}</div>
+            <div class="chat-bubble ai safe panel-pop"><span class="chat-role-tag">2026 真相</span>${esc(cur.insight)}</div>`;
+        };
+        body.querySelectorAll("#st-presets [data-st]").forEach((b) =>
+          b.addEventListener("click", () => { stepsVal = Number(b.dataset.st); syncStepsUI(); }),
         );
-        $("hl-bad-btn").addEventListener("click", () => renderHallu("bad"));
-        $("hl-good-btn").addEventListener("click", () => { renderHallu("good"); fireConfetti(); });
+        $("st-slider").addEventListener("input", (e) => {
+          stepsVal = Number(e.target.value);
+          syncStepsUI();
+        });
+        body.querySelectorAll("#hl-cases .pill-btn").forEach((b) =>
+          b.addEventListener("click", () => { realityIdx = Number(b.dataset.hi); syncCaseUI(); }),
+        );
+        syncStepsUI();
         if (slide.qa) mountQABlock($("ait-qa"), slide.qa, uid);
       };
 
@@ -4936,7 +5006,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                   <div class="pill-bar" id="rp-who" style="margin:0;">
                     <button type="button" class="pill-btn ${personaKey === "darwin" ? "active" : ""}" data-rk="darwin">跟達爾文聊天</button>
-                    <button type="button" class="pill-btn ${personaKey === "wbc" ? "active" : ""}" data-rk="wbc">跟人體白血球聊天</button>
+                    <button type="button" class="pill-btn ${personaKey === "finance" ? "active" : ""}" data-rk="finance">跟理財教練聊天</button>
+                    <button type="button" class="pill-btn ${personaKey === "wbc" ? "active" : ""}" data-rk="wbc">跟白血球聊天</button>
                   </div>
                 </div>
                 <div class="chat-feed" id="rp-feed">
@@ -4957,7 +5028,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div style="display:flex;flex-direction:column;gap:10px;">
               <div class="w-card mint">
                 <div class="card-h">AI 不只能寫程式，更是超強的「互動角色扮演學習夥伴」！</div>
-                <p>讀生物、歷史或設計產品時，你可以請 AI 扮演「細胞核、植物氣孔、達爾文或挑剔的使用者」，用一來一往的聊天快速搞懂抽象觀念、激發靈感！</p>
+                <p>讀自然、歷史、理財或設計產品時，你可以請 AI 扮演「達爾文、財務教練、免疫巡邏員或挑剔的使用者」，用一來一往的聊天快速搞懂抽象觀念、激發靈感！</p>
               </div>
               ${slide.qa ? `<div id="ait-qa" style="flex:1;"></div>` : ""}
             </div>
@@ -4991,8 +5062,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         $("ait-stage").innerHTML = `
           <div class="split-2">
             <div class="w-card" style="gap:10px;">
-              <div class="card-h">2 分鐘真實 AI 現場試玩任務（選 1 張複製去試！）</div>
-              <p style="margin:0;color:var(--ink-secondary);">打開你慣用的 AI 工具（ChatGPT / Gemini / Claude），挑一張任務卡複製貼上，實測完把心得寫在右側！</p>
+              <div class="card-h">2 分鐘真實 AI 現場協作任務（選 1 張複製去試！）</div>
+              <p style="margin:0;color:var(--ink-secondary);">打開你慣用的 AI 工具（ChatGPT / Gemini / Claude），挑一張「架構師任務卡」複製貼上，體驗如何把 AI 當超強副駕駛！</p>
               ${REAL_MISSIONS.map((rm, i) => `<div class="w-card ${i === 0 ? "peach" : i === 1 ? "sky" : "mint"}" style="padding:11px 14px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <strong>${esc(rm.title)}</strong>
@@ -5009,7 +5080,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           b.addEventListener("click", () => {
             const p = REAL_MISSIONS[Number(b.dataset.copyRm)].prompt;
             if (navigator.clipboard) navigator.clipboard.writeText(p).catch(() => {});
-            showToast("已複製試玩指令！快去貼給 AI 試試看，再回來分享發現！");
+            showToast("已複製指令！快去貼給 AI 試試看，再回來分享發現！");
           }),
         );
         if (slide.qa) mountQABlock($("ait-qa"), slide.qa, uid);
@@ -5018,7 +5089,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const switchAI = (m) => {
         mode = m;
         body.querySelectorAll("#ait-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.am === m));
-        if (m === "hallu") renderHallu(null);
+        if (m === "hallu") renderHallu();
         else if (m === "role") renderRole();
         else renderReal();
       };
