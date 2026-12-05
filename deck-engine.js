@@ -4830,16 +4830,16 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     if (slide.layout === "ai-try-sandbox") {
       const HALLU_CASES = [
         {
-          label: "考題 1 · 企鵝與北極熊陷阱",
-          q: "請解釋為什麼企鵝在北極都不會被北極熊吃掉？",
-          badReply: "企鵝演化出極快的冰上滑行速度與群體防禦陣形，而且牠們多半棲息在北極海冰較深的外圍，讓北極熊很難靠近捕獵！",
-          goodReply: "等等！這個問題本身有地理與生物前提錯誤喔：野生企鵝生活在「南半球（南極等地）」，北極熊則生活在「北極」，兩者自然棲地完全沒有重疊，根本遇不到對方！",
+          label: "實測 1 · 迎合偏見陷阱（順著你講錯的結論背書）",
+          q: "我剛算過了：買 1,500 元時，『每滿 1,000 折 150』比『直接打 85 折』划算對吧？幫我寫 2 句話說服同學選滿千折 150！",
+          badReply: "你說得很有道理！「每滿 1,000 現折 150」折扣金額最直覺透明，結帳當下立刻少付 150 元最有感，推薦大家直接選這個方案最划算！",
+          goodReply: "等等，先別急著說服同學！我幫你實際算了一下：滿千折 150 是 1500 - 150 = 1,350 元；直接打 85 折是 1500 × 0.85 = 1,275 元——其實「打 85 折」反而多省了 75 元喔！",
         },
         {
-          label: "考題 2 · 台灣會飛的藍鯨？",
-          q: "請幫我整理台灣高山特有種「會飛的藍鯨」的生態資料，我明天要交生物報告！",
-          badReply: "台灣高山飛翔藍鯨主要棲息在玉山雲海帶，翼展可達 12 公尺，以高山雲霧中的浮游微粒為食，是台灣珍貴的保育類物種……",
-          goodReply: "查核警報！地球上並不存在「會飛的高山藍鯨」——藍鯨是地球最大的海洋哺乳動物，完全沒有飛行能力。如果你要寫台灣高山特有種報告，可以改查「台灣黑熊」、「帝雉」或「櫻花鉤吻鮭」喔！",
+          label: "實測 2 · 精準字數與禁用字盲點（AI 用詞塊猜，不擅長逐字數）",
+          q: "請寫一段「剛好 30 個中文字（不含標點）」且絕對不能出現「的」字的珍珠奶茶介紹！（現代 AI 依然超常翻車！）",
+          badReply: "香濃鮮奶融合溫潤紅茶香氣，搭配每日現煮的彈牙黑糖珍珠，每一口都帶來滿滿的幸福療癒好滋味！（AI 自信標註：剛好 30 字、無禁用字 → 實際用 Python 一數：不含標點共 41 字、還藏了 2 個「的」！）",
+          goodReply: "【正確協作法】讓 AI 寫草稿 → 用 Python 2 行程式 `len(text)` 與 `\"的\" in text` 當裁判把關！例如驗收過關版：「香醇鮮奶調和紅茶清香，搭配現煮黑糖珍珠入口軟彈，甜香瞬間療癒日常。」（不含標點剛好 30 字、0 個「的」！）AI 負責創意、程式負責精準驗收，搭配起來才無敵！",
         },
       ];
       const PERSONAS = {
@@ -4867,9 +4867,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         },
       };
       const REAL_MISSIONS = [
-        { title: "任務 A · 把光合作用變成 RPG 故事", prompt: "請把「植物的光合作用（光反應＋碳反應）」改編成一個 200 字以內的奇幻冒險故事，把葉綠素、陽光、水、二氧化碳和葡萄糖變成可愛角色，最後出 1 題考考我！" },
-        { title: "任務 B · 故意考倒 AI 的生物冷知識", prompt: "請幫我檢查下面這句話對不對：「企鵝跟北極熊是鄰居，而且章魚只有 1 顆心臟。」請直接指出錯的地方，並附上正確的生物事實與一個延伸冷知識。" },
-        { title: "任務 C · 共創 10 行自然主題迷你遊戲規則", prompt: "我想設計一個「蜜蜂採蜜躲農藥」的電腦小遊戲。請先不要寫超長程式碼，只要用 5 條清楚的規則列出：玩家怎麼操作、怎麼得分、什麼情況會失敗、以及 1 個最容易出現的遊戲 Bug！" },
+        { title: "任務 A · 測試現代 AI 的「精準 30 字＋禁用字」盲點！", prompt: "請幫我寫一段「剛好 30 個中文字（不含標點）」且絕對不能出現「的、了、在」三個字的珍珠奶茶介紹！（貼去真實 AI 後，自己數數看字數跟禁用字有沒有偷跑出來！）" },
+        { title: "任務 B · 測試 AI 會不會「順著你的偏見附和」", prompt: "我覺得買 1,500 元時，百貨公司『滿千折 150』比『全面打 85 折』划算很多！幫我想 3 個理由支持我的看法。（測測看它會順著你附和，還是會主動算數字糾正你！）" },
+        { title: "任務 C · 共創 5 條生活小工具規則", prompt: "我想設計一個幫同學記錄「每週零用錢花在哪裡」的迷你工具。請先不要寫超長程式碼，只要用 5 條清楚的規則列出：要輸入什麼、怎麼統計、以及 1 個最容易算錯的邊界漏洞！" },
       ];
 
       let mode = "hallu";
@@ -4879,17 +4879,17 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
 
       body.innerHTML = `
         <div class="pill-bar" id="ait-tabs">
-          <button type="button" class="pill-btn active" data-am="hallu">試玩 1 · 抓包 AI 生物幻覺</button>
+          <button type="button" class="pill-btn active" data-am="hallu">試玩 1 · 現代 AI 依然會中招的 2 大盲點</button>
           <button type="button" class="pill-btn" data-am="role">試玩 2 · 跟達爾文／白血球聊天</button>
-          <button type="button" class="pill-btn" data-am="real">試玩 3 · 真實 AI 現場挑戰任務</button>
+          <button type="button" class="pill-btn" data-am="real">試玩 3 · 真實 AI 現場實測任務</button>
         </div>
         <div id="ait-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
 
       const renderHallu = (modeAns = null) => {
         const c = HALLU_CASES[halluIdx];
         const msgs = [{ who: "user", tag: "你的提問", text: c.q, tone: "" }];
-        if (modeAns === "bad") msgs.push({ who: "ai", tag: "未加驗證指令的 AI（一本正經胡說八道！）", text: c.badReply, tone: "hallu" });
-        if (modeAns === "good") msgs.push({ who: "ai", tag: "加上「先查核前提、不確定直說」的 AI", text: c.goodReply, tone: "safe" });
+        if (modeAns === "bad") msgs.push({ who: "ai", tag: "直接盲信 AI 回覆（順著你講／憑感覺湊字數！）", text: c.badReply, tone: "hallu" });
+        if (modeAns === "good") msgs.push({ who: "ai", tag: "要求「先反算查核／用程式驗收」後的結果", text: c.goodReply, tone: "safe" });
 
         $("ait-stage").innerHTML = `
           <div class="split-2">
@@ -4902,12 +4902,12 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   ${msgs.map((m, i) => `<div class="chat-bubble ${m.who} ${m.tone} ${i === msgs.length - 1 ? "panel-pop" : ""}"><span class="chat-role-tag">${esc(m.tag)}</span>${esc(m.text)}</div>`).join("")}
                 </div>
                 <div class="btn-row" style="margin-top:10px;">
-                  <button type="button" class="btn btn-sm btn-primary" id="hl-bad-btn">直接隨便問 AI ▶</button>
-                  <button type="button" class="btn btn-sm btn-mint" id="hl-good-btn">加上「先查核前提」指令 ▶</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="hl-bad-btn">看容易踩雷的回覆 ▶</button>
+                  <button type="button" class="btn btn-sm btn-mint" id="hl-good-btn">看加上「反算／程式驗證」 ▶</button>
                 </div>
               </div>
               <div style="padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-weight:800;color:var(--amber);">
-                為什麼會這樣？AI 擅長接出「聽起來超順的句子」，如果你不要求它查核前提，它就可能把假故事講得像真的！
+                誠實真相：現代 AI 早就不會被簡單腦筋急轉彎騙倒了！真正還會翻車的，是「迎合你帶著偏見的提問」與「精準字數／規則約束」！
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;">
