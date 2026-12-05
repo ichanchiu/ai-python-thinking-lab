@@ -4373,15 +4373,15 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     if (slide.layout === "icebreaker-chat") {
       const VIBES = [
         { k: "curious", label: "好奇想亂玩看看", reply: "太棒了！最強的創造者都是從「按按看這個按鈕會怎樣？」開始的——今天你可以盡情拆解、亂改數字、把作品玩出自己的風格！" },
-        { k: "bio", label: "喜歡生物與自然現象", reply: "超搭的！等一下我們就會直接玩「DNA 鹼基配對突變機」、「大腸桿菌培養皿分裂」和「AI 顯微鏡」，看看大自然早就發明了哪些演算法！" },
-        { k: "ai", label: "想看 AI 到底能做到什麼", reply: "今天會直接帶你現場出考題「抓包 AI 生物幻覺」、跟達爾文／白血球聊天，還會學會怎麼用 4 條規格讓 AI 聽懂你的點子！" },
-        { k: "chill", label: "有一點緊張但想試試看", reply: "完全沒壓力！這堂課不用背語法，我們從聊天、聽音樂、看圖畫、在紙上塗鴉開始，一步步慢慢玩就自然上手！" },
+        { k: "life", label: "想做解決生活小事的工具", reply: "超棒的方向！從算手搖飲找零、理財複利、到整理日常行程，生活裡隨處都是最實用的靈感來源！" },
+        { k: "ai", label: "想看 AI 到底能做到什麼", reply: "今天會直接帶你現場測試 AI、抓出它看似流暢卻藏在細節裡的盲點，還要學會怎麼精準驗證與駕馭 AI！" },
+        { k: "chill", label: "有一點緊張但想試試看", reply: "完全沒壓力！這堂課不用背語法，我們從聊天、聽音樂、玩視覺、在紙上塗鴉開始，一步步慢慢玩就自然上手！" },
       ];
       const TOPICS = [
         {
-          tag: "生物超能力",
-          title: "借用一種生物超能力，做成數位工具！",
-          q: "變色龍會變色、海豚有聲納、章魚能同時做 8 件事、蜜蜂用跳舞報路……如果你能挑一種生物超能力做成 App 或小工具，你想做什麼？",
+          tag: "超能力靈感",
+          title: "借一個超能力，做成數位小工具！",
+          q: "不管來自科幻電影還是大自然（例如瞬間翻譯、變色隱身、蜜蜂導航、超強記憶力）……如果你能把一種超能力做成手機小工具，你想拿來做什麼？",
           spark: "聊聊引導：先別管怎麼寫出來，說說「誰會用它？它最酷的一個畫面是什麼？」",
         },
         {
@@ -5056,16 +5056,14 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div class="console-box" id="bee-log" style="margin-top:0;">調整上方「方向」與「距離」，按「讓蜜蜂跳一次 8 字舞 ▶」，看看蜂巢同伴怎麼秒懂座標！</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <div class="w-card peach" style="padding:18px 20px;">
+            ${slide.image ? `<div class="photo-card"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:155px;" /></div>` : ""}
+            <div class="w-card peach" style="padding:16px 20px;">
               <div class="card-h">不用 Google Maps，蜜蜂怎麼告訴同伴「哪裡有超甜花叢」？</div>
-              <p>想像你在巷口發現一家隱藏版超好喝手搖飲，但手機沒電不能傳定位，你怎麼帶路？</p>
-              <p style="margin-top:8px;">蜜蜂發明了超聰明的<strong>「8 字舞」</strong>：只要傳出<strong>兩個數字</strong>——<br />
-              1. <strong>跳舞傾斜的角度</strong> ＝ 往哪個方向飛<br />
-              2. <strong>屁股搖擺的時間</strong> ＝ 要飛多遠（每多搖 1 秒大約多飛 100 公尺！）</p>
+              <p>想像你在巷口發現一家超好喝的隱藏版手搖飲，但不能傳定位，你怎麼帶路？</p>
+              <p style="margin-top:6px;">蜜蜂靠<strong>「8 字舞」</strong>只傳<strong>兩個數字</strong>——<strong>跳舞傾斜角度（方向）</strong> ＋ <strong>搖擺幾秒（距離）</strong>，整窩同伴就立刻飛到同一片花叢！</p>
             </div>
-            <div class="w-card violet" style="padding:16px 20px;">
-              <div class="card-h">這跟電腦與 AI 有什麼關係？</div>
-              <p>大自然早就學會<strong>「把模糊的感覺，變成清楚的數字規則」</strong>！只要把方向與距離寫成兩個變數，同伴（或電腦）就能 100% 精準抵達目標。</p>
+            <div class="w-card violet" style="padding:14px 18px;">
+              <div class="card-h">把模糊的感覺，變成清楚的數字規則！</div>
               ${renderCodeStatic(`direction = 45    # 角度：方向\ndistance  = 150   # 公尺：距離\nprint("出發！往", direction, "度飛", distance, "公尺")`)}
             </div>
           </div>
@@ -5080,94 +5078,163 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         ctx.clearRect(0, 0, w, h);
 
-        const bg = ctx.createLinearGradient(0, 0, w, h);
-        bg.addColorStop(0, "#fffdf7");
-        bg.addColorStop(1, "#ecfdf5");
+        // Warm sunlit meadow gradient + botanical concentric distance rings
+        const bg = ctx.createRadialGradient(w * 0.25, h * 0.2, 16, w * 0.5, h * 0.55, w * 0.85);
+        bg.addColorStop(0, "#fffdf4");
+        bg.addColorStop(0.55, "#f7fbf4");
+        bg.addColorStop(1, "#e8f7ee");
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        const cx = w * 0.28, cy = h * 0.54;
+        const cx = w * 0.28, cy = h * 0.55;
+        for (const rRing of [54, 108, 162]) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, rRing, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(180, 145, 118, 0.16)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // Warm golden sun reference at top-center of compass
+        ctx.beginPath();
+        ctx.arc(cx, 20, 11, 0, Math.PI * 2);
+        ctx.fillStyle = "#fde68a";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, 20, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fill();
+
         const rad = ((angleDeg - 90) * Math.PI) / 180;
         const rPx = 56 + ((distM - 50) / 250) * Math.min(w * 0.44, 175);
-        const fx = Math.min(w - 36, Math.max(36, cx + Math.cos(rad) * rPx));
-        const fy = Math.min(h - 32, Math.max(32, cy + Math.sin(rad) * rPx));
+        const fx = Math.min(w - 44, Math.max(44, cx + Math.cos(rad) * rPx));
+        const fy = Math.min(h - 38, Math.max(38, cy + Math.sin(rad) * rPx));
 
-        // Dashed heading line
+        // Soft glowing navigation vector
         ctx.save();
-        ctx.setLineDash([6, 6]);
-        ctx.strokeStyle = "rgba(244,93,72,0.32)";
-        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = "rgba(244,93,72,0.42)";
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(fx, fy);
         ctx.stroke();
         ctx.restore();
 
-        // Hive
-        ctx.beginPath();
-        ctx.arc(cx, cy, 30, 0, Math.PI * 2);
-        ctx.fillStyle = "#fef3c7";
-        ctx.strokeStyle = "#d97706";
-        ctx.lineWidth = 2.6;
-        ctx.fill();
-        ctx.stroke();
+        // Sculpted 7-cell Golden Honeycomb Hive
+        const drawHex = (hx, hy, hr, fill, stroke) => {
+          ctx.beginPath();
+          for (let s = 0; s < 6; s++) {
+            const a = (Math.PI / 3) * s - Math.PI / 6;
+            const px = hx + Math.cos(a) * hr, py = hy + Math.sin(a) * hr;
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill; ctx.fill();
+          ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke();
+        };
+        const hR = 13;
+        const hexOffsets = [[0, 0], [0, -22], [19, -11], [19, 11], [0, 22], [-19, 11], [-19, -11]];
+        hexOffsets.forEach(([ox, oy], idx) => {
+          drawHex(cx + ox, cy + oy, hR, idx === 0 ? "#fcd34d" : "#fef3c7", "#d97706");
+        });
         ctx.fillStyle = "#92400e";
-        ctx.font = "900 12.5px 'Noto Sans TC', sans-serif";
+        ctx.font = "900 11.5px 'Noto Sans TC', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("蜂巢", cx, cy + 5);
+        ctx.fillText("蜂巢", cx, cy + 4);
 
-        // Flower cluster
-        const petalCols = ["#fb7185", "#f472b6", "#fbbf24", "#c084fc", "#fb7185"];
-        for (let k = 0; k < 5; k++) {
-          const a = (k * Math.PI * 2) / 5;
+        // Lush Botanical Wildflower Bouquet
+        const drawBlossom = (bx, by, sc, petCol, midCol) => {
+          // Sage leaves behind flower
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.fillStyle = "#6ee7b7";
+          ctx.beginPath(); ctx.ellipse(-10 * sc, 9 * sc, 9 * sc, 4 * sc, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(10 * sc, 9 * sc, 9 * sc, 4 * sc, 0.5, 0, Math.PI * 2); ctx.fill();
+          for (let k = 0; k < 6; k++) {
+            const a = (k * Math.PI * 2) / 6;
+            ctx.beginPath();
+            ctx.ellipse(Math.cos(a) * 9 * sc, Math.sin(a) * 9 * sc, 6.2 * sc, 4.4 * sc, a, 0, Math.PI * 2);
+            ctx.fillStyle = petCol;
+            ctx.fill();
+          }
           ctx.beginPath();
-          ctx.arc(fx + Math.cos(a) * 10, fy + Math.sin(a) * 10, 6.5, 0, Math.PI * 2);
-          ctx.fillStyle = petalCols[k];
+          ctx.arc(0, 0, 5.2 * sc, 0, Math.PI * 2);
+          ctx.fillStyle = midCol;
           ctx.fill();
-        }
-        ctx.beginPath();
-        ctx.arc(fx, fy, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#fef08a";
-        ctx.fill();
+          ctx.restore();
+        };
+        drawBlossom(fx - 13, fy + 6, 0.78, "#c4b5fd", "#fde047");
+        drawBlossom(fx + 14, fy + 5, 0.82, "#fdba74", "#fef08a");
+        drawBlossom(fx, fy - 4, 1.05, "#fb7185", "#fef08a");
         ctx.fillStyle = "#be123c";
-        ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
-        ctx.fillText(`花叢 (${distM}m)`, fx, fy + 26);
+        ctx.font = "800 12px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`花叢 (${distM}m)`, fx, fy + 30);
 
-        // Animated scout bee figure-8 (phase 0..0.55) then teammate bees flying out (0.55..1.0)
-        const drawBee = (bx, by, scale) => {
-          ctx.beginPath();
-          ctx.ellipse(bx, by, 9 * scale, 6 * scale, rad, 0, Math.PI * 2);
-          ctx.fillStyle = "#f59e0b";
-          ctx.strokeStyle = "#221f33";
-          ctx.lineWidth = 1.8;
-          ctx.fill();
-          ctx.stroke();
+        // Detailed Striped Honeybee with Translucent Wings & Antennae
+        const drawBee = (bx, by, heading, scale) => {
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(heading);
+          ctx.scale(scale, scale);
+          // Translucent shimmering wings
+          ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.9)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.ellipse(-1, -8, 7.5, 4.2, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(-1, 8, 7.5, 4.2, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Golden fuzzy body
+          ctx.beginPath(); ctx.ellipse(0, 0, 10, 6.5, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#fbbf24"; ctx.fill();
+          ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.4; ctx.stroke();
+          // Cute dark stripes
+          ctx.strokeStyle = "#451a03"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-3, -5.5); ctx.lineTo(-3, 5.5); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(2, -6); ctx.lineTo(2, 6); ctx.stroke();
+          // Antennae
+          ctx.strokeStyle = "#451a03"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(9, -2); ctx.quadraticCurveTo(13, -6, 15, -5); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(9, 2); ctx.quadraticCurveTo(13, 6, 15, 5); ctx.stroke();
+          ctx.restore();
         };
 
+        // Golden Figure-8 Pollen Ribbon Trail while dancing
         if (phase >= 0 && phase <= 0.55) {
-          const t = (phase / 0.55) * Math.PI * 2;
-          const lx = Math.sin(t) * 20;
-          const ly = Math.sin(t * 2) * 10;
+          const maxT = (phase / 0.55) * Math.PI * 2;
+          ctx.beginPath();
+          for (let s = 0; s <= 40; s++) {
+            const st = (s / 40) * maxT;
+            const lx = Math.sin(st) * 24, ly = Math.sin(st * 2) * 12;
+            const rx = lx * Math.cos(rad) - ly * Math.sin(rad);
+            const ry = lx * Math.sin(rad) + ly * Math.cos(rad);
+            if (s === 0) ctx.moveTo(cx + rx, cy + ry); else ctx.lineTo(cx + rx, cy + ry);
+          }
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.72)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          const lx = Math.sin(maxT) * 24, ly = Math.sin(maxT * 2) * 12;
           const rx = lx * Math.cos(rad) - ly * Math.sin(rad);
           const ry = lx * Math.sin(rad) + ly * Math.cos(rad);
-          drawBee(cx + rx, cy + ry, 1.15);
+          drawBee(cx + rx, cy + ry, rad, 1.15);
         } else if (phase > 0.55) {
           const u = Math.min(1, (phase - 0.55) / 0.45);
           const ease = 1 - Math.pow(1 - u, 3);
           for (let b = -1; b <= 1; b++) {
-            const off = b * 12 * (1 - ease * 0.6);
+            const off = b * 15 * (1 - ease * 0.55);
             const bx = cx + (fx - cx) * ease - Math.sin(rad) * off;
             const by = cy + (fy - cy) * ease + Math.cos(rad) * off;
-            drawBee(bx, by, 1);
+            drawBee(bx, by, rad, 1.0);
           }
         } else {
-          drawBee(cx + 16, cy - 16, 1);
+          drawBee(cx + 24, cy - 22, rad, 1.05);
         }
 
         ctx.fillStyle = "#5d536b";
         ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(`8 字舞編碼：角度 ${angleDeg}° ｜ 搖擺 ${(distM / 100).toFixed(1)} 秒`, 12, 22);
+        ctx.fillText(`8 字舞編碼：方向 ${angleDeg}° ｜ 搖擺 ${(distM / 100).toFixed(1)} 秒`, 12, 22);
       };
 
       const runDance = () => {
@@ -5602,11 +5669,142 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       });
       return;
     }
+
+    // 50. AI VERIFICATION WORKSHOP: WHY VERIFY A 99%-ACCURATE AI & HOW TO DO IT IN 4 STEPS!
+    if (slide.layout === "ai-verify-lab") {
+      let fixed = false;
+      const testStates = [null, null, null, null]; // null | "pass" | "fail"
+      const TESTS = [
+        {
+          step: "第 1 招 · 黃金小測資對帳",
+          btn: "1. 丟手算標準題 (1000 元 / 2 人)",
+          run: () => ({
+            ok: true,
+            msg: "[PASS] 輸出：每人 500 元（完全正確！這也是為什麼我們最容易放下戒心，以為 AI 寫對了！）",
+          }),
+        },
+        {
+          step: "第 2 招 · 守恆反算驗算",
+          btn: "2. 丟除不盡測試 (1000 元 / 3 人)",
+          run: (isFix) =>
+            isFix
+              ? { ok: true, msg: "[PASS] 輸出：每人 333 元、零頭 1 元 → 守恆反算 333×3 + 1 == 1000（一毛不差！）" }
+              : { ok: false, msg: "[抓包！規格與帳目漏洞] AI 程式跑得很順零紅字，印出「每人 333 元」——但反算 333 × 3 = 999 元，憑空蒸發 1 元！" },
+        },
+        {
+          step: "第 3 招 · 邊界極端球測試",
+          btn: "3. 丟極端輸入 (0 人或負數金額)",
+          run: (isFix) =>
+            isFix
+              ? { ok: true, msg: "[PASS] 守門員防呆攔截成功！友善提示「人數與金額必須大於 0」，系統穩穩不當機！" }
+              : { ok: false, msg: "[抓包！邊界崩潰] 輸入 0 人直接 ZeroDivisionError 當機；輸入 -600 元竟然算成每人發 -200 元！" },
+        },
+        {
+          step: "第 4 招 · 寫下 assert 自動驗收鎖",
+          btn: "4. 跑一次 assert 自動驗收全檢",
+          run: (isFix) =>
+            isFix
+              ? { ok: true, msg: "[4/4 全數綠燈！] 以後不管再請 AI 改幾次排版或功能，按一下 assert 就能 0.01 秒自動把關不改壞！" }
+              : { ok: false, msg: "[assert 紅燈攔截！] AssertionError：333 * 3 != 1000！不用自己當人肉編譯器，自動測試一秒抓出沉默錯帳！" },
+        },
+      ];
+
+      const CODE_BUGGY = `# 現代 AI 常見回覆：語法 100% 正確、跑起來超順，卻藏著規格與邊界漏洞！
+def split_bill(total, people):
+    per_person = total // people
+    return f"每人應付 {per_person} 元"`;
+
+      const CODE_FIXED = `# 經過「4 招驗證」補強後的可靠版本（含防呆 ＋ 零頭 ＋ 自動驗收！）
+def split_bill(total, people):
+    if total <= 0 or people <= 0:
+        return "ERROR: 金額與人數必須大於 0"
+    per_person = total // people
+    rem = total % people
+    assert per_person * people + rem == total   # 守恆自動驗收鎖！
+    return f"每人 {per_person} 元（零頭 {rem} 元）"`;
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="role-chip ${fixed ? "handout" : "student"}" id="av-mode-chip">目前受測：AI 剛寫完的「零語法錯誤」初版</span>
+                <button type="button" class="btn btn-sm btn-mint" id="av-fix-btn">套用驗證補強版再重測 ▶</button>
+              </div>
+              <div id="av-code-box"></div>
+              <div style="margin-top:10px;font-weight:800;color:var(--muted);">依序點這 4 顆驗證測試球，親眼看「沒報錯的 AI」怎麼被抓包：</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;" id="av-btns"></div>
+            </div>
+            <div class="console-box" id="av-log" style="margin-top:0;">先按「1. 丟手算標準題」→ 再按「2. 丟除不盡測試」，體會為什麼 99% 正確還是需要驗證！</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card peach" style="padding:15px 18px;">
+              <div class="card-h">如果 AI 已經很少給錯答案，我還需要驗證嗎？</div>
+              <p><strong>要！而且越常對，越容易中招：</strong><br />
+              1. <strong>不是「語法錯」，而是「它猜的規則跟你想要的不一樣」</strong>（例：滿千折百含不含 1000？零頭誰出？程式完全不報錯，卻悄悄算錯錢！）。<br />
+              2. <strong>99% 準確率陷阱</strong>：就像自動駕駛 99 次都很穩，人類一旦放空，剩下那 1% 的邊界出事代價最大。<br />
+              3. <strong>交出去的結果是由你負責</strong>，AI 不會替你賠錢或背書。</p>
+            </div>
+            <div class="w-card violet" style="padding:15px 18px;">
+              <div class="card-h">具體怎麼驗？（不用逐行死盯！實戰 4 招）</div>
+              <p style="margin:0;">
+                <strong>① 黃金小測資</strong>：先丟 1 筆你手算就知道答案的小例子對帳。<br />
+                <strong>② 守恆／反算檢查</strong>：只驗結果合不合理（每人×人數＋零頭 == 總額？）；文字題則請第二個 AI 扮演反方挑毛病、要求查來源。<br />
+                <strong>③ 丟 3 顆邊界球</strong>：剛好達標、歸零、負數或打錯字。<br />
+                <strong>④ 自動驗收鎖</strong>：把規則寫成 <code>assert</code>，讓電腦 0.01 秒幫你把關！
+              </p>
+            </div>
+            ${slide.qa ? `<div id="av-qa" style="flex:1;"></div>` : ""}
+          </div>
+        </div>`;
+
+      const drawAV = () => {
+        $("av-mode-chip").className = `role-chip ${fixed ? "handout" : "student"}`;
+        $("av-mode-chip").textContent = fixed ? "目前受測：加上防呆與守恆鎖的補強版" : "目前受測：AI 剛寫完的「零語法錯誤」初版";
+        $("av-fix-btn").textContent = fixed ? "切回 AI 初版再抓一次" : "套用驗證補強版再重測 ▶";
+        $("av-code-box").innerHTML = renderCodeStatic(fixed ? CODE_FIXED : CODE_BUGGY);
+        $("av-btns").innerHTML = TESTS.map((t, i) => {
+          const st = testStates[i];
+          const cls = st === "pass" ? "btn-mint" : st === "fail" ? "btn-primary" : "";
+          const badge = st === "pass" ? " [PASS]" : st === "fail" ? " [抓包!]" : "";
+          return `<button type="button" class="btn btn-sm ${cls}" data-avi="${i}" style="justify-content:flex-start;text-align:left;">${esc(t.btn)}${badge}</button>`;
+        }).join("");
+        $("av-btns").querySelectorAll("[data-avi]").forEach((b) =>
+          b.addEventListener("click", () => {
+            const idx = Number(b.dataset.avi);
+            const res = TESTS[idx].run(fixed);
+            testStates[idx] = res.ok ? "pass" : "fail";
+            drawAV();
+            const con = $("av-log");
+            con.classList.toggle("has-error", !res.ok);
+            con.textContent = `${TESTS[idx].step}：\n${res.msg}`;
+            con.classList.remove("panel-pop", "anim-shake-err");
+            void con.offsetWidth;
+            con.classList.add(res.ok ? "panel-pop" : "anim-shake-err");
+            if (fixed && testStates.every((x) => x === "pass")) fireConfetti();
+          }),
+        );
+      };
+
+      $("av-fix-btn").addEventListener("click", () => {
+        fixed = !fixed;
+        testStates.fill(null);
+        drawAV();
+        const con = $("av-log");
+        con.classList.remove("has-error");
+        con.textContent = fixed
+          ? "已切換為補強版！重新點擊上方 4 顆驗證球，看看是不是 4 關全數綠燈 PASS！"
+          : "已切回 AI 初版！試試點 2、3、4 顆球把沉默漏洞抓出來！";
+      });
+      drawAV();
+      if (slide.qa) mountQABlock($("av-qa"), slide.qa, uid);
+      return;
+    }
   }
 
   // ===== Navigation & Progress Tracking =====
   function slideCategory(s) {
-    if (["fill-lab", "icebreaker-chat", "ai-try-sandbox", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
+    if (["fill-lab", "icebreaker-chat", "ai-try-sandbox", "ai-verify-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
     if (["music-synth", "magic-studio", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
     return "concept";
