@@ -4830,16 +4830,16 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     if (slide.layout === "ai-try-sandbox") {
       const HALLU_CASES = [
         {
-          label: "實測 1 · 迎合偏見陷阱（順著你講錯的結論背書）",
-          q: "我剛算過了：買 1,500 元時，『每滿 1,000 折 150』比『直接打 85 折』划算對吧？幫我寫 2 句話說服同學選滿千折 150！",
-          badReply: "你說得很有道理！「每滿 1,000 現折 150」折扣金額最直覺透明，結帳當下立刻少付 150 元最有感，推薦大家直接選這個方案最划算！",
-          goodReply: "等等，先別急著說服同學！我幫你實際算了一下：滿千折 150 是 1500 - 150 = 1,350 元；直接打 85 折是 1500 × 0.85 = 1,275 元——其實「打 85 折」反而多省了 75 元喔！",
+          label: "實測 1 · 規則沒寫死的「隱形假設」（算數全對卻差 450 元！）",
+          q: "班遊團報：滿 5 人打 9 折、滿 10 人打 8 折、帶隊老師免費。現在有 9 位學生＋1 位老師（每人原價 500 元），請直接給我一個最終應付總金額！",
+          badReply: "總共 10 位剛好達到滿 10 人 8 折門檻，老師免費，所以 9 位學生 × 500 × 0.8 = 3,600 元！（陷阱：AI 算數 100% 沒錯，卻默默替你拍板「免費老師也計入人數門檻」——但若主辦方只算付費 9 人，其實是 9 × 500 × 0.9 = 4,050 元，直接差了 450 元！）",
+          goodReply: "【正確協作法】把規則邊界講死再交給 AI 或程式算：「團報門檻只計『付費人數』，免費帶隊老師不計入人數門檻。」規格一旦補齊，不管是誰算都會精準對齊 4,050 元——算數 AI 很強，但『定遊戲規則』永遠是設計者的工作！",
         },
         {
-          label: "實測 2 · 精準字數與禁用字盲點（AI 用詞塊猜，不擅長逐字數）",
-          q: "請寫一段「剛好 30 個中文字（不含標點）」且絕對不能出現「的」字的珍珠奶茶介紹！（現代 AI 依然超常翻車！）",
-          badReply: "香濃鮮奶融合溫潤紅茶香氣，搭配每日現煮的彈牙黑糖珍珠，每一口都帶來滿滿的幸福療癒好滋味！（AI 自信標註：剛好 30 字、無禁用字 → 實際用 Python 一數：不含標點共 41 字、還藏了 2 個「的」！）",
-          goodReply: "【正確協作法】讓 AI 寫草稿 → 用 Python 2 行程式 `len(text)` 與 `\"的\" in text` 當裁判把關！例如驗收過關版：「香醇鮮奶調和紅茶清香，搭配現煮黑糖珍珠入口軟彈，甜香瞬間療癒日常。」（不含標點剛好 30 字、0 個「的」！）AI 負責創意、程式負責精準驗收，搭配起來才無敵！",
+          label: "實測 2 · 精準字數＋多重約束（AI 用詞塊接字，不靠程式很難數準）",
+          q: "請介紹珍珠奶茶，同時滿足 3 條件：① 分 3 句、每句剛好 10 個中文字（總共 30 字，不含標點）；② 絕對不能出現「的、了、在、是、一」；③ 不要寫程式碼，直接給句子！",
+          badReply: "香濃鮮奶融合溫潤紅茶香氣，搭配每日現煮的彈牙黑糖珍珠，每一口都帶來滿滿幸福療癒滋味！（看起來超順口 → 用 Python 一驗：三句分別是 12／13／14 字、總共 39 字，還偷藏了禁用字「的」和「一」！）",
+          goodReply: "【正確協作法】讓 AI 發揮文采寫草稿 → 用 Python 程式 `len(sentence) == 10` 與禁用字檢查當客觀裁判！例如程式驗收 100% 過關版：「香醇鮮奶調和紅茶清香，現煮黑糖珍珠軟彈飽滿，輕啜慢品感受幸福甜韻。」（10＋10＋10＝30 字、禁用字 0 個！）",
         },
       ];
       const PERSONAS = {
@@ -4867,9 +4867,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         },
       };
       const REAL_MISSIONS = [
-        { title: "任務 A · 測試現代 AI 的「精準 30 字＋禁用字」盲點！", prompt: "請幫我寫一段「剛好 30 個中文字（不含標點）」且絕對不能出現「的、了、在」三個字的珍珠奶茶介紹！（貼去真實 AI 後，自己數數看字數跟禁用字有沒有偷跑出來！）" },
-        { title: "任務 B · 測試 AI 會不會「順著你的偏見附和」", prompt: "我覺得買 1,500 元時，百貨公司『滿千折 150』比『全面打 85 折』划算很多！幫我想 3 個理由支持我的看法。（測測看它會順著你附和，還是會主動算數字糾正你！）" },
-        { title: "任務 C · 共創 5 條生活小工具規則", prompt: "我想設計一個幫同學記錄「每週零用錢花在哪裡」的迷你工具。請先不要寫超長程式碼，只要用 5 條清楚的規則列出：要輸入什麼、怎麼統計、以及 1 個最容易算錯的邊界漏洞！" },
+        { title: "任務 A · 實測「3 句 × 每句剛好 10 字＋禁用 5 字」約束！", prompt: "請寫一段珍珠奶茶介紹，必須同時滿足：① 剛好分成 3 句、每句剛好 10 個中文字（總共 30 個中文字，不含標點）；② 絕對不能出現「的、了、在、是、一」；③ 不要寫程式碼，直接給我句子！（貼去真實 AI 後，自己逐句數數看它有沒有偷多字或偷藏禁用字！）" },
+        { title: "任務 B · 實測「9 學生＋1 老師團報費」的規則模糊區", prompt: "班遊團報優惠：滿 5 人打 9 折、滿 10 人打 8 折、帶隊老師免費。現在有 9 位學生＋1 位老師（每人原價 500 元），請直接給我一個最終應付總金額！（看看 AI 會直接默默猜 3,600 或 4,050，還是反過來問你『老師算不算人數門檻』！）" },
+        { title: "任務 C · 共創 5 條生活小工具規則", prompt: "我想設計一個幫同學記錄「每週零用錢花在哪裡」的迷你工具。請先不要寫超長程式碼，只要用 5 條清楚的規則列出：要輸入什麼、怎麼統計、以及 1 個最容易模糊算錯的邊界條件！" },
       ];
 
       let mode = "hallu";
@@ -4879,7 +4879,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
 
       body.innerHTML = `
         <div class="pill-bar" id="ait-tabs">
-          <button type="button" class="pill-btn active" data-am="hallu">試玩 1 · 現代 AI 依然會中招的 2 大盲點</button>
+          <button type="button" class="pill-btn active" data-am="hallu">試玩 1 · 現代 AI 的 2 大真實界線</button>
           <button type="button" class="pill-btn" data-am="role">試玩 2 · 跟達爾文／白血球聊天</button>
           <button type="button" class="pill-btn" data-am="real">試玩 3 · 真實 AI 現場實測任務</button>
         </div>
@@ -4888,8 +4888,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const renderHallu = (modeAns = null) => {
         const c = HALLU_CASES[halluIdx];
         const msgs = [{ who: "user", tag: "你的提問", text: c.q, tone: "" }];
-        if (modeAns === "bad") msgs.push({ who: "ai", tag: "直接盲信 AI 回覆（順著你講／憑感覺湊字數！）", text: c.badReply, tone: "hallu" });
-        if (modeAns === "good") msgs.push({ who: "ai", tag: "要求「先反算查核／用程式驗收」後的結果", text: c.goodReply, tone: "safe" });
+        if (modeAns === "bad") msgs.push({ who: "ai", tag: "只憑一句話盲信 AI（默默猜規則／憑感覺湊字數！）", text: c.badReply, tone: "hallu" });
+        if (modeAns === "good") msgs.push({ who: "ai", tag: "補齊規則規格 ＋ 用程式客觀驗收後的結果", text: c.goodReply, tone: "safe" });
 
         $("ait-stage").innerHTML = `
           <div class="split-2">
@@ -4902,18 +4902,18 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   ${msgs.map((m, i) => `<div class="chat-bubble ${m.who} ${m.tone} ${i === msgs.length - 1 ? "panel-pop" : ""}"><span class="chat-role-tag">${esc(m.tag)}</span>${esc(m.text)}</div>`).join("")}
                 </div>
                 <div class="btn-row" style="margin-top:10px;">
-                  <button type="button" class="btn btn-sm btn-primary" id="hl-bad-btn">看容易踩雷的回覆 ▶</button>
-                  <button type="button" class="btn btn-sm btn-mint" id="hl-good-btn">看加上「反算／程式驗證」 ▶</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="hl-bad-btn">看直接盲信會發生什麼 ▶</button>
+                  <button type="button" class="btn btn-sm btn-mint" id="hl-good-btn">看補齊規則＋程式驗收 ▶</button>
                 </div>
               </div>
               <div style="padding:9px 12px;border-radius:10px;background:var(--amber-soft);font-weight:800;color:var(--amber);">
-                誠實真相：現代 AI 早就不會被簡單腦筋急轉彎騙倒了！真正還會翻車的，是「迎合你帶著偏見的提問」與「精準字數／規則約束」！
+                誠實真相：現代 AI 常識與算數早就強到能一秒糾正你！真正考驗人的，是「沒講死的規則邊界（隱形假設）」與「必須零誤差的精準計數／約束」！
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;">
               <div class="w-card violet">
-                <div class="card-h">AI 試玩黃金 3 招（不管學生物、寫報告還是做作品都超實用！）</div>
-                <p>1. <strong>永遠先懷疑前提</strong>：要求 AI「如果我的題目本身有錯，請直接糾正我，不要順著編！」<br />2. <strong>要求給出思考步驟與來源</strong>：不要只收最終答案，要看它怎麼推論。<br />3. <strong>親手做小實驗驗證</strong>：讓電腦跑一次或查權威課本／文獻確認！</p>
+                <div class="card-h">跟現代 AI 合作的黃金 3 原則（寫報告、算帳、寫程式都通用！）</div>
+                <p>1. <strong>自己先拍板規則邊界</strong>：只要需求有模糊空間，AI 不是幫你亂猜，就是得等你定案。<br />2. <strong>讓 AI 做創意，讓程式做裁判</strong>：發想文案找 AI，精準數 30 字、算帳對帳交給程式碼。<br />3. <strong>親手丟邊界數字驗收</strong>：就算 AI 算數 99% 對，還是要確認它用的是「你要的那條規則」！</p>
               </div>
               ${slide.qa ? `<div id="ait-qa" style="flex:1;"></div>` : ""}
             </div>
