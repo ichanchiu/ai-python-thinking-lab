@@ -192,16 +192,27 @@ print("__DEMO_SYNTH__" + json.dumps({"bpm": BPM, "wave": WAVE, "notes": MELODY})
     return pyPromise;
   }
 
-  async function runPythonScript(code) {
+  async function runPythonScript(code, presetInputs) {
     const py = await ensurePyodide();
+    const queue = Array.isArray(presetInputs) ? presetInputs.slice() : [];
+    const jsInputFn = (promptText) => {
+      if (queue.length > 0) return String(queue.shift());
+      const ans = global.prompt(String(promptText || "請輸入資料給 Python 程式："), "");
+      return ans === null ? "" : String(ans);
+    };
     py.globals.set("__USER_CODE__", code);
+    py.globals.set("__JS_INPUT__", jsInputFn);
     const jsonOut = await py.runPythonAsync(`
 import sys, io, json, traceback
 _buf = io.StringIO()
 _old = sys.stdout
 sys.stdout = _buf
 _err = ""
-_ns = {"__name__": "__main__"}
+def _browser_input(prompt_text=""):
+    val = str(__JS_INPUT__(str(prompt_text)))
+    print(f"{prompt_text}{val}")
+    return val
+_ns = {"__name__": "__main__", "input": _browser_input}
 try:
     exec(__USER_CODE__, _ns)
 except Exception:
@@ -3770,6 +3781,19 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             </div>
           </div>
           <div style="display:flex;flex-direction:column;">
+            ${
+              Array.isArray(m.sampleInputs) && m.sampleInputs.length
+                ? `<div class="mc-input-bar">
+                    <span style="color:var(--violet);">互動 input() 輸入資料：</span>
+                    ${m.sampleInputs
+                      .map(
+                        (item, idx) => `<label style="display:inline-flex;align-items:center;gap:4px;"><span>${esc(item.label)}</span><input type="text" class="text-input mc-in-val" data-in-idx="${idx}" value="${esc(item.value)}" style="width:${item.width || 92}px;padding:4px 8px;font-size:13px;" /></label>`,
+                      )
+                      .join("")}
+                    <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer;"><input type="checkbox" id="mc-use-prompt" />改用即時彈窗輸入</label>
+                  </div>`
+                : ""
+            }
             <textarea class="code-input" id="mc-cm-ta"></textarea>
             <div class="btn-row">
               <button type="button" class="btn btn-primary" id="mc-run-btn">執行我寫的程式碼</button>
@@ -3811,7 +3835,11 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         btn.textContent = "執行中…";
         con.classList.remove("has-error");
         try {
-          const res = await runPythonScript(code);
+          const usePrompt = $("mc-use-prompt") && $("mc-use-prompt").checked;
+          const presetInputs = usePrompt
+            ? []
+            : Array.from(body.querySelectorAll(".mc-in-val")).map((el) => el.value);
+          const res = await runPythonScript(code, presetInputs);
           if (res.error) {
             con.classList.add("has-error");
             con.textContent = friendlyPyError(res.error);
@@ -5716,7 +5744,11 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         btn.disabled = true; btn.textContent = "執行中…";
         con.classList.remove("has-error");
         try {
-          const res = await runPythonScript(code);
+          const usePrompt = $("mc-use-prompt") && $("mc-use-prompt").checked;
+          const presetInputs = usePrompt
+            ? []
+            : Array.from(body.querySelectorAll(".mc-in-val")).map((el) => el.value);
+          const res = await runPythonScript(code, presetInputs);
           if (res.error) {
             con.classList.add("has-error");
             con.textContent = friendlyPyError(res.error);
@@ -7205,11 +7237,677 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
       syncATP();
       return;
     }
+
+    // 56. INTERACTIVE CODE FILL-IN-THE-BLANKS + LIVE PYODIDE RUNNER!
+    if (slide.layout === "code-fill-run") {
+      const cf = slide.codeFill;
+      if (!cf) return;
+      const saved = state.fills[cf.id] || {};
+      const savedAns = saved.answers || {};
+      const blankKeys = Object.keys(cf.blanks || {});
+
+      const renderedLines = (cf.lines || [])
+        .map((ln) => {
+          const parts = ln.split(/(\{\{[a-zA-Z0-9_]+\}\})/g);
+          return parts
+            .map((part) => {
+              const m = part.match(/^\{\{([a-zA-Z0-9_]+)\}\}$/);
+              if (!m) return esc(part);
+              const key = m[1];
+              const spec = cf.blanks[key] || {};
+              const val = savedAns[key] || "";
+              const w = spec.width || 88;
+              return `<input type="text" class="cf-blank" data-cfk="${esc(key)}" value="${esc(val)}" placeholder="${esc(spec.placeholder || "填程式碼")}" style="width:${w}px;" autocomplete="off" spellcheck="false" />`;
+            })
+            .join("");
+        })
+        .join("\n");
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card peach" style="padding:15px 18px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="card-h" style="margin:0;">${esc(cf.title || "程式碼填空實跑任務")}</div>
+                <span class="role-chip ${saved.passed ? "handout" : "student"}" id="cf-badge">${saved.passed ? "已完成填空並實跑" : `共 ${blankKeys.length} 格程式碼填空`}</span>
+              </div>
+              <p style="margin:8px 0 0;">${cf.story || ""}</p>
+            </div>
+            ${
+              Array.isArray(cf.sampleInputs) && cf.sampleInputs.length
+                ? `<div class="mc-input-bar">
+                    <span style="color:var(--violet);">互動 input() 輸入資料：</span>
+                    ${cf.sampleInputs
+                      .map(
+                        (item, idx) => `<label style="display:inline-flex;align-items:center;gap:4px;"><span>${esc(item.label)}</span><input type="text" class="text-input cf-in-val" data-in-idx="${idx}" value="${esc(item.value)}" style="width:${item.width || 90}px;padding:4px 8px;font-size:13px;" /></label>`,
+                      )
+                      .join("")}
+                  </div>`
+                : ""
+            }
+            <div class="w-card violet" style="padding:14px 16px;">
+              <div class="card-h">填空完直接跑出真的 Python 結果！</div>
+              <p style="margin:4px 0 8px;">不用一次從零硬敲，先把關鍵的語法與邏輯填進右側程式空格，按下 <strong>「檢查填空並實際執行程式 ▶」</strong> 就能立刻看見你的程式活起來！</p>
+              ${cf.hint ? `<details><summary style="cursor:pointer;font-weight:800;color:var(--violet);">卡住了嗎？點我看小提示</summary><p style="margin:6px 0 0;font-weight:700;color:var(--ink-secondary);">${esc(cf.hint)}</p></details>` : ""}
+            </div>
+            ${slide.qa ? `<div id="cf-qa" style="flex:1;"></div>` : ""}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="cf-code-box" id="cf-code-box">${renderedLines}</div>
+            <div class="btn-row" style="margin:0;">
+              <button type="button" class="btn btn-primary" id="cf-run-btn">檢查填空並實際執行程式 ▶</button>
+              <button type="button" class="btn btn-sm" id="cf-clear-btn">清空重填</button>
+              <button type="button" class="btn btn-sm btn-amber" id="cf-sol-btn" style="${teacherMode ? "" : "display:none;"}">講師填入正解</button>
+            </div>
+            <div class="console-box" id="cf-console" style="margin:0;flex:1;min-height:115px;">把上方紫色空格填滿正確的 Python 程式碼，按下按鈕立刻檢查並真跑給你看！</div>
+          </div>
+        </div>`;
+
+      const normAns = (s, cs) => {
+        const cleaned = String(s || "").trim().replace(/\s+/g, " ");
+        return cs ? cleaned : cleaned.toLowerCase();
+      };
+
+      const assembleCode = (ansMap) =>
+        (cf.lines || [])
+          .map((ln) => ln.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_, k) => String(ansMap[k] || "").trim()))
+          .join("\n");
+
+      const runCheckAndExec = async () => {
+        const inputs = Array.from(body.querySelectorAll(".cf-blank"));
+        const ansMap = {};
+        let rightCount = 0;
+        const wrongHints = [];
+
+        inputs.forEach((inp) => {
+          const k = inp.dataset.cfk;
+          const spec = cf.blanks[k] || {};
+          const raw = inp.value.trim();
+          ansMap[k] = raw;
+          const ok = (spec.accept || []).some((acc) => normAns(raw, spec.caseSensitive) === normAns(acc, spec.caseSensitive));
+          inp.classList.remove("ok", "bad");
+          inp.classList.add(ok ? "ok" : "bad");
+          if (ok) rightCount += 1;
+          else wrongHints.push(spec.placeholder || k);
+        });
+
+        const allOk = rightCount === blankKeys.length && blankKeys.length > 0;
+        const con = $("cf-console");
+        const btn = $("cf-run-btn");
+
+        if (!allOk) {
+          con.classList.add("has-error");
+          con.textContent = `目前答對 ${rightCount} / ${blankKeys.length} 格！\n標紅色的格子再檢查看看（提示區：${wrongHints.join("、")}），改好後再按一次執行！`;
+          recordFill(cf.id, uid, cf.title, ansMap, false, `${rightCount}/${blankKeys.length}`);
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "全對！啟動 Python 實跑中…";
+        con.classList.remove("has-error");
+        try {
+          const fullCode = assembleCode(ansMap);
+          const presetInputs = Array.from(body.querySelectorAll(".cf-in-val")).map((el) => el.value);
+          const res = await runPythonScript(fullCode, presetInputs);
+          if (res.error) {
+            con.classList.add("has-error");
+            con.textContent = `填空格式過關，但執行時發生狀況：\n${friendlyPyError(res.error)}`;
+            recordFill(cf.id, uid, cf.title, ansMap, false, `${rightCount}/${blankKeys.length}`);
+          } else {
+            con.textContent = `[全對並成功執行！ ${rightCount}/${blankKeys.length}]\n\n程式實際輸出：\n${res.stdout.trim() || "（執行成功）"}`;
+            recordFill(cf.id, uid, cf.title, ansMap, true, `${rightCount}/${blankKeys.length}`);
+            $("cf-badge").className = "role-chip handout";
+            $("cf-badge").textContent = "已完成填空並實跑";
+            fireConfetti();
+          }
+        } catch (err) {
+          con.classList.add("has-error");
+          con.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "檢查填空並實際執行程式 ▶";
+        }
+      };
+
+      $("cf-run-btn").addEventListener("click", runCheckAndExec);
+      $("cf-clear-btn").addEventListener("click", () => {
+        body.querySelectorAll(".cf-blank").forEach((inp) => { inp.value = ""; inp.classList.remove("ok", "bad"); });
+        $("cf-console").classList.remove("has-error");
+        $("cf-console").textContent = "已清空空格！重新填入程式碼再按檢查實跑吧！";
+      });
+      $("cf-sol-btn").addEventListener("click", () => {
+        body.querySelectorAll(".cf-blank").forEach((inp) => {
+          const spec = cf.blanks[inp.dataset.cfk] || {};
+          inp.value = (spec.accept && spec.accept[0]) || "";
+        });
+      });
+      body.querySelectorAll(".cf-blank").forEach((inp) =>
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") runCheckAndExec(); }),
+      );
+      if (slide.qa) mountQABlock($("cf-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 57. INFORMATION LITERACY & AI ETHICS LAB (Lesson 1: Privacy, Lateral Reading, Deepfake, Honest Attribution)
+    if (slide.layout === "info-literacy-lab") {
+      const CASES = [
+        {
+          tag: "情境 1 · 個資與隱私保護",
+          title: "把全班通訊錄（姓名＋電話＋身分證字號）貼進免費公開 AI 請它整理 Excel？",
+          safe: false,
+          explain: "高風險攔截！免費 AI 對話可能被用來訓練或外洩。正確資訊素養是「資料去識別化」：先把真實姓名換成「學生 A / B」、徹底刪掉身分證、密碼與私密照片再請 AI 幫忙寫整理程式！",
+        },
+        {
+          tag: "情境 2 · 橫向閱讀（Lateral Reading）查證假消息",
+          title: "社群瘋傳一張超像真的「明天停課公告截圖」，馬上轉發全班群組提醒大家？",
+          safe: false,
+          explain: "高風險攔截！現代 AI 3 秒就能生成逼真公文與假新聞。正確做法是「橫向閱讀」：不要只盯著截圖有多像真的，另開新分頁直接上學校官網或官方公告雙重查證！",
+        },
+        {
+          tag: "情境 3 · AI 仿聲深偽（Deepfake）詐騙防禦",
+          title: "收到聲音超像家人的語音訊息，急著叫你轉帳 3,000 元買遊戲點數或匯款？",
+          safe: false,
+          explain: "高風險攔截！現代 AI 只要 10 秒錄音就能精準模仿家人聲音。務必先掛斷，用自己手機裡原本存的號碼親自回撥，並約定一個只有家人知道的驗證暗號！",
+        },
+        {
+          tag: "情境 4 · AI 協作的誠實標註與責任歸屬",
+          title: "自己先寫好報告大綱，請 AI 協助檢查語句流暢度，自己查證數據並誠實標註有使用 AI 潤稿？",
+          safe: true,
+          explain: "滿分資訊素養！AI 時代不是禁用 AI，而是守住三大原則：① 保護個資、② 查證所有事實與數據、③ 誠實揭露 AI 協助範圍並對交出去的內容負完全責任！",
+        },
+      ];
+      const picks = CASES.map(() => null);
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="gap:9px;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="card-h" style="margin:0;">資訊素養實戰：你會「安全放行」還是「高風險攔截」？</div>
+              <span class="role-chip student" id="il-score">已判定 0 / 4 題</span>
+            </div>
+            <div id="il-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="w-card sky" style="padding:14px 16px;">
+              <div class="card-h">數位公民 4 大資訊素養護身符</div>
+              <p style="margin:0;">
+                <strong>1. 隱私最小化</strong>：身分證、帳號密碼、住址與未授權他人個資絕不丟進外部 AI。<br />
+                <strong>2. 橫向查核</strong>：遇到聳動截圖或 AI 引用文獻，另開分頁查官方或第二獨立來源。<br />
+                <strong>3. 防範深偽</strong>：聲音與影片都可被 AI 合成，遇金錢要求必用原管道回撥核實。<br />
+                <strong>4. 誠實負責</strong>：善用 AI 當思考教練，但永遠自己把關事實並誠實標註協作方式！
+              </p>
+            </div>
+            <div class="console-box" id="il-fb" style="margin:0;">點選左側每一張情境卡的「安全可做」或「高風險攔截」，立刻看資訊素養解析！</div>
+            ${slide.qa ? `<div id="il-qa" style="flex:1;"></div>` : ""}
+          </div>
+        </div>`;
+
+      const renderIL = () => {
+        const done = picks.filter((x) => x !== null).length;
+        const right = picks.filter((x, i) => x === CASES[i].safe).length;
+        $("il-score").textContent = done === 4 ? `完成！答對 ${right} / 4 題` : `已判定 ${done} / 4 題`;
+        $("il-score").className = `role-chip ${done === 4 && right === 4 ? "handout" : "student"}`;
+        $("il-list").innerHTML = CASES.map((c, i) => {
+          const pk = picks[i];
+          const ok = pk !== null && pk === c.safe;
+          const border = pk === null ? "" : ok ? "border-color:var(--mint);background:#ecfdf5;" : "border-color:var(--coral);background:#fff1f2;";
+          return `<div class="w-card" style="padding:10px 13px;gap:6px;${border}">
+            <div style="font-size:12px;font-weight:900;color:var(--violet);">${esc(c.tag)}</div>
+            <div style="font-size:14.5px;font-weight:800;line-height:1.45;">${esc(c.title)}</div>
+            <div class="btn-row" style="margin:2px 0 0;">
+              <button type="button" class="btn btn-sm ${pk === true ? (ok ? "btn-mint" : "btn-primary") : ""}" data-ili="${i}" data-ilv="true">安全可做</button>
+              <button type="button" class="btn btn-sm ${pk === false ? (ok ? "btn-mint" : "btn-primary") : ""}" data-ili="${i}" data-ilv="false">高風險！立刻攔截</button>
+              ${pk !== null ? `<span style="font-size:12.5px;font-weight:900;color:${ok ? "var(--mint)" : "var(--coral)"};">${ok ? "[判斷正確]" : "[小心踩雷!]"}</span>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+
+        $("il-list").querySelectorAll("[data-ili]").forEach((b) =>
+          b.addEventListener("click", () => {
+            const i = Number(b.dataset.ili);
+            const v = b.dataset.ilv === "true";
+            picks[i] = v;
+            renderIL();
+            const ok = v === CASES[i].safe;
+            const fb = $("il-fb");
+            fb.classList.toggle("has-error", !ok);
+            fb.textContent = `${ok ? "[判斷精準！]" : "[再想一下！]"} ${CASES[i].tag}\n${CASES[i].explain}`;
+            if (picks.every((x, idx) => x === CASES[idx].safe)) fireConfetti();
+          }),
+        );
+      };
+      renderIL();
+      if (slide.qa) mountQABlock($("il-qa"), slide.qa, uid);
+      return;
+    }
+
+    // 58. LOGIC THINKING LAB 1: WASON COUNTEREXAMPLE CARDS + OR vs XOR + SUFFICIENT/NECESSARY (From Telearn Logic Pack Units 03, 04, 07!)
+    if (slide.layout === "logic-cards-lab") {
+      let tab = "wason";
+      body.innerHTML = `
+        <div class="pill-bar" id="lc-tabs">
+          <button type="button" class="pill-btn active" data-lc="wason">思考實驗 1 · Jane 的卡片規則（抓反例思維！）</button>
+          <button type="button" class="pill-btn" data-lc="xor">思考實驗 2 · 日常「或 OR」vs「互斥或 XOR」× 充分必要條件</button>
+        </div>
+        <div id="lc-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountWason = () => {
+        const CARDS = [
+          { face: "A", back: "6", type: "母音 (P 真)", must: true, note: "必翻！若背面是奇數就違反「母音 → 偶數」。" },
+          { face: "K", back: "5", type: "子音 (P 假)", must: false, note: "不用翻！規則沒限制子音背面要配什麼數。" },
+          { face: "4", back: "M", type: "偶數 (Q 真)", must: false, note: "不用翻！背面不管配母音還是子音都不違規（這是最常見的陷阱！）。" },
+          { face: "7", back: "E", type: "奇數 (Q 假)", must: true, note: "必翻！背面竟然藏著母音 E → 抓到「母音配奇數」反例！" },
+        ];
+        const picked = new Set();
+        let revealed = false;
+        let amcAns = null;
+
+        const drawWason = () => {
+          $("lc-stage").innerHTML = `
+            <div class="split-2">
+              <div class="w-card" style="justify-content:space-between;gap:10px;">
+                <div>
+                  <div class="card-h">經典瓦森卡片謎題（取材自邏輯思考參考包 Unit 04）</div>
+                  <p style="margin:4px 0 8px;">每張卡一面是英文字母、另一面是整數。規則說：<strong>「如果一面是母音（A, E, I, O, U），那麼另一面一定是偶數！」</strong><br />請問：還沒偷看背面以前，<strong>最少要翻開哪幾張卡</strong>，才能 100% 檢查這組卡有沒有違規？</p>
+                  <div class="wason-row" id="wc-row">
+                    ${CARDS.map((c, i) => {
+                      const isP = picked.has(i);
+                      let cls = isP ? "picked" : "";
+                      if (revealed) cls = isP === c.must ? "revealed-ok" : "revealed-bad";
+                      return `<div class="wason-card ${cls}" data-wi="${i}">
+                        <div style="font-size:12px;font-weight:800;color:var(--muted);">${esc(c.type)}</div>
+                        <div class="wason-face">${esc(c.face)}</div>
+                        <div style="margin-top:6px;font-size:12.5px;font-weight:900;color:${revealed ? (c.face === "7" ? "var(--coral)" : "var(--mint)") : isP ? "var(--violet)" : "var(--muted)"};">
+                          ${revealed ? `背面：${c.back}` : isP ? "已選中要翻" : "點擊選取"}
+                        </div>
+                      </div>`;
+                    }).join("")}
+                  </div>
+                  <div class="btn-row" style="margin-top:8px;">
+                    <button type="button" class="btn btn-primary" id="wc-check">翻開選中的卡片驗證規則 ▶</button>
+                    <button type="button" class="btn btn-sm" id="wc-reset">重新選擇</button>
+                  </div>
+                </div>
+                <div class="console-box" id="wc-log" style="margin:0;">點選你認為「非翻不可」的卡片（可複選），再按「翻開選中的卡片驗證規則 ▶」！</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="w-card violet">
+                  <div class="card-h">為什麼 90% 的人都錯選 A 和 4？（邏輯思考 × AI 審查核心！）</div>
+                  <p style="margin:0;">
+                    1. <strong>條件命題 <code>P → Q</code> 只有一種情況為假：<code>P 真且 Q 假</code>（反例！）</strong>。<br />
+                    2. 翻 <code>4</code> 只會看到「支持規則」的例子（確認偏誤），根本抓不到反例；唯有翻開 <strong><code>A</code>（檢查 P 真）</strong> 與 <strong><code>7</code>（逆否命題：檢查 Q 假會不會藏 P 真）</strong> 才能守住所有漏洞！<br />
+                    3. <strong>問 AI 與驗程式完全一樣</strong>：不要只測溫柔的正常例子，要主動翻開「7 號卡片」去找反例！
+                  </p>
+                </div>
+                <div class="w-card peach" style="flex:1;">
+                  <div class="card-h">加碼快答（AMC 1985 原題）：換成 5 張卡 [P] [Q] [3] [4] [6]</div>
+                  <p style="margin:4px 0 8px;">規則不變（母音 → 偶數）。Mary <strong>只翻了其中 1 張卡</strong>，就當場證明 Jane 說錯了！她翻的是哪一張？</p>
+                  <div class="btn-row" id="wc-amc" style="margin:0;">
+                    ${["P", "Q", "3", "4", "6"].map((lbl) => `<button type="button" class="btn btn-sm ${amcAns === lbl ? (lbl === "3" ? "btn-mint" : "btn-primary") : ""}" data-amc="${lbl}">翻開 [ ${lbl} ]</button>`).join("")}
+                  </div>
+                  <div id="wc-amc-fb" style="margin-top:8px;font-size:13.5px;font-weight:800;color:var(--ink-secondary);"></div>
+                </div>
+              </div>
+            </div>`;
+
+          body.querySelectorAll("#wc-row .wason-card").forEach((el) =>
+            el.addEventListener("click", () => {
+              if (revealed) return;
+              const i = Number(el.dataset.wi);
+              if (picked.has(i)) picked.delete(i);
+              else picked.add(i);
+              drawWason();
+            }),
+          );
+          $("wc-check").addEventListener("click", () => {
+            if (picked.size === 0) { showToast("請先點選至少 1 張卡片喔！"); return; }
+            revealed = true;
+            drawWason();
+            const exact = picked.size === 2 && picked.has(0) && picked.has(3);
+            const log = $("wc-log");
+            log.classList.toggle("has-error", !exact);
+            log.textContent = exact
+              ? "[邏輯滿分！精準選中 A 與 7！]\n• A（母音）背面 6 → 過關；\n• 7（奇數）背面竟藏著母音 E → 當場抓出「母音配奇數」反例！\n• K 與 4 完全不用翻，一滴力氣都沒浪費！"
+              : `[抓到邏輯盲點！]\n正確最少組合是「A 和 7」！\n• 翻 4（背面 M）或 K（背面 5）完全不會違反「母音 → 偶數」；\n• 真正的反例「母音 E 配奇數 7」就躲在 7 的背面！`;
+            if (exact) fireConfetti();
+          });
+          $("wc-reset").addEventListener("click", () => { picked.clear(); revealed = false; drawWason(); });
+          body.querySelectorAll("#wc-amc [data-amc]").forEach((b) =>
+            b.addEventListener("click", () => {
+              amcAns = b.dataset.amc;
+              drawWason();
+              const fb = $("wc-amc-fb");
+              fb.style.color = amcAns === "3" ? "var(--mint)" : "var(--coral)";
+              fb.textContent = amcAns === "3"
+                ? "答對了！只有奇數 [3] 的背面有可能藏著母音（形成反例）；P、Q 是子音，4、6 已是偶數，背面是什麼都不違規！"
+                : `再想一下！[${amcAns}] 背面不管印什麼，都不可能形成「母音配奇數」的反例喔！`;
+              if (amcAns === "3") fireConfetti();
+            }),
+          );
+          if (amcAns) {
+            const fb = $("wc-amc-fb");
+            fb.style.color = amcAns === "3" ? "var(--mint)" : "var(--coral)";
+            fb.textContent = amcAns === "3"
+              ? "答對了！只有奇數 [3] 的背面有可能藏著母音（形成反例）；P、Q 是子音，4、6 已是偶數，背面是什麼都不違規！"
+              : `再想一下！[${amcAns}] 背面不管印什麼，都不可能形成「母音配奇數」的反例喔！`;
+          }
+        };
+        drawWason();
+      };
+
+      const mountXor = () => {
+        const ITEMS = [
+          {
+            q: "1. 餐廳套餐寫著「附餐：紅茶『或』綠茶」，能兩杯都拿嗎？這是哪種邏輯？",
+            opts: ["包容或 OR (a or b)", "互斥或 XOR (a != b)"],
+            ans: 1,
+            exp: "這是互斥或 XOR！日常中文常把「二選一」講成「或」，但寫程式時若寫 a or b 會讓兩者都 True 過關，必須寫 a != b（恰一個成立）！",
+          },
+          {
+            q: "2. 商店規定「持學生證『或』會員卡享 9 折」，同時帶兩張的人可以打折嗎？",
+            opts: ["包容或 OR (a or b)", "互斥或 XOR (a != b)"],
+            ans: 0,
+            exp: "這是包容或 OR！兩張都有當然也算，在 Python 直接寫 has_student_id or has_member！",
+          },
+          {
+            q: "3. 「如果一個數是 4 的倍數（P），它一定是偶數（Q）」——那可以倒推「偶數一定是 4 的倍數」嗎？",
+            opts: ["可以雙向互推（充要條件）", "不行！P 是充分條件，反例有 2、6、10"],
+            ans: 1,
+            exp: "方向絕不能亂倒推！P → Q 成立時，P 是充分條件、Q 是必要條件；只要舉出一個反例（例如 6 是偶數卻不是 4 的倍數）就能秒殺倒推錯誤！",
+          },
+          {
+            q: "4. 「整數 n 是偶數（P）」與「n % 2 == 0（Q）」之間的邏輯關係是？",
+            opts: ["充要條件（P ⇔ Q，雙向皆成立）", "只有單向充分，無法反推"],
+            ans: 0,
+            exp: "完全正確！偶數必滿足 n % 2 == 0，反過來滿足 n % 2 == 0 也必定是偶數，雙向等價就是充要條件！",
+          },
+        ];
+        const chosen = ITEMS.map(() => null);
+
+        const drawXor = () => {
+          $("lc-stage").innerHTML = `
+            <div class="split-2">
+              <div class="w-card" style="gap:8px;">
+                <div class="card-h">4 題生活邏輯辨識（取材自參考包 Unit 03 & Unit 07）</div>
+                ${ITEMS.map((it, i) => {
+                  const pk = chosen[i];
+                  const ok = pk === it.ans;
+                  return `<div class="w-card" style="padding:9px 12px;gap:6px;${pk === null ? "" : ok ? "border-color:var(--mint);background:#ecfdf5;" : "border-color:var(--coral);background:#fff1f2;"}">
+                    <div style="font-size:14px;font-weight:800;">${esc(it.q)}</div>
+                    <div class="btn-row" style="margin:0;">
+                      ${it.opts.map((o, oi) => `<button type="button" class="btn btn-sm ${pk === oi ? (ok ? "btn-mint" : "btn-primary") : ""}" data-xi="${i}" data-xo="${oi}">${esc(o)}</button>`).join("")}
+                    </div>
+                  </div>`;
+                }).join("")}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="w-card sky">
+                  <div class="card-h">對照 Python：三個連接詞絕不能互換！</div>
+                  ${renderCodeStatic(`# 假設 a = True, b = True
+a and b   # True（兩者都要成立）
+a or b    # True（至少一個成立，兩者都行）
+a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
+                </div>
+                <div class="console-box" id="lc-xor-fb" style="margin:0;flex:1;">點擊左側 4 題選項，看日常中文邏輯跟 Python 條件的精準對應！</div>
+              </div>
+            </div>`;
+          body.querySelectorAll("[data-xi]").forEach((b) =>
+            b.addEventListener("click", () => {
+              const i = Number(b.dataset.xi);
+              const o = Number(b.dataset.xo);
+              chosen[i] = o;
+              drawXor();
+              const ok = o === ITEMS[i].ans;
+              const fb = $("lc-xor-fb");
+              fb.classList.toggle("has-error", !ok);
+              fb.textContent = `${ok ? "[完全正確！]" : "[再檢查一下方向或互斥性！]"}\n${ITEMS[i].exp}`;
+              if (chosen.every((v, idx) => v === ITEMS[idx].ans)) fireConfetti();
+            }),
+          );
+        };
+        drawXor();
+      };
+
+      const switchLC = (t) => {
+        tab = t;
+        body.querySelectorAll("#lc-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.lc === t));
+        if (t === "wason") mountWason();
+        else mountXor();
+      };
+      body.querySelectorAll("#lc-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchLC(b.dataset.lc)));
+      switchLC("wason");
+      return;
+    }
+
+    // 59. LOGIC THINKING LAB 2: LIAR VILLAGE (KNIGHTS & KNAVES + PROOF BY CONTRADICTION + UNSOLVABLE + PARADOX + PYTHON SOLVER!)
+    if (slide.layout === "liar-village-lab") {
+      let lvTab = "p1";
+      body.innerHTML = `
+        <div class="pill-bar" id="lv-tabs">
+          <button type="button" class="pill-btn active" data-lv="p1">關卡 1 · 兩人的秘密（反證法入門）</button>
+          <button type="button" class="pill-btn" data-lv="p2">關卡 2 · 消失的唯一解（無解陷阱！）</button>
+          <button type="button" class="pill-btn" data-lv="p3">關卡 3 · 說謊者＆理髮師悖論（邏輯邊界）</button>
+        </div>
+        <div id="lv-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountP1 = () => {
+        let aIsK = true;
+        let bIsK = true;
+
+        const drawP1 = () => {
+          const stmtA = !bIsK; // A: "B 是無賴"
+          const stmtB = aIsK !== bIsK; // B: "我們兩人身分不同"
+          const aOk = aIsK === stmtA;
+          const bOk = bIsK === stmtB;
+          const solved = aOk && bOk;
+
+          $("lv-stage").innerHTML = `
+            <div class="split-2">
+              <div class="w-card" style="justify-content:space-between;gap:10px;">
+                <div>
+                  <div class="card-h">村規：騎士（K）必說真話、無賴（N）必說假話（<code>身分 == 證詞真假</code>）</div>
+                  <p style="margin:4px 0 10px;">點擊下方按鈕切換 A 和 B 的假設身分，用<strong>反證法</strong>找出唯一不衝突的組合！</p>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="villager-card ${aIsK ? "is-k" : "is-n"}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <strong>村民 A</strong>
+                        <button type="button" class="btn btn-sm ${aIsK ? "btn-violet" : "btn-primary"}" id="lv1-a">${aIsK ? "假設：騎士 K" : "假設：無賴 N"}</button>
+                      </div>
+                      <div style="font-weight:800;">證詞：「B 是無賴。」</div>
+                      <div style="font-size:13px;font-weight:900;color:${aOk ? "var(--mint)" : "var(--coral)"};">
+                        證詞為${stmtA ? "真" : "假"} → ${aOk ? "[符合 A 的身分！]" : "[衝突！違反村規]"}
+                      </div>
+                    </div>
+                    <div class="villager-card ${bIsK ? "is-k" : "is-n"}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <strong>村民 B</strong>
+                        <button type="button" class="btn btn-sm ${bIsK ? "btn-violet" : "btn-primary"}" id="lv1-b">${bIsK ? "假設：騎士 K" : "假設：無賴 N"}</button>
+                      </div>
+                      <div style="font-weight:800;">證詞：「我們兩人身分不同。」</div>
+                      <div style="font-size:13px;font-weight:900;color:${bOk ? "var(--mint)" : "var(--coral)"};">
+                        證詞為${stmtB ? "真" : "假"} → ${bOk ? "[符合 B 的身分！]" : "[衝突！違反村規]"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="console-box ${solved ? "" : "has-error"}" style="margin:0;">
+                  ${solved
+                    ? "[破案成功！唯一合法解：A = 無賴 N、B = 騎士 K！]\n反證法推演：若假設 A 是騎士，則 B 必為無賴，但兩人不同會讓 B 說了真話（矛盾！）；因此 A 只能是無賴，進而推出 B 是騎士！"
+                    : `[目前假設 (${aIsK ? "K" : "N"}, ${bIsK ? "K" : "N"}) 出現矛盾！] 點擊上方身分按鈕繼續測試其他組合！`}
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="w-card violet">
+                  <div class="card-h">神來一筆：用 4 行 Python 枚舉秒解整個說謊村莊！</div>
+                  ${renderCodeStatic(`for A in [True, False]:          # True=騎士, False=無賴
+    for B in [True, False]:
+        if (A == (not B)) and (B == (A != B)):
+            print("合法解 -> A是騎士?", A, "| B是騎士?", B)`)}
+                  <div class="btn-row" style="margin-top:8px;">
+                    <button type="button" class="btn btn-sm btn-mint" id="lv1-py-btn">用 Python 真跑枚舉驗證 ▶</button>
+                  </div>
+                </div>
+                <div class="console-box" id="lv1-py-out" style="margin:0;flex:1;">按上方「用 Python 真跑枚舉驗證 ▶」，看電腦 0.001 秒窮舉 4 種組合幫你驗算！</div>
+              </div>
+            </div>`;
+
+          $("lv1-a").addEventListener("click", () => { aIsK = !aIsK; drawP1(); if (!aIsK && bIsK) fireConfetti(); });
+          $("lv1-b").addEventListener("click", () => { bIsK = !bIsK; drawP1(); if (!aIsK && bIsK) fireConfetti(); });
+          $("lv1-py-btn").addEventListener("click", async () => {
+            const out = $("lv1-py-out");
+            out.textContent = "Python 枚舉執行中…";
+            const res = await runPythonScript(`for A in [True, False]:\n    for B in [True, False]:\n        if (A == (not B)) and (B == (A != B)):\n            print("唯一合法解 -> A:", "騎士K" if A else "無賴N", "| B:", "騎士K" if B else "無賴N")`);
+            out.textContent = res.error ? friendlyPyError(res.error) : `Python 枚舉輸出：\n${res.stdout.trim()}`;
+          });
+        };
+        drawP1();
+      };
+
+      const mountP2 = () => {
+        // Unit 06 classic: "恰好只有一位騎士" A:"B是騎士" B:"C是騎士" C:"A是無賴" -> ALL 3 FAIL -> UNSOLVABLE!
+        const CANDIDATES = [
+          { code: "KNN", vals: [true, false, false] },
+          { code: "NKN", vals: [false, true, false] },
+          { code: "NNK", vals: [false, false, true] },
+        ];
+        let candIdx = 0;
+        const checked = new Set([0]);
+        let declared = false;
+
+        const drawP2 = () => {
+          const [a, b, c] = CANDIDATES[candIdx].vals;
+          const sA = b; // A: B是騎士
+          const sB = c; // B: C是騎士
+          const sC = !a; // C: A是無賴
+          const okA = a === sA, okB = b === sB, okC = c === sC;
+
+          $("lv-stage").innerHTML = `
+            <div class="split-2">
+              <div class="w-card" style="justify-content:space-between;gap:10px;">
+                <div>
+                  <div class="card-h">Unit 06 經典陷阱：「唯一的騎士」（題名說唯一，真的有解嗎？）</div>
+                  <p style="margin:4px 0 8px;">附加限制：<strong>三人之中「恰好只有一位騎士」</strong>！所以只剩 3 組候選（KNN、NKN、NNK）。請把 3 組全部點過檢查！</p>
+                  <div class="pill-bar" id="lv2-cands" style="margin-bottom:8px;">
+                    ${CANDIDATES.map((cd, i) => `<button type="button" class="pill-btn ${i === candIdx ? "active" : ""}" data-ci="${i}">測試候選 ${cd.code} ${checked.has(i) ? "(已查)" : ""}</button>`).join("")}
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                    <div class="villager-card ${a ? "is-k" : "is-n"}">
+                      <strong>A (${a ? "騎士 K" : "無賴 N"})</strong>
+                      <div>說：「B 是騎士」</div>
+                      <div style="font-size:12.5px;font-weight:900;color:${okA ? "var(--mint)" : "var(--coral)"};">句話${sA ? "真" : "假"} → ${okA ? "相符" : "衝突!"}</div>
+                    </div>
+                    <div class="villager-card ${b ? "is-k" : "is-n"}">
+                      <strong>B (${b ? "騎士 K" : "無賴 N"})</strong>
+                      <div>說：「C 是騎士」</div>
+                      <div style="font-size:12.5px;font-weight:900;color:${okB ? "var(--mint)" : "var(--coral)"};">句話${sB ? "真" : "假"} → ${okB ? "相符" : "衝突!"}</div>
+                    </div>
+                    <div class="villager-card ${c ? "is-k" : "is-n"}">
+                      <strong>C (${c ? "騎士 K" : "無賴 N"})</strong>
+                      <div>說：「A 是無賴」</div>
+                      <div style="font-size:12.5px;font-weight:900;color:${okC ? "var(--mint)" : "var(--coral)"};">句話${sC ? "真" : "假"} → ${okC ? "相符" : "衝突!"}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="btn-row" style="margin:0;">
+                  <button type="button" class="btn btn-primary" id="lv2-declare">三組全衝突 → 宣告本題「無解」！ ▶</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="w-card peach">
+                  <div class="card-h">為什麼這題對「寫程式與用 AI」超級重要？</div>
+                  <p style="margin:0;">很多人（包括舊 AI！）看到題目標題寫「唯一的騎士」，就會硬湊一個「看起來最像的答案」。但嚴謹的邏輯思維告訴我們：<strong>把所有候選查完都衝突，結論就是「無解（規格本身互相矛盾）」！</strong></p>
+                </div>
+                <div class="console-box" id="lv2-log" style="margin:0;flex:1;">${
+                  declared
+                    ? "[完美判定：本題無解！]\n• KNN：A 是騎士卻說假話（衝突）\n• NKN：三人全員違反村規（衝突）\n• NNK：B 是無賴卻說真話（衝突）\n全部 3 組合法候選都被排除 → 規格本身自相矛盾！"
+                    : `已檢查 ${checked.size} / 3 組候選（目前 ${CANDIDATES[candIdx].code} 出現衝突！）。把 3 組都點開確認後，按下「宣告本題無解！」`
+                }</div>
+              </div>
+            </div>`;
+
+          body.querySelectorAll("#lv2-cands .pill-btn").forEach((b) =>
+            b.addEventListener("click", () => { candIdx = Number(b.dataset.ci); checked.add(candIdx); drawP2(); }),
+          );
+          $("lv2-declare").addEventListener("click", () => {
+            if (checked.size < 3) {
+              showToast("嚴謹邏輯規範：請先把 KNN、NKN、NNK 三組候選全部點開確認完再宣告無解喔！");
+              return;
+            }
+            declared = true;
+            drawP2();
+            fireConfetti();
+          });
+        };
+        drawP2();
+      };
+
+      const mountP3 = () => {
+        let modeP = "liar";
+        let assume = null;
+        const drawP3 = () => {
+          const isLiar = modeP === "liar";
+          let resText = "點下方「假設它為真」或「假設它為假」，親眼看自我指涉怎麼繞成死結！";
+          if (assume !== null) {
+            if (isLiar) {
+              resText = assume
+                ? "[假設 L「這句話是假的」為真] → 既然它說的是真的，那這句話必須是「假的」→ 跟假設衝突！（真 → 假 → 真 → 假 無限反轉！）"
+                : "[假設 L「這句話是假的」為假] → 既然它說「我是假的」這件事是錯的，那這句話其實是「真的」→ 又衝突！（這就是語意悖論！）";
+            } else {
+              resText = assume
+                ? "[假設理髮師「幫自己刮鬍子」] → 但規則說他「只幫不替自己刮鬍子的人刮」！他既然幫自己刮了，就不該幫自己刮 → 矛盾！"
+                : "[假設理髮師「不幫自己刮鬍子」] → 那他就成了「不替自己刮鬍子的人」，依規則他必須幫自己刮 → 又矛盾！（所以滿足這條規則的理髮師根本不可能存在！）";
+            }
+          }
+          $("lv-stage").innerHTML = `
+            <div class="split-2">
+              <div class="w-card" style="justify-content:space-between;gap:10px;">
+                <div>
+                  <div class="pill-bar" id="lv3-mode" style="margin-bottom:8px;">
+                    <button type="button" class="pill-btn ${isLiar ? "active" : ""}" data-pm="liar">說謊者悖論（這句話是假的）</button>
+                    <button type="button" class="pill-btn ${!isLiar ? "active" : ""}" data-pm="barber">理髮師悖論（訂規則的陷阱）</button>
+                  </div>
+                  <div class="w-card violet" style="padding:14px 16px;margin-bottom:10px;">
+                    <div class="card-h">${isLiar ? "句子 L：「這句話是假的。」" : "村規：理髮師「幫所有、且只幫不替自己刮鬍子的人刮鬍子」。"}</div>
+                    <p style="margin:4px 0 0;">${isLiar ? "如果我們硬要給它貼上「真 (True)」或「假 (False)」其中一張標籤，會發生什麼事？" : "請問：這位理髮師自己也是村民，他到底「幫不幫自己刮鬍子」？"}</p>
+                  </div>
+                  <div class="btn-row" style="margin:0;">
+                    <button type="button" class="btn btn-sm btn-primary" id="lv3-t">${isLiar ? "假設 L 為真 (True) ▶" : "假設他幫自己刮 ▶"}</button>
+                    <button type="button" class="btn btn-sm btn-violet" id="lv3-f">${isLiar ? "假設 L 為假 (False) ▶" : "假設他不幫自己刮 ▶"}</button>
+                  </div>
+                </div>
+                <div class="console-box ${assume !== null ? "has-error" : ""}" style="margin:0;">${esc(resText)}</div>
+              </div>
+              <div class="w-card sky" style="justify-content:center;">
+                <div class="card-h">從趣味悖論直通電腦科學最深奧的發現！</div>
+                <p>1. <strong>不是所有自我指涉都會爆炸</strong>（例：「這句話有八個中文字」是普通真命題），但「否定自己」的自我指涉會讓二值邏輯系統打死結！<br />2. <strong>跟電腦科學的關聯</strong>：電腦科學之父<strong>圖靈（Alan Turing）</strong>正是利用完全相同的「反證＋自我指涉」技巧，證明了<strong>「停機問題（Halting Problem）」</strong>——世界上永遠不可能寫出一支 100% 預測「任何程式會不會進入無窮迴圈」的萬能檢查器！<br />3. 這也是為什麼即使未來 AI 再強大，<strong>邏輯邊界與系統設計</strong>永遠充滿值得探索的智慧！</p>
+              </div>
+            </div>`;
+
+          body.querySelectorAll("#lv3-mode .pill-btn").forEach((b) =>
+            b.addEventListener("click", () => { modeP = b.dataset.pm; assume = null; drawP3(); }),
+          );
+          $("lv3-t").addEventListener("click", () => { assume = true; drawP3(); });
+          $("lv3-f").addEventListener("click", () => { assume = false; drawP3(); });
+        };
+        drawP3();
+      };
+
+      const switchLV = (next) => {
+        lvTab = next;
+        body.querySelectorAll("#lv-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.lv === next));
+        if (next === "p1") mountP1();
+        else if (next === "p2") mountP2();
+        else mountP3();
+      };
+      body.querySelectorAll("#lv-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchLV(b.dataset.lv)));
+      switchLV("p1");
+      return;
+    }
   }
 
   // ===== Navigation & Progress Tracking =====
   function slideCategory(s) {
-    if (["fill-lab", "icebreaker-chat", "ai-try-sandbox", "ai-verify-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.qa) return "fillqa";
+    if (["fill-lab", "code-fill-run", "info-literacy-lab", "logic-cards-lab", "liar-village-lab", "icebreaker-chat", "ai-try-sandbox", "ai-verify-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.codeFill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
     if (["music-synth", "magic-studio", "wow-arcade", "var-playground", "ai-gate-play", "ai-loop-play", "ai-vision-play", "ai-tools-play", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
     return "concept";
@@ -7227,6 +7925,9 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
     }
     if (s.layout === "ai-code-collab" && s.collab?.id) {
       return Boolean(state.labs[s.collab.id]?.passed);
+    }
+    if (s.layout === "code-fill-run" && s.codeFill?.id) {
+      return Boolean(state.fills[s.codeFill.id]?.passed);
     }
     if (s.layout === "paper-sketch-studio" && s.paperCheck?.id) {
       return Boolean(state.fills[s.paperCheck.id]?.passed);

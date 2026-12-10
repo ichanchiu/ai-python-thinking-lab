@@ -53,6 +53,7 @@
       if (s.checkId) checks.add(s.checkId);
       if (s.bugKey) checks.add(`bug_${s.bugKey}`);
       if (s.fill && s.fill.id) fills.add(s.fill.id);
+      if (s.codeFill && s.codeFill.id) fills.add(s.codeFill.id);
       if (s.paperCheck && s.paperCheck.id) fills.add(s.paperCheck.id);
       if (Array.isArray(s.fills)) {
         for (const f of s.fills) if (f && f.id) fills.add(f.id);

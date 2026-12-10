@@ -1636,6 +1636,114 @@ body[data-page="course"] .quiz-tag {
 .gate-msg-row.is-ok { border-color: rgba(16, 185, 129, 0.45); background: #ecfdf5; color: #065f46; }
 .gate-msg-row.is-err { border-color: rgba(225, 29, 116, 0.5); background: #fff1f2; color: #9f1239; }
 
+/* ===== Code Fill-In Runner + Logic Cards + Liar Village + Info Literacy ===== */
+.cf-code-box {
+  background: #1b182d;
+  color: #f1f5f9;
+  border-radius: 16px;
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: calc(14.5px * var(--fs-scale));
+  line-height: 2.05;
+  overflow-x: auto;
+  border: 1.5px solid rgba(167, 139, 250, 0.35);
+  white-space: pre;
+}
+.cf-blank {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: calc(14px * var(--fs-scale));
+  font-weight: 800;
+  color: #fef3c7;
+  background: rgba(139, 92, 246, 0.28);
+  border: 2px solid #a78bfa;
+  border-radius: 8px;
+  padding: 1px 8px;
+  margin: 0 2px;
+  outline: none;
+  text-align: center;
+  vertical-align: baseline;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.cf-blank:focus {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.22);
+}
+.cf-blank.ok {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.28);
+  color: #d1fae5;
+}
+.cf-blank.bad {
+  border-color: #fb7185;
+  background: rgba(244, 63, 94, 0.3);
+  color: #ffe4e6;
+}
+.wason-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 10px 0;
+}
+.wason-card {
+  border-radius: 16px;
+  padding: 18px 10px;
+  text-align: center;
+  cursor: pointer;
+  border: 2.5px solid var(--line-strong);
+  background: linear-gradient(145deg, #ffffff, #f8f5ff);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+  user-select: none;
+}
+.wason-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(72, 54, 128, 0.12);
+}
+.wason-card.picked {
+  border-color: var(--violet);
+  background: linear-gradient(145deg, #f5f3ff, #ede9fe);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18);
+}
+.wason-card.revealed-ok {
+  border-color: var(--mint);
+  background: #ecfdf5;
+}
+.wason-card.revealed-bad {
+  border-color: var(--coral);
+  background: #fff1f2;
+}
+.wason-face {
+  font-family: var(--font-display);
+  font-size: calc(34px * var(--fs-scale));
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.villager-card {
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1.8px solid var(--line-strong);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.villager-card.is-k { border-color: var(--sky); background: #f0f9ff; }
+.villager-card.is-n { border-color: var(--coral); background: #fff7f5; }
+.mc-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #f5f3ff;
+  border: 1.4px solid rgba(124, 58, 237, 0.25);
+  margin-bottom: 8px;
+  font-size: calc(13px * var(--fs-scale));
+  font-weight: 800;
+}
+
 @media (max-width: 900px) {
   .pipe-track {
     grid-template-columns: 1fr;
