@@ -3565,8 +3565,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           end: "結束",
           cases: [
             { label: "密碼錯 (0000)", path: ["start", "input", "cond1", "no1", "end"], result: "第 1 關密碼不符 → 直接走 No 拒絕登入，不會進到驗證碼關卡！" },
-            { label: "密碼對＋OTP 對", path: ["start", "input", "cond1", "cond2", "yes2", "end"], result: "密碼正確 → OTP 也正確 → 輸出「雙重驗證通過，歡迎登入！」" },
-            { label: "密碼對＋OTP 錯", path: ["start", "input", "cond1", "cond2", "no2", "end"], result: "密碼正確 → OTP 錯誤 → 攔截並輸出「驗證碼錯誤，請重試」！" },
+            { label: "密碼對＋OTP 對", path: ["start", "input", "cond1", "otp", "cond2", "yes2", "end"], result: "密碼正確 → 讀取 OTP → OTP 正確 → 輸出「雙重驗證通過，歡迎登入！」" },
+            { label: "密碼對＋OTP 錯", path: ["start", "input", "cond1", "otp", "cond2", "no2", "end"], result: "密碼正確 → 讀取 OTP → OTP 錯誤 → 攔截並輸出「驗證碼錯誤，請重試」！" },
           ],
           pyCode: `pw = input("請輸入密碼：")\nif pw != "2026":\n    print("密碼錯誤，拒絕登入")\nelse:\n    otp = input("請輸入驗證碼：")\n    if otp == "8888":\n        print("雙重驗證通過，歡迎登入！")\n    else:\n        print("驗證碼錯誤，請重試")`,
         },
@@ -3642,69 +3642,176 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
 
       const renderAnswerFlow = (ch, litId) => {
         const curCase = ch.cases[caseIdx] || ch.cases[0];
-        const onPath = (id) => !litId || curCase.path.includes(id);
-        const cls = (id, base = "") => `flow-node ${base} ${litId === id ? "lit" : ""}`;
-        const dim = (id) => (litId && !onPath(id) ? "opacity:0.4;" : "");
-        const brHtml = (txt) => esc(txt).replace(/\n/g, "<br />");
+        const path = curCase.path || [];
+        const litIdx = litId ? path.indexOf(litId) : -1;
+        const isLit = (id) => litId === id;
+        const isVisited = (id) => litIdx >= 0 && path.includes(id) && path.indexOf(id) <= litIdx;
+        const isOnPath = (id) => !litId || path.includes(id);
+        const op = (id) => (litId && !isOnPath(id) ? ' opacity="0.32"' : "");
+
+        const edgeLit = (from, to) => {
+          if (litIdx < 0) return false;
+          const i1 = path.indexOf(from);
+          const i2 = path.indexOf(to);
+          return i1 >= 0 && i2 === i1 + 1 && i2 <= litIdx;
+        };
+        const edgeDim = (from, to) => {
+          if (!litId) return false;
+          const i1 = path.indexOf(from);
+          const i2 = path.indexOf(to);
+          return !(i1 >= 0 && i2 === i1 + 1);
+        };
+
+        const defs = `<defs>
+          <marker id="fc-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7c728f"/>
+          </marker>
+          <marker id="fc-arr-lit" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669"/>
+          </marker>
+          <filter id="fc-glow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#10b981" flood-opacity="0.45"/>
+          </filter>
+        </defs>`;
+
+        const arrow = (d, from, to, noHead = false) => {
+          const lit = edgeLit(from, to);
+          const dim = edgeDim(from, to);
+          const stroke = lit ? "#059669" : "#7c728f";
+          const sw = lit ? 3 : 2;
+          const opacity = dim ? ' opacity="0.28"' : "";
+          const marker = noHead ? "" : ` marker-end="url(#${lit ? "fc-arr-lit" : "fc-arr"})"`;
+          return `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${marker}${opacity}/>`;
+        };
+
+        const pill = (id, cx, cy, w, h, label) => {
+          const lit = isLit(id);
+          const vis = isVisited(id);
+          const fill = lit ? "#d1fae5" : vis ? "#ecfdf5" : "#fff4ec";
+          const stroke = lit || vis ? "#059669" : "#f45d48";
+          const txtCol = lit || vis ? "#047857" : "#d9432e";
+          return `<g${op(id)}${lit ? ' filter="url(#fc-glow)"' : ""}>
+            <rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}" stroke="${stroke}" stroke-width="${lit ? 2.8 : 2}"/>
+            <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="${txtCol}" font-size="13.5" font-weight="900">${esc(label)}</text>
+          </g>`;
+        };
+
+        const rectBox = (id, x, y, w, h, lines) => {
+          const lit = isLit(id);
+          const vis = isVisited(id);
+          const fill = lit ? "#d1fae5" : vis ? "#ecfdf5" : "#eef8ff";
+          const stroke = lit || vis ? "#059669" : "#0284c7";
+          const txtCol = lit || vis ? "#065f46" : "#1e293b";
+          const cx = x + w / 2;
+          const arr = Array.isArray(lines) ? lines : String(lines).split("\n");
+          const textHtml = arr.length === 1
+            ? `<text x="${cx}" y="${y + h / 2 + 4.5}" text-anchor="middle" fill="${txtCol}" font-size="12.8" font-weight="800">${esc(arr[0])}</text>`
+            : `<text x="${cx}" y="${y + h / 2 - 4}" text-anchor="middle" fill="${txtCol}" font-size="12.2" font-weight="800">${esc(arr[0])}</text>
+               <text x="${cx}" y="${y + h / 2 + 13}" text-anchor="middle" fill="${txtCol}" font-size="12.2" font-weight="800">${esc(arr[1])}</text>`;
+          return `<g${op(id)}${lit ? ' filter="url(#fc-glow)"' : ""}>
+            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${lit ? 2.8 : 2}"/>
+            ${textHtml}
+          </g>`;
+        };
+
+        const diamond = (id, cx, cy, rx, ry, label) => {
+          const lit = isLit(id);
+          const vis = isVisited(id);
+          const fill = lit ? "#d1fae5" : vis ? "#ecfdf5" : "#f3f0ff";
+          const stroke = lit || vis ? "#059669" : "#7c3aed";
+          const txtCol = lit || vis ? "#065f46" : "#5b21b6";
+          const pts = `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`;
+          return `<g${op(id)}${lit ? ' filter="url(#fc-glow)"' : ""}>
+            <polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${lit ? 2.8 : 2.2}" stroke-linejoin="round"/>
+            <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="${txtCol}" font-size="13.2" font-weight="900">${esc(label)}</text>
+          </g>`;
+        };
+
+        const badge = (cx, cy, label, kind, dim) => {
+          const isYes = kind === "yes";
+          const bg = isYes ? "#dcfce7" : "#ffe4e6";
+          const bd = isYes ? "#10b981" : "#f43f5e";
+          const fg = isYes ? "#047857" : "#be123c";
+          const w = Math.max(40, label.length * 10 + 14);
+          return `<g${dim ? ' opacity="0.3"' : ""}>
+            <rect x="${cx - w / 2}" y="${cy - 10}" width="${w}" height="20" rx="10" fill="${bg}" stroke="${bd}" stroke-width="1.3"/>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${fg}" font-size="11" font-weight="900">${esc(label)}</text>
+          </g>`;
+        };
 
         if (ch.mode === "single") {
-          return `
-            <div class="${cls("start", "start")}">${esc(ch.start)}</div>
-            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
-            <div class="${cls("input")}">${esc(ch.input)}</div>
-            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
-            <div class="${cls("cond1", "diamond")}">菱形判斷：${esc(ch.cond1)}</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div class="${cls("yes1")}" style="${dim("yes1")}"><small style="display:block;color:var(--mint);">Yes（成立）</small>${brHtml(ch.yes1)}</div>
-              <div class="${cls("no1")}" style="${dim("no1")}"><small style="display:block;color:var(--coral);">No（不成立）</small>${brHtml(ch.no1)}</div>
-            </div>
-            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
-            <div class="${cls("end", "start")}">${esc(ch.end)}</div>`;
+          return `<svg viewBox="0 0 560 326" style="width:100%;height:auto;max-height:310px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="標準流程圖解答">
+            ${defs}
+            ${arrow("M 280 42 L 280 58", "start", "input")}
+            ${arrow("M 280 94 L 280 112", "input", "cond1")}
+            ${arrow("M 176 150 L 135 150 L 135 198", "cond1", "yes1")}
+            ${arrow("M 384 150 L 425 150 L 425 198", "cond1", "no1")}
+            ${arrow("M 135 250 L 135 270 L 280 270 L 280 284", "yes1", "end")}
+            ${arrow("M 425 250 L 425 270 L 280 270 L 280 284", "no1", "end")}
+            ${pill("start", 280, 26, 128, 32, "開始")}
+            ${rectBox("input", 112, 60, 336, 34, ch.input)}
+            ${diamond("cond1", 280, 150, 104, 36, ch.cond1)}
+            ${badge(135, 134, "Yes 成立", "yes", edgeDim("cond1", "yes1"))}
+            ${badge(425, 134, "No 不成立", "no", edgeDim("cond1", "no1"))}
+            ${rectBox("yes1", 18, 200, 234, 50, ch.yes1)}
+            ${rectBox("no1", 308, 200, 234, 50, ch.no1)}
+            ${pill("end", 280, 302, 128, 32, "結束")}
+          </svg>`;
         }
 
         if (ch.mode === "guard") {
-          return `
-            <div style="display:grid;grid-template-columns:1fr auto 1.4fr;gap:6px;align-items:center;">
-              <div class="${cls("start", "start")}">${esc(ch.start)}</div>
-              <div style="font-weight:900;color:var(--muted);">→</div>
-              <div class="${cls("input")}">${esc(ch.input)}</div>
-            </div>
-            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
-            <div class="${cls("cond1", "diamond")}">菱形 1：${esc(ch.cond1)}</div>
-            <div style="display:grid;grid-template-columns:1fr 1.55fr;gap:8px;align-items:start;">
-              <div class="${cls("yes1")}" style="${dim("yes1")}"><small style="display:block;color:var(--coral);">Yes（觸發防呆）</small>${brHtml(ch.yes1)}</div>
-              <div style="display:flex;flex-direction:column;gap:5px;${dim("cond2")}">
-                <div class="${cls("cond2", "diamond")}" style="padding:6px 10px;"><small style="display:block;color:var(--mint);">No（通過防呆）→ 菱形 2</small>${esc(ch.cond2)}</div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-                  <div class="${cls("yes2")}" style="padding:6px 8px;${dim("yes2")}"><small style="display:block;color:var(--mint);">Yes</small>${brHtml(ch.yes2)}</div>
-                  <div class="${cls("no2")}" style="padding:6px 8px;${dim("no2")}"><small style="display:block;color:var(--muted);">No</small>${brHtml(ch.no2)}</div>
-                </div>
-              </div>
-            </div>
-            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓（全部路線匯合）</div>
-            <div class="${cls("end", "start")}">${esc(ch.end)}</div>`;
+          return `<svg viewBox="0 0 620 398" style="width:100%;height:auto;max-height:330px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="滿千折150防呆流程圖解答">
+            ${defs}
+            ${arrow("M 148 26 L 184 26", "start", "input")}
+            ${arrow("M 286 42 L 286 56", "input", "cond1")}
+            ${arrow("M 196 92 L 98 92 L 98 160", "cond1", "yes1")}
+            ${arrow("M 376 92 L 408 92 L 408 148", "cond1", "cond2")}
+            ${arrow("M 320 184 L 303 184 L 303 252", "cond2", "yes2")}
+            ${arrow("M 496 184 L 513 184 L 513 252", "cond2", "no2")}
+            ${arrow("M 98 216 L 98 336 L 303 336 L 303 354", "yes1", "end")}
+            ${arrow("M 303 308 L 303 354", "yes2", "end")}
+            ${arrow("M 513 308 L 513 336 L 303 336 L 303 354", "no2", "end")}
+            ${pill("start", 100, 26, 96, 32, "開始")}
+            ${rectBox("input", 186, 10, 200, 32, ch.input)}
+            ${diamond("cond1", 286, 92, 90, 34, "total <= 0 ?")}
+            ${badge(142, 76, "Yes 異常", "no", edgeDim("cond1", "yes1"))}
+            ${badge(448, 114, "No 正常", "yes", edgeDim("cond1", "cond2"))}
+            ${rectBox("yes1", 14, 162, 168, 54, ["輸出「金額異常，", "請重新輸入」"])}
+            ${diamond("cond2", 408, 184, 88, 34, "total >= 1000 ?")}
+            ${badge(276, 218, "Yes", "yes", edgeDim("cond2", "yes2"))}
+            ${badge(540, 218, "No", "no", edgeDim("cond2", "no2"))}
+            ${rectBox("yes2", 214, 254, 178, 54, ["pay = total - 150", "輸出「折150，實付pay」"])}
+            ${rectBox("no2", 424, 254, 178, 54, ["pay = total", "輸出「未滿千，實付pay」"])}
+            ${pill("end", 303, 372, 128, 32, "結束")}
+          </svg>`;
         }
 
-        return `
-          <div style="display:grid;grid-template-columns:1fr auto 1.4fr;gap:6px;align-items:center;">
-            <div class="${cls("start", "start")}">${esc(ch.start)}</div>
-            <div style="font-weight:900;color:var(--muted);">→</div>
-            <div class="${cls("input")}">${esc(ch.input)}</div>
-          </div>
-          <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
-          <div class="${cls("cond1", "diamond")}">菱形 1：${esc(ch.cond1)}</div>
-          <div style="display:grid;grid-template-columns:1fr 1.55fr;gap:8px;align-items:start;">
-            <div class="${cls("no1")}" style="${dim("no1")}"><small style="display:block;color:var(--coral);">No（密碼錯誤）</small>${brHtml(ch.no1)}</div>
-            <div style="display:flex;flex-direction:column;gap:5px;${dim("cond2")}">
-              <div class="${cls("cond2", "diamond")}" style="padding:6px 10px;"><small style="display:block;color:var(--mint);">Yes（密碼對）→ 菱形 2</small>${esc(ch.cond2)}</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-                <div class="${cls("yes2")}" style="padding:6px 8px;${dim("yes2")}"><small style="display:block;color:var(--mint);">Yes</small>${brHtml(ch.yes2)}</div>
-                <div class="${cls("no2")}" style="padding:6px 8px;${dim("no2")}"><small style="display:block;color:var(--coral);">No</small>${brHtml(ch.no2)}</div>
-              </div>
-            </div>
-          </div>
-          <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓（全部路線匯合）</div>
-          <div class="${cls("end", "start")}">${esc(ch.end)}</div>`;
+        return `<svg viewBox="0 0 620 422" style="width:100%;height:auto;max-height:335px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="密碼與OTP雙重驗證流程圖解答">
+          ${defs}
+          ${arrow("M 148 26 L 184 26", "start", "input")}
+          ${arrow("M 286 42 L 286 56", "input", "cond1")}
+          ${arrow("M 196 92 L 98 92 L 98 162", "cond1", "no1")}
+          ${arrow("M 376 92 L 408 92 L 408 122", "cond1", "otp")}
+          ${arrow("M 408 154 L 408 168", "otp", "cond2")}
+          ${arrow("M 320 204 L 303 204 L 303 274", "cond2", "yes2")}
+          ${arrow("M 496 204 L 513 204 L 513 274", "cond2", "no2")}
+          ${arrow("M 98 218 L 98 358 L 303 358 L 303 376", "no1", "end")}
+          ${arrow("M 303 330 L 303 376", "yes2", "end")}
+          ${arrow("M 513 330 L 513 358 L 303 358 L 303 376", "no2", "end")}
+          ${pill("start", 100, 26, 96, 32, "開始")}
+          ${rectBox("input", 186, 10, 200, 32, ch.input)}
+          ${diamond("cond1", 286, 92, 90, 34, 'pw == "2026" ?')}
+          ${badge(142, 76, "No 錯誤", "no", edgeDim("cond1", "no1"))}
+          ${badge(454, 92, "Yes 正確", "yes", edgeDim("cond1", "otp"))}
+          ${rectBox("no1", 14, 164, 168, 54, ["輸出「密碼錯誤，", "拒絕登入」"])}
+          ${rectBox("otp", 330, 124, 156, 30, "輸入驗證碼 otp")}
+          ${diamond("cond2", 408, 204, 88, 34, 'otp == "8888" ?')}
+          ${badge(276, 238, "Yes", "yes", edgeDim("cond2", "yes2"))}
+          ${badge(540, 238, "No", "no", edgeDim("cond2", "no2"))}
+          ${rectBox("yes2", 214, 276, 178, 54, ["輸出「雙重驗證通過，", "歡迎登入！」"])}
+          ${rectBox("no2", 424, 276, 178, 54, ["輸出「驗證碼錯誤，", "請重試」"])}
+          ${pill("end", 303, 394, 128, 32, "結束")}
+        </svg>`;
       };
 
       const drawRight = () => {
