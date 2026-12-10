@@ -481,11 +481,11 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       "linear-gradient(90deg,#06b6d4,#6366f1)",
     ];
     return `<div style="width:100%;">
-      <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">${esc(title)}</div>
+      <div style="font-size:calc(15px * var(--fs-scale));font-weight:800;margin-bottom:8px;">${esc(title)}</div>
       ${items
         .map(
           (it, idx) => `<div style="margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:3px;">
+        <div style="display:flex;justify-content:space-between;font-size:calc(13.8px * var(--fs-scale));font-weight:800;margin-bottom:3px;">
           <span>${esc(it.label)}</span>
           <span style="font-family:var(--font-mono);color:var(--violet);">${esc(it.val)}${esc(it.unit || "")}</span>
         </div>
@@ -518,17 +518,17 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     const dots = list
       .map((s, i) => {
         const [cx, cy] = toXY(s.x, s.y);
-        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${i === 0 ? 7.5 : 5.5}" fill="${cols[i % cols.length]}" opacity="0.9"/><text x="${(cx + 9).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#221f33" font-size="10.5" font-weight="800">${esc(s.name)}</text>`;
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${i === 0 ? 7.5 : 5.5}" fill="${cols[i % cols.length]}" opacity="0.9"/><text x="${(cx + 9).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#221f33" font-size="12.8" font-weight="800">${esc(s.name)}</text>`;
       })
       .join("");
     return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;background:#fffaf5;border-radius:11px;border:1px solid var(--line);">
       <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#94a3b8" stroke-width="1.2"/>
       <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}" stroke="#94a3b8" stroke-width="1.2"/>
-      <text x="${w / 2}" y="${h - 6}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700">節奏速度 (0–10) →</text>
-      <text x="12" y="${h / 2}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700" transform="rotate(-90 12 ${h / 2})">能量指數 (0–10) →</text>
+      <text x="${w / 2}" y="${h - 6}" text-anchor="middle" fill="#64748b" font-size="12.8" font-weight="700">節奏速度 (0–10) →</text>
+      <text x="12" y="${h / 2}" text-anchor="middle" fill="#64748b" font-size="12.8" font-weight="700" transform="rotate(-90 12 ${h / 2})">能量指數 (0–10) →</text>
       ${topLine}${dots}
       <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8" fill="#f45d48" stroke="#fff" stroke-width="2.5"/>
-      <text x="${(mx + 10).toFixed(1)}" y="${(my - 6).toFixed(1)}" fill="#f45d48" font-size="11" font-weight="900">我的心情</text>
+      <text x="${(mx + 10).toFixed(1)}" y="${(my - 6).toFixed(1)}" fill="#f45d48" font-size="12.8" font-weight="900">我的心情</text>
     </svg>`;
   }
 
@@ -553,7 +553,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
 
     visualEl.innerHTML = `<div style="width:100%;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span style="font-size:12px;font-weight:800;color:var(--coral);">BPM ${bpm} · ${wave} · ${notes.length} 音符</span>
+        <span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--coral);">BPM ${bpm} · ${wave} · ${notes.length} 音符</span>
         <button type="button" class="btn btn-sm btn-primary" data-replay="1">重播旋律</button>
       </div>
       <div class="eq-stage">${notes
@@ -610,7 +610,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     host.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span class="quiz-tag">${esc(qObj.tag || "隨堂選擇題")}</span>
-        <span style="font-size:11.5px;font-weight:800;color:${solved ? "var(--mint)" : "var(--muted)"};">${solved ? "已答對並存雲端" : "點選答案自動批改"}</span>
+        <span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${solved ? "var(--mint)" : "var(--muted)"};">${solved ? "已答對並存雲端" : "點選答案自動批改"}</span>
       </div>
       <div class="quiz-q">${esc(qObj.q)}</div>
       <div class="quiz-opts">${qObj.options
@@ -643,7 +643,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     host.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="quiz-tag">${esc(bugObj.tag)}</span>
-        <span style="font-size:11.5px;font-weight:800;color:${solved ? "var(--mint)" : "var(--coral)"};">${solved ? "抓包成功" : "點擊有 Bug 的那一行"}</span>
+        <span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${solved ? "var(--mint)" : "var(--coral)"};">${solved ? "抓包成功" : "點擊有 Bug 的那一行"}</span>
       </div>
       <div class="quiz-q">${esc(bugObj.prompt)}</div>
       <div class="bug-line-list">${bugObj.lines
@@ -734,10 +734,10 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     host.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="role-chip quiz">互動電腦填空</span>
-        <strong style="font-size:14.5px;flex:1;">${esc(fillSpec.title)}</strong>
-        <span class="fill-status-tag" style="font-size:12px;font-weight:800;color:${saved.passed ? "var(--mint)" : "var(--amber)"};">${saved.passed ? "全部答對 (已存雲端)" : "作答後按檢查答案"}</span>
+        <strong style="font-size:calc(15.8px * var(--fs-scale));flex:1;">${esc(fillSpec.title)}</strong>
+        <span class="fill-status-tag" style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${saved.passed ? "var(--mint)" : "var(--amber)"};">${saved.passed ? "全部答對 (已存雲端)" : "作答後按檢查答案"}</span>
       </div>
-      ${fillSpec.desc ? `<p style="margin:0;font-size:13px;color:var(--ink-secondary);">${fillSpec.desc}</p>` : ""}
+      ${fillSpec.desc ? `<p style="margin:0;font-size:calc(15px * var(--fs-scale));color:var(--ink-secondary);">${fillSpec.desc}</p>` : ""}
       ${bodyHtml}
       <div class="btn-row" style="margin-top:2px;">
         <button type="button" class="btn btn-sm btn-primary" data-fill-check="1">檢查答案並存雲端</button>
@@ -843,7 +843,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     host.innerHTML = `
       <div class="qa-head">
         <span class="role-chip teach">${esc(qaSpec.badge || "電腦思考問答")}</span>
-        <span data-qa-stat="1" style="font-size:11.8px;font-weight:800;color:${countWords(savedText) >= 4 ? "var(--mint)" : "var(--muted)"};">${countWords(savedText) >= 4 ? "已填答並存雲端" : "直接在此輸入想法"}</span>
+        <span data-qa-stat="1" style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${countWords(savedText) >= 4 ? "var(--mint)" : "var(--muted)"};">${countWords(savedText) >= 4 ? "已填答並存雲端" : "直接在此輸入想法"}</span>
       </div>
       <p class="qa-prompt">${esc(qaSpec.prompt)}</p>
       <textarea class="qa-textarea" data-qa-input="1" placeholder="${esc(qaSpec.placeholder || "在這裡寫下你的觀察與理由，系統會自動存入雲端紀錄...")}">${esc(savedText)}</textarea>
@@ -895,10 +895,10 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span class="role-chip quiz">追蹤步驟 ${stepIdx + 1} / ${data.steps.length}</span>
-              <span style="font-size:13px;font-weight:800;color:var(--muted);">目前停在第 ${st.line + 1} 行</span>
+              <span style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--muted);">目前停在第 ${st.line + 1} 行</span>
             </div>
             <div class="trace-prog-bar"><div class="trace-prog-fill" style="width:${pct}%;"></div></div>
-            <div style="font-size:13.5px;font-weight:800;color:var(--violet);margin-top:10px;">此刻電腦記憶體裡的值（亮色＝剛改變）：</div>
+            <div style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--violet);margin-top:10px;">此刻電腦記憶體裡的值（亮色＝剛改變）：</div>
             <div class="trace-vars">${Object.entries(st.vars)
               .map(([k, v]) => {
                 const isChanged = stepIdx > 0 && String(prevVars[k]) !== String(v);
@@ -966,7 +966,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     host.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="role-chip quiz">${esc(p.ctConcept)}</span>
-        <span style="font-size:11.8px;font-weight:800;color:${solved ? "var(--mint)" : "var(--coral)"};">${solved ? "已解開（存於雲端）" : "難度：" + esc(p.difficulty)}</span>
+        <span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${solved ? "var(--mint)" : "var(--coral)"};">${solved ? "已解開（存於雲端）" : "難度：" + esc(p.difficulty)}</span>
       </div>
       <p style="margin:0;color:var(--ink);font-weight:700;">${esc(p.story)}</p>
       <div style="background:#fff;border-radius:12px;padding:6px;border:1px solid var(--line);">${p.svg}</div>
@@ -1046,7 +1046,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span class="role-chip teach">${esc(q.tag || "程式碼識讀")}</span>
-                <span style="font-family:var(--font-mono);font-size:13.5px;color:var(--muted);">${activePos + 1} / ${qs.length}</span>
+                <span style="font-family:var(--font-mono);font-size:calc(15px * var(--fs-scale));color:var(--muted);">${activePos + 1} / ${qs.length}</span>
               </div>
               <div class="card-h">${esc(q.title)}</div>
               ${q.code ? `<div style="margin-top:8px;">${renderCodeStatic(q.code)}</div>` : `<div class="w-card peach" style="margin-top:8px;"><p style="margin:0;font-weight:700;">這是一道觀念邏輯推演題，請仔細閱讀右側題幹與條件！</p></div>`}
@@ -1068,7 +1068,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             </div>
             <div class="btn-row" style="justify-content:space-between;margin-top:12px;">
               <button type="button" class="btn btn-sm" data-mnav="-1" ${activePos === 0 ? "disabled" : ""}>← 上一題</button>
-              <span style="font-size:13.5px;font-weight:800;color:var(--mint);">本組已通關 ${qs.filter((x) => state.checks[x.id]?.correct).length} / ${qs.length} 題</span>
+              <span style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--mint);">本組已通關 ${qs.filter((x) => state.checks[x.id]?.correct).length} / ${qs.length} 題</span>
               <button type="button" class="btn btn-sm btn-primary" data-mnav="1" ${activePos === qs.length - 1 ? "disabled" : ""}>下一題 →</button>
             </div>
           </div>
@@ -1139,9 +1139,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="role-chip ${passed ? "handout" : "student"}">${passed ? "本關已通過" : "Python 實作挑戰"}</span>
-                <span style="font-size:12px;font-weight:800;color:var(--muted);">已通關 ${drills.filter((x) => state.labs[x.id]?.passed).length} / ${drills.length} 關</span>
+                <span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--muted);">已通關 ${drills.filter((x) => state.labs[x.id]?.passed).length} / ${drills.length} 關</span>
               </div>
-              <div class="card-h" style="margin-top:8px;font-size:16px;">${esc(d.title)}</div>
+              <div class="card-h" style="margin-top:8px;font-size:calc(17.5px * var(--fs-scale));">${esc(d.title)}</div>
               <p style="margin:4px 0 10px;">${d.desc}</p>
               <div class="test-list" id="dojo-tests">
                 ${(d.tests || [])
@@ -1270,7 +1270,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <img src="${esc(slide.image || "/assets/hero-studio.jpg")}" alt="${esc(slide.imageAlt || "陽光溫馨的幾何光學創作工作台")}" />
           <canvas class="hero-fx-canvas" id="hero-fx-canvas"></canvas>
           <div class="photo-hero-body">
-            <div style="font-family:var(--font-display);font-size:13px;font-weight:800;letter-spacing:0.08em;color:#ffd57e;text-transform:uppercase;">${esc(slide.eyebrow || "TELEARN 得能教育 · 從點子到作品：數位創造者 × 思維 × AI 互動工坊")}</div>
+            <div style="font-family:var(--font-display);font-size:calc(15px * var(--fs-scale));font-weight:800;letter-spacing:0.08em;color:#ffd57e;text-transform:uppercase;">${esc(slide.eyebrow || "TELEARN 得能教育 · 從點子到作品：數位創造者 × 思維 × AI 互動工坊")}</div>
             <h1>${slide.headline}</h1>
             <p>${slide.lead}</p>
             <div class="btn-row" style="margin-top:14px;">
@@ -1381,7 +1381,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div class="photo-card"><img src="/assets/lab-synth-visual.jpg" alt="陽光奶油色桌面合成器" /></div>
             <div class="visual-stage" id="synth-visual" style="flex:1;min-height:145px;">
-              <span style="color:var(--muted);font-size:13.5px;text-align:center;">按下左側「執行並播放旋律」，這裡會跳出即時音波條並播放你的 Python 音樂！</span>
+              <span style="color:var(--muted);font-size:calc(15px * var(--fs-scale));text-align:center;">按下左側「執行並播放旋律」，這裡會跳出即時音波條並播放你的 Python 音樂！</span>
             </div>
           </div>
         </div>`;
@@ -1486,7 +1486,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   const lines = (Array.isArray(segs) ? segs : [])
                     .map((s) => `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${esc(s.color || "#f45d48")}" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>`)
                     .join("");
-                  vis.innerHTML = `<svg viewBox="0 0 320 240" style="width:100%;max-width:340px;height:215px;margin:0 auto;background:#201e30;border-radius:14px;">${lines}</svg>`;
+                  vis.innerHTML = `<svg viewBox="0 0 320 240" style="width:100%;max-width:440px;height:290px;margin:0 auto;background:#201e30;border-radius:14px;">${lines}</svg>`;
                 } else if (l.startsWith("__DEMO_PIXEL__")) {
                   const grid = JSON.parse(l.slice("__DEMO_PIXEL__".length));
                   const cols = grid[0] ? grid[0].length : 9;
@@ -1494,7 +1494,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                 } else if (l.startsWith("__DEMO_PWD__")) {
                   const d = JSON.parse(l.slice("__DEMO_PWD__".length));
                   const col = d.score >= 80 ? "#059669" : d.score >= 50 ? "#d97706" : "#e11d74";
-                  vis.innerHTML = `<div style="width:100%;text-align:center;"><div style="font-size:12px;color:var(--muted);font-weight:800;">GPU 暴力破解估計</div><div style="font-family:var(--font-display);font-size:28px;font-weight:900;color:${col};margin:6px 0;">${esc(d.label)}</div><div style="height:10px;border-radius:999px;background:rgba(114,98,148,0.15);overflow:hidden;margin:8px 0;"><div style="height:100%;width:${d.score}%;background:${col};"></div></div><div style="font-size:12.5px;color:var(--ink-secondary);">字元池 ${d.pool} · 長度 ${d.len} · 分數 ${d.score}/100</div></div>`;
+                  vis.innerHTML = `<div style="width:100%;text-align:center;"><div style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);font-weight:800;">GPU 暴力破解估計</div><div style="font-family:var(--font-display);font-size:calc(28px * var(--fs-scale));font-weight:900;color:${col};margin:6px 0;">${esc(d.label)}</div><div style="height:10px;border-radius:999px;background:rgba(114,98,148,0.15);overflow:hidden;margin:8px 0;"><div style="height:100%;width:${d.score}%;background:${col};"></div></div><div style="font-size:calc(15px * var(--fs-scale));color:var(--ink-secondary);">字元池 ${d.pool} · 長度 ${d.len} · 分數 ${d.score}/100</div></div>`;
                 } else clean.push(l);
               });
             con.textContent = clean.join("\n") || "> 渲染成功！";
@@ -1525,7 +1525,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
             ${cardList.length > 1 ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:13px;font-weight:800;color:var(--muted);">點擊任一卡片可聚光放大，或用「逐張揭曉」帶動課堂討論</span>
+              <span style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--muted);">點擊任一卡片可聚光放大，或用「逐張揭曉」帶動課堂討論</span>
               <div class="btn-row" style="margin:0;">
                 <button type="button" class="btn btn-sm btn-violet" id="pc-step-btn">逐張揭曉 ▶</button>
                 <button type="button" class="btn btn-sm" id="pc-showall-btn">全部顯示</button>
@@ -1598,7 +1598,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div class="w-card violet">
             <div class="card-h">互動模擬：楊立昆演講 × 傑文斯悖論（拖動 AI 效率倍數！）</div>
             <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
-              <span style="font-size:13.5px;font-weight:800;">AI 工具效率提升：<strong id="jev-val" style="color:var(--violet);">5</strong> 倍</span>
+              <span style="font-size:calc(15px * var(--fs-scale));font-weight:800;">AI 工具效率提升：<strong id="jev-val" style="color:var(--violet);">5</strong> 倍</span>
               <input type="range" id="jev-slider" min="1" max="10" value="5" style="flex:1;" />
             </div>
             <div id="jev-visual" class="visual-stage" style="flex:1;"></div>
@@ -1632,7 +1632,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="split-2">
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:14px;">CMU 五位教授座談〈Are We Cooked?〉六大觀點（點擊卡片翻開）</strong>
+              <strong style="font-size:calc(15.8px * var(--fs-scale));">CMU 五位教授座談〈Are We Cooked?〉六大觀點（點擊卡片翻開）</strong>
               <button type="button" class="btn btn-sm" id="cmu-toggle-all">全部翻開</button>
             </div>
             <div class="split-even" id="cmu-cards-grid" style="gap:8px;">
@@ -1645,14 +1645,14 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div class="w-card peach" style="padding:12px 14px;">
               <div class="card-h">5 步驟人機協作 SOP × 能力放大乘數（試著把「基數」拉到 0！）</div>
               <p><strong>1. 定規格</strong> → <strong>2. 親手寫核心</strong> → <strong>3. 帶架構請 AI 擴充</strong> → <strong>4. 口譯＋邊界抓錯</strong> → <strong>5. 客製發表</strong>。</p>
-              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;font-weight:800;">
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:calc(15px * var(--fs-scale));font-weight:800;">
                 <span>你的思考架構基數 <strong id="mult-base-val" style="color:var(--coral);">3</strong></span>
                 <input type="range" id="mult-base" min="0" max="10" value="3" style="flex:1;" />
                 <span>× AI 倍數 <strong id="mult-ai-val" style="color:var(--violet);">10</strong></span>
                 <input type="range" id="mult-ai" min="1" max="20" value="10" style="flex:1;" />
-                <span class="grad-text" style="font-size:20px;" id="mult-score">30</span>
+                <span class="grad-text" style="font-size:calc(20px * var(--fs-scale));" id="mult-score">30</span>
               </div>
-              <div id="mult-verdict" style="margin-top:6px;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:800;"></div>
+              <div id="mult-verdict" style="margin-top:6px;padding:6px 10px;border-radius:8px;font-size:calc(15px * var(--fs-scale));font-weight:800;"></div>
             </div>
             <div id="cmu-quiz" style="flex:1;"></div>
           </div>
@@ -1710,7 +1710,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <button type="button" class="pill-btn" data-kn="1">情境 B：「把這兩個數字隨便算一算就好」</button>
             <button type="button" class="pill-btn" data-kn="2">情境 C：「直接用心電感應猜出明天的樂透號碼」</button>
           </div>
-          <div id="knuth-explain" style="padding:12px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line-strong);font-size:13.8px;font-weight:700;color:var(--ink);"></div>
+          <div id="knuth-explain" style="padding:12px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line-strong);font-size:calc(15px * var(--fs-scale));font-weight:700;color:var(--ink);"></div>
         </div>
         ${slide.diagram ? `<div class="concept-svg-wrap">${DIAG.render(slide.diagram)}</div>` : ""}`;
       const showK = (i, animate = false) => {
@@ -1831,7 +1831,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         $("as-view").innerHTML = `<div style="width:100%;" class="${animate ? "panel-pop" : ""}">
           ${renderCodeStatic(s.code)}
           <div class="trace-vars" style="margin-top:10px;">
-            ${s.boxes.map((b) => `<div class="var-chip ${animate ? "box-drop-in changed" : ""}" style="font-size:16px;"><span>${b.name} =</span><strong>${b.val}</strong> <small style="color:var(--muted);font-family:var(--font-sans);margin-left:6px;">${b.old}</small></div>`).join("")}
+            ${s.boxes.map((b) => `<div class="var-chip ${animate ? "box-drop-in changed" : ""}" style="font-size:calc(17.5px * var(--fs-scale));"><span>${b.name} =</span><strong>${b.val}</strong> <small style="color:var(--muted);font-family:var(--font-sans);margin-left:6px;">${b.old}</small></div>`).join("")}
           </div>
           <p style="margin:8px 0 0;font-weight:800;color:var(--ink);">${s.note}</p>
         </div>`;
@@ -1857,8 +1857,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <div class="card-h">型態碰撞機：點選一組看為何 <code>"20" + "20"</code> 不是 40！</div>
               <div class="pill-bar" id="col-tabs"></div>
               <div class="collider-row" style="margin-top:6px;">
-                <div class="collider-slot" id="col-left"></div><div style="font-size:20px;font-weight:900;color:#ffd57e;" id="col-op"></div>
-                <div class="collider-slot" id="col-right"></div><div style="font-size:20px;font-weight:900;color:#7de8d0;">=</div>
+                <div class="collider-slot" id="col-left"></div><div style="font-size:calc(20px * var(--fs-scale));font-weight:900;color:#ffd57e;" id="col-op"></div>
+                <div class="collider-slot" id="col-right"></div><div style="font-size:calc(20px * var(--fs-scale));font-weight:900;color:#7de8d0;">=</div>
                 <div class="collider-out" id="col-out"></div>
               </div>
               <p id="col-explain" style="margin-top:8px;font-weight:700;"></p>
@@ -1955,11 +1955,11 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div class="card-h">真實帳目清理步進賽道（過濾負數、累計大額、防當機）</div>
             <div class="array-strip" id="stepper-strip"></div>
             <div class="grid-3" style="margin:6px 0;">
-              <div class="w-card peach" style="padding:8px;text-align:center;"><span style="font-size:11px;font-weight:800;">有效總計</span><strong style="font-size:20px;color:var(--coral);" id="st-total">0</strong></div>
-              <div class="w-card sky" style="padding:8px;text-align:center;"><span style="font-size:11px;font-weight:800;">大額(&gt;=500)</span><strong style="font-size:20px;color:var(--sky);" id="st-big">0</strong></div>
-              <div class="w-card mint" style="padding:8px;text-align:center;"><span style="font-size:11px;font-weight:800;">單筆最高</span><strong style="font-size:20px;color:var(--mint);" id="st-max">—</strong></div>
+              <div class="w-card peach" style="padding:8px;text-align:center;"><span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">有效總計</span><strong style="font-size:calc(20px * var(--fs-scale));color:var(--coral);" id="st-total">0</strong></div>
+              <div class="w-card sky" style="padding:8px;text-align:center;"><span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">大額(&gt;=500)</span><strong style="font-size:calc(20px * var(--fs-scale));color:var(--sky);" id="st-big">0</strong></div>
+              <div class="w-card mint" style="padding:8px;text-align:center;"><span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">單筆最高</span><strong style="font-size:calc(20px * var(--fs-scale));color:var(--mint);" id="st-max">—</strong></div>
             </div>
-            <div id="st-log" style="font-size:12.5px;font-weight:800;color:var(--violet);min-height:22px;">點擊「下一步」觀察電腦每輪如何跳過異常負數！</div>
+            <div id="st-log" style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--violet);min-height:22px;">點擊「下一步」觀察電腦每輪如何跳過異常負數！</div>
             <div class="btn-row">
               <button type="button" class="btn btn-sm btn-primary" id="st-next-btn">下一步</button>
               <button type="button" class="btn btn-sm btn-mint" id="st-auto-btn">自動播放</button>
@@ -1974,7 +1974,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             let cls = "";
             if (i === stIdx) cls = v <= 0 ? "invalid" : "active";
             else if (i < stIdx) cls = v <= 0 ? "invalid" : "done";
-            return `<div class="array-cell ${cls}" style="flex:1 1 56px;"><div class="array-idx">[${i}]</div><div class="array-val" style="font-size:14px;">${v}</div></div>`;
+            return `<div class="array-cell ${cls}" style="flex:1 1 56px;"><div class="array-idx">[${i}]</div><div class="array-val" style="font-size:calc(15.8px * var(--fs-scale));">${v}</div></div>`;
           }).join("");
           $("st-total").textContent = stTotal;
           $("st-big").textContent = stBig;
@@ -2049,7 +2049,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                 <div class="switch-lamp off" id="lamp-not"><span><strong>not</strong> sunny（相反：真假大反轉！）</span><span>False</span></div>
               </div>
             </div>
-            <p style="font-size:12.5px;color:var(--muted);">生活比喻：去遊樂園玩需要「天氣晴朗 <code>and</code> 有門票」；晚餐吃麵 <code>or</code> 吃飯，只要有其中一種就能開動！</p>
+            <p style="font-size:calc(15px * var(--fs-scale));color:var(--muted);">生活比喻：去遊樂園玩需要「天氣晴朗 <code>and</code> 有門票」；晚餐吃麵 <code>or</code> 吃飯，只要有其中一種就能開動！</p>
           </div>
         </div>`;
       let bSunny = true, bTicket = true;
@@ -2138,7 +2138,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="split-2">
           <div class="w-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:13.5px;font-weight:800;">顧客消費金額：<strong id="flow-amt-val" style="color:var(--coral);">3,500</strong> 元</span>
+              <span style="font-size:calc(15px * var(--fs-scale));font-weight:800;">顧客消費金額：<strong id="flow-amt-val" style="color:var(--coral);">3,500</strong> 元</span>
               <div class="btn-row" style="margin:0;">
                 <button type="button" class="btn btn-sm btn-primary" id="flow-bad-btn">錯誤順序</button>
                 <button type="button" class="btn btn-sm btn-mint" id="flow-good-btn">正確順序</button>
@@ -2162,16 +2162,16 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         const h3 = !h1 && !h2;
         const badHit = !flowGood && flowAmt >= 3000;
         const stage = $("flow-svg-stage");
-        stage.innerHTML = `<svg viewBox="0 0 420 156" style="width:100%;max-height:156px;">
+        stage.innerHTML = `<svg viewBox="0 0 420 156" style="width:100%;max-height:225px;">
           <rect x="125" y="8" width="170" height="26" rx="8" fill="#fff" stroke="#f45d48" stroke-width="1.5"/><text x="210" y="25" text-anchor="middle" fill="#221f33" font-size="12" font-weight="800">amount = ${flowAmt}</text>
           <line x1="210" y1="34" x2="210" y2="48" stroke="#f45d48" stroke-width="2"/>
           <rect x="42" y="48" width="336" height="27" rx="8" fill="${h1 ? (badHit ? "#fdecf4" : "#e6f9f1") : "#fff"}" stroke="${h1 ? (badHit ? "#e11d74" : "#059669") : "#cbd5e1"}" stroke-width="${h1 ? 2.6 : 1.6}"/>
-          <text x="210" y="66" text-anchor="middle" fill="#221f33" font-size="11.5" font-family="JetBrains Mono,monospace">${flowGood ? "if amount >= 3000 → 75 折" : "if amount >= 1000 → 9 折"}</text>
+          <text x="210" y="66" text-anchor="middle" fill="#221f33" font-size="13.2" font-family="JetBrains Mono,monospace">${flowGood ? "if amount >= 3000 → 75 折" : "if amount >= 1000 → 9 折"}</text>
           <line x1="210" y1="75" x2="210" y2="88" stroke="${h1 ? "#cbd5e1" : "#f45d48"}" stroke-width="2"/>
           <rect x="42" y="88" width="336" height="27" rx="8" fill="${h2 ? "#e6f9f1" : "#fff"}" stroke="${h2 ? "#059669" : "#cbd5e1"}" stroke-width="${h2 ? 2.6 : 1.6}"/>
-          <text x="210" y="106" text-anchor="middle" fill="#221f33" font-size="11.5" font-family="JetBrains Mono,monospace">${flowGood ? "elif amount >= 1000 → 9 折" : "elif amount >= 3000 → 75 折"}</text>
+          <text x="210" y="106" text-anchor="middle" fill="#221f33" font-size="13.2" font-family="JetBrains Mono,monospace">${flowGood ? "elif amount >= 1000 → 9 折" : "elif amount >= 3000 → 75 折"}</text>
           <rect x="118" y="124" width="184" height="24" rx="8" fill="${h3 ? "#e8f6fe" : "#fff"}" stroke="${h3 ? "#0284c7" : "#cbd5e1"}" stroke-width="${h3 ? 2.4 : 1.5}"/>
-          <text x="210" y="140" text-anchor="middle" fill="#4e4a66" font-size="11">else → 原價無折扣</text>
+          <text x="210" y="140" text-anchor="middle" fill="#4e4a66" font-size="12.8">else → 原價無折扣</text>
         </svg>`;
         const note = $("flow-result-note");
         note.style.color = badHit ? "var(--pink)" : "var(--mint)";
@@ -2218,8 +2218,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div class="w-card" style="padding:10px 12px;"><div class="grid-3" id="s1-selectors"></div></div>
             <div class="preview-card" style="flex:1;">
               <span class="preview-badge" id="s1-prev-badge">即時互動結果</span>
-              <h3 id="s1-prev-title" style="margin:3px 0 5px;font-size:18px;">按下左側「套用並試玩」！</h3>
-              <p id="s1-prev-desc" style="margin:0 0 8px;font-size:13.2px;"></p>
+              <h3 id="s1-prev-title" style="margin:3px 0 5px;font-size:calc(18px * var(--fs-scale));">按下左側「套用並試玩」！</h3>
+              <p id="s1-prev-desc" style="margin:0 0 8px;font-size:calc(15px * var(--fs-scale));"></p>
               <span class="role-chip teach" id="s1-prev-tag">準備就緒</span>
             </div>
             <div class="console-box" id="s1-scan-out" style="margin-top:0;">按「全組合掃描」一次跑完所有排列組合，檢查有沒有永遠走不到的死路！</div>
@@ -2282,11 +2282,11 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div class="w-card violet">
             <div class="card-h">互動實驗：拉滑桿看 <code>range()</code> 產出序列（試試負數倒數！）</div>
             <div class="grid-3" style="margin:8px 0;">
-              <div><label style="font-size:12px;font-weight:800;">起點 <strong id="rng-s">1</strong></label><input type="range" id="rng-start" min="0" max="10" value="1" style="width:100%;" /></div>
-              <div><label style="font-size:12px;font-weight:800;">終點 <strong id="rng-e">10</strong></label><input type="range" id="rng-stop" min="0" max="14" value="10" style="width:100%;" /></div>
-              <div><label style="font-size:12px;font-weight:800;">間隔 <strong id="rng-st">2</strong></label><input type="range" id="rng-step" min="-3" max="4" value="2" style="width:100%;" /></div>
+              <div><label style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">起點 <strong id="rng-s">1</strong></label><input type="range" id="rng-start" min="0" max="10" value="1" style="width:100%;" /></div>
+              <div><label style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">終點 <strong id="rng-e">10</strong></label><input type="range" id="rng-stop" min="0" max="14" value="10" style="width:100%;" /></div>
+              <div><label style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">間隔 <strong id="rng-st">2</strong></label><input type="range" id="rng-step" min="-3" max="4" value="2" style="width:100%;" /></div>
             </div>
-            <div style="font-family:var(--font-mono);font-size:14px;font-weight:800;color:var(--coral);margin:4px 0;" id="rng-code">for i in range(1, 10, 2):</div>
+            <div style="font-family:var(--font-mono);font-size:calc(15.8px * var(--fs-scale));font-weight:800;color:var(--coral);margin:4px 0;" id="rng-code">for i in range(1, 10, 2):</div>
             <div class="array-strip" id="rng-bubbles"></div>
             <div class="btn-row" style="margin-top:auto;">
               <button type="button" class="btn btn-sm" id="rng-preset-down">示範倒數 range(5, 0, -1)</button>
@@ -2330,7 +2330,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <button type="button" class="pill-btn" data-nest="grid">座標棋盤</button>
             </div>
             <div class="visual-stage" id="nest-view" style="flex:1;min-height:175px;"></div>
-            <p style="font-size:12px;color:var(--muted);margin:6px 0 0;">九九乘法表技巧：內層用 <code>print(f"{i}x{j}={i*j:2d}", end="  ")</code>，跑完一列再呼叫空 <code>print()</code> 換行！</p>
+            <p style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);margin:6px 0 0;">九九乘法表技巧：內層用 <code>print(f"{i}x{j}={i*j:2d}", end="  ")</code>，跑完一列再呼叫空 <code>print()</code> 換行！</p>
           </div>
           <div class="w-card sky">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -2338,12 +2338,12 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <img src="/assets/knight-physics-coord.jpg" alt="拋物線座標台" style="width:76px;height:44px;object-fit:cover;border-radius:8px;" />
             </div>
             <div class="grid-3" style="margin:6px 0;">
-              <div><label style="font-size:11.5px;font-weight:800;">水平 Vx: <strong id="phys-vx-val">6</strong></label><input type="range" id="phys-vx" min="2" max="12" value="6" style="width:100%;" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;">初速 Vy: <strong id="phys-vy-val">14</strong></label><input type="range" id="phys-vy" min="6" max="20" value="14" style="width:100%;" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;">重力 Ay: <strong id="phys-g-val">2.0</strong></label><input type="range" id="phys-g" min="1" max="4" step="0.5" value="2" style="width:100%;" /></div>
+              <div><label style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">水平 Vx: <strong id="phys-vx-val">6</strong></label><input type="range" id="phys-vx" min="2" max="12" value="6" style="width:100%;" /></div>
+              <div><label style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">初速 Vy: <strong id="phys-vy-val">14</strong></label><input type="range" id="phys-vy" min="6" max="20" value="14" style="width:100%;" /></div>
+              <div><label style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;">重力 Ay: <strong id="phys-g-val">2.0</strong></label><input type="range" id="phys-g" min="1" max="4" step="0.5" value="2" style="width:100%;" /></div>
             </div>
             <div class="visual-stage" id="phys-svg" style="flex:1;min-height:150px;"></div>
-            <p style="font-size:11.8px;color:var(--muted);margin:4px 0 0;">工程提醒：數學座標系的 Y 軸「向上為正」，螢幕像素座標的 Y 軸通常「向下為正」——寫遊戲前必先確認方向！</p>
+            <p style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);margin:4px 0 0;">工程提醒：數學座標系的 Y 軸「向上為正」，螢幕像素座標的 Y 軸通常「向下為正」——寫遊戲前必先確認方向！</p>
           </div>
         </div>`;
       const drawNest = (mode) => {
@@ -2351,15 +2351,15 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         let html = "";
         if (mode === "mul") {
           html = `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;">`;
-          for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) html += `<div style="padding:6px 2px;border-radius:7px;background:${(i + j) % 2 ? "#fff4ec" : "#f2ecfe"};text-align:center;font-family:var(--font-mono);font-size:11.5px;font-weight:800;">${i}×${j}=${i * j}</div>`;
+          for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) html += `<div style="padding:6px 2px;border-radius:7px;background:${(i + j) % 2 ? "#fff4ec" : "#f2ecfe"};text-align:center;font-family:var(--font-mono);font-size:calc(13.8px * var(--fs-scale));font-weight:800;">${i}×${j}=${i * j}</div>`;
           html += `</div>`;
         } else if (mode === "tri") {
-          html = `<div style="font-family:var(--font-mono);font-size:19px;line-height:1.48;color:var(--coral);font-weight:900;">`;
-          for (let i = 1; i <= 5; i++) html += `<div><span style="font-size:11px;color:var(--muted);margin-right:10px;">i=${i}</span>${"* ".repeat(i)}</div>`;
+          html = `<div style="font-family:var(--font-mono);font-size:calc(19px * var(--fs-scale));line-height:1.48;color:var(--coral);font-weight:900;">`;
+          for (let i = 1; i <= 5; i++) html += `<div><span style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);margin-right:10px;">i=${i}</span>${"* ".repeat(i)}</div>`;
           html += `</div>`;
         } else {
           html = `<div style="display:grid;grid-template-columns:repeat(5,32px);gap:5px;margin:0 auto;">`;
-          for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) html += `<div style="width:32px;height:32px;border-radius:7px;background:${(i + j) % 2 === 0 ? "#f45d48" : "#0ea5e9"};color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:800;">${i},${j}</div>`;
+          for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) html += `<div style="width:32px;height:32px;border-radius:7px;background:${(i + j) % 2 === 0 ? "#f45d48" : "#0ea5e9"};color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:calc(13.8px * var(--fs-scale));font-weight:800;">${i},${j}</div>`;
           html += `</div>`;
         }
         $("nest-view").innerHTML = html;
@@ -2380,12 +2380,12 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         const toSvg = (p) => [pad + (p.x / maxX) * (W - pad * 2), H - pad - (p.y / maxY) * (H - pad * 2)];
         const poly = pts.map((p) => toSvg(p).map((n) => n.toFixed(1)).join(",")).join(" ");
         const dots = pts.map((p, i) => { const [cx, cy] = toSvg(p); return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${i === 0 ? 5.5 : 4}" fill="${i === 0 ? "#059669" : "#f45d48"}"/>`; }).join("");
-        $("phys-svg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:148px;background:#fff;border-radius:10px;">
+        $("phys-svg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:225px;background:#fff;border-radius:10px;">
           <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#94a3b8" stroke-width="1.4"/>
           <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#94a3b8" stroke-width="1.4"/>
           <polyline points="${poly}" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="4 3"/>
           ${dots}
-          <text x="${W - 92}" y="20" font-size="10.5" font-weight="800" fill="#7c3aed">飛越 ${pts.length} 幀 · 最高 ${Math.round(maxY)}</text>
+          <text x="${W - 92}" y="20" font-size="12.8" font-weight="800" fill="#7c3aed">飛越 ${pts.length} 幀 · 最高 ${Math.round(maxY)}</text>
         </svg>`;
       };
       ["phys-vx", "phys-vy", "phys-g"].forEach((id) => $(id).addEventListener("input", drawPhys));
@@ -2414,7 +2414,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
           <div style="display:flex;flex-direction:column;gap:9px;">
             <div class="w-card peach" style="padding:10px 13px;">
-              <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;">
+              <div style="display:flex;align-items:center;gap:8px;font-size:calc(15px * var(--fs-scale));font-weight:800;">
                 <span>你的直覺押注：<strong id="guess-val" style="color:var(--coral);">50%</strong></span>
                 <input type="range" id="guess-slider" min="0" max="100" value="50" style="flex:1;" />
                 <button type="button" class="btn btn-sm btn-amber" id="lock-guess-btn">鎖定</button>
@@ -2422,7 +2422,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             </div>
             <div class="visual-stage" id="sim-chart-stage" style="min-height:165px;">
               <img src="/assets/s2-probability-lab.jpg" alt="彩珠鐘形機率實驗艙" style="width:100%;height:128px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />
-              <div style="text-align:center;font-size:12.5px;color:var(--muted);">按下左側執行鍵，用 10,000 次真實模擬驗證你的直覺！</div>
+              <div style="text-align:center;font-size:calc(15px * var(--fs-scale));color:var(--muted);">按下左側執行鍵，用 10,000 次真實模擬驗證你的直覺！</div>
             </div>
             ${slide.qa ? `<div id="sim-qa"></div>` : ""}
           </div>
@@ -2491,7 +2491,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div class="w-card">
             <div class="card-h">0-based 雙向索引條：點擊任一首歌查看正向與倒數索引！</div>
             <div class="array-strip" id="idx-strip"></div>
-            <div style="font-family:var(--font-mono);font-size:13px;font-weight:800;color:var(--coral);margin:6px 0;" id="idx-out">點上方歌曲卡片，體會「第 1 首 ＝ 索引 0」！</div>
+            <div style="font-family:var(--font-mono);font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--coral);margin:6px 0;" id="idx-out">點上方歌曲卡片，體會「第 1 首 ＝ 索引 0」！</div>
             <div class="photo-card" style="margin-top:auto;"><img src="/assets/studio-list-dict-shelf.jpg" alt="有序收納格與鑰匙標籤玻璃罐" style="height:126px;" /></div>
           </div>
           <div class="w-card violet" style="justify-content:space-between;">
@@ -2501,13 +2501,13 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                 ${SLICE_MODES.map((m, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-sl="${i}">${esc(m.expr)}</button>`).join("")}
               </div>
               <div class="array-strip" id="sl-strip"></div>
-              <div style="font-family:var(--font-mono);font-size:13px;font-weight:800;color:var(--violet);margin:6px 0;" id="sl-expr"></div>
+              <div style="font-family:var(--font-mono);font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--violet);margin:6px 0;" id="sl-expr"></div>
               <p id="sl-desc" style="font-weight:700;"></p>
             </div>
             <div id="sl-quiz"></div>
           </div>
         </div>`;
-      $("idx-strip").innerHTML = SONGS.map((s, i) => `<button type="button" class="array-cell" data-ii="${i}" style="cursor:pointer;"><div class="array-idx">[${i}] / [${i - SONGS.length}]</div><div class="array-val" style="font-size:13px;">${s}</div></button>`).join("");
+      $("idx-strip").innerHTML = SONGS.map((s, i) => `<button type="button" class="array-cell" data-ii="${i}" style="cursor:pointer;"><div class="array-idx">[${i}] / [${i - SONGS.length}]</div><div class="array-val" style="font-size:calc(15px * var(--fs-scale));">${s}</div></button>`).join("");
       $("idx-strip").querySelectorAll(".array-cell").forEach((cell) =>
         cell.addEventListener("click", () => {
           const i = Number(cell.dataset.ii);
@@ -2529,7 +2529,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           const seq = orderMap.get(i);
           const isHit = seq !== undefined;
           const animStyle = animate && isHit ? `animation-delay:${seq * 48}ms;` : "";
-          return `<div class="array-cell ${isHit ? "active" : ""} ${animate && isHit ? "slice-pop" : ""}" style="flex:1 1 48px;opacity:${isHit ? 1 : 0.35};padding:6px 3px;${animStyle}"><div class="array-idx">[${i}]</div><div class="array-val" style="font-size:13.5px;">${v}</div></div>`;
+          return `<div class="array-cell ${isHit ? "active" : ""} ${animate && isHit ? "slice-pop" : ""}" style="flex:1 1 48px;opacity:${isHit ? 1 : 0.35};padding:6px 3px;${animStyle}"><div class="array-idx">[${i}]</div><div class="array-val" style="font-size:calc(15px * var(--fs-scale));">${v}</div></div>`;
         }).join("");
         $("sl-expr").textContent = `${m.expr} → ${JSON.stringify(m.idxs.map((i) => SLICE_ARR[i]))}`;
         $("sl-desc").textContent = m.desc;
@@ -2552,17 +2552,17 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div class="w-card">
             <div class="card-h">互動二維矩陣：點擊任一格觀察 <code>arr[row][col]</code></div>
             <div class="mat-grid" id="mat2d-grid"></div>
-            <div style="font-family:var(--font-mono);font-size:14px;font-weight:900;color:var(--coral);text-align:center;margin-top:6px;" id="mat2d-out"></div>
-            <p style="font-size:12.5px;text-align:center;margin-top:4px;">口訣：先選「第幾列 (row)」、再選「第幾欄 (col)」，通通從 0 數起！</p>
+            <div style="font-family:var(--font-mono);font-size:calc(15.8px * var(--fs-scale));font-weight:900;color:var(--coral);text-align:center;margin-top:6px;" id="mat2d-out"></div>
+            <p style="font-size:calc(15px * var(--fs-scale));text-align:center;margin-top:4px;">口訣：先選「第幾列 (row)」、再選「第幾欄 (col)」，通通從 0 數起！</p>
           </div>
           <div id="md-quiz"></div>
         </div>`;
       let mr = 1, mc = 2;
       const drawM = (animate = false) => {
-        let html = `<div style="font-size:11px;font-weight:800;color:var(--muted);padding-top:8px;text-align:center;">r \\ c</div>`;
-        for (let c = 0; c < 3; c++) html += `<div style="font-size:11.5px;font-weight:800;color:var(--violet);padding-top:8px;text-align:center;">col ${c}</div>`;
+        let html = `<div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--muted);padding-top:8px;text-align:center;">r \\ c</div>`;
+        for (let c = 0; c < 3; c++) html += `<div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--violet);padding-top:8px;text-align:center;">col ${c}</div>`;
         for (let r = 0; r < 3; r++) {
-          html += `<div style="font-size:11.5px;font-weight:800;color:var(--coral);padding-top:10px;text-align:center;">row ${r}</div>`;
+          html += `<div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--coral);padding-top:10px;text-align:center;">row ${r}</div>`;
           for (let c = 0; c < 3; c++) {
             const picked = r === mr && c === mc;
             const cls = picked ? `picked${animate ? " slice-pop" : ""}` : r === mr || c === mc ? "rc-glow" : "";
@@ -2637,18 +2637,18 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;"><span class="role-chip teach">第 <span id="mr-step">1</span> / 10 步</span><button type="button" class="btn btn-sm" id="mr-reset">重玩一局</button></div>
               <div style="text-align:center;margin:10px 0 4px;">
-                <div style="font-size:12px;color:var(--muted);font-weight:800;">請心裡想一個 1～1000 的數字，電腦猜：</div>
-                <div class="grad-text" style="font-family:var(--font-display);font-size:50px;font-weight:900;line-height:1.1;" id="mr-guess">500</div>
+                <div style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);font-weight:800;">請心裡想一個 1～1000 的數字，電腦猜：</div>
+                <div class="grad-text" style="font-family:var(--font-display);font-size:calc(50px * var(--fs-scale));font-weight:900;line-height:1.1;" id="mr-guess">500</div>
               </div>
               <div class="range-bar-wrap"><div class="range-bar-active" id="mr-bar" style="left:0%;width:100%;"></div></div>
-              <div style="font-size:12.5px;color:var(--muted);font-weight:700;">鎖定範圍：<span id="mr-range">1 ～ 1000</span>（剩 <span id="mr-rem">1000</span> 個）</div>
+              <div style="font-size:calc(15px * var(--fs-scale));color:var(--muted);font-weight:700;">鎖定範圍：<span id="mr-range">1 ～ 1000</span>（剩 <span id="mr-rem">1000</span> 個）</div>
               <div class="btn-row" style="justify-content:center;">
                 <button type="button" class="btn btn-sm" id="mr-big">實際更大</button>
                 <button type="button" class="btn btn-sm btn-mint" id="mr-hit">猜中了！</button>
                 <button type="button" class="btn btn-sm" id="mr-small">實際更小</button>
               </div>
             </div>
-            <div id="mr-status" style="margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--surface-warm);font-size:12.5px;font-weight:800;">試試故意說謊矛盾，看電腦如何立刻用 low &gt; high 抓包！</div>
+            <div id="mr-status" style="margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--surface-warm);font-size:calc(15px * var(--fs-scale));font-weight:800;">試試故意說謊矛盾，看電腦如何立刻用 low &gt; high 抓包！</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="photo-card"><img src="/assets/s2-loops-radar.jpg" alt="同心圓二分搜尋對半切模型" style="height:125px;" /></div>
@@ -2737,7 +2737,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div class="form-field"><label for="cap-r1">標準 1（防呆與異常保護）</label><input class="text-input" id="cap-r1" /></div>
             <div class="form-field"><label for="cap-r2">標準 2（核心邏輯與人性上限）</label><input class="text-input" id="cap-r2" /></div>
             <div class="form-field"><label for="cap-r3">標準 3（輸出視覺化與使用者體驗）</label><input class="text-input" id="cap-r3" /></div>
-            <p style="font-size:12px;color:var(--mint);font-weight:800;margin-top:auto;">填完會自動同步至雲端紀錄，下一頁立刻在視覺化舞台編寫與展示！</p>
+            <p style="font-size:calc(13.8px * var(--fs-scale));color:var(--mint);font-weight:800;margin-top:auto;">填完會自動同步至雲端紀錄，下一頁立刻在視覺化舞台編寫與展示！</p>
           </div>
         </div>`;
       const fields = [
@@ -2822,7 +2822,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               if (l.startsWith("__APP_CARD__")) {
                 const c = JSON.parse(l.slice("__APP_CARD__".length));
                 const viz = c.kind === "starmap" ? renderStarmapSVG(c.me, c.songs) : renderBarsHTML(c.title, c.items || []);
-                vis.innerHTML = `<span class="preview-badge">${esc(c.badge)}</span><h3 style="margin:3px 0 8px;font-size:17px;">${esc(c.title)}</h3>${viz}<div style="margin-top:8px;padding:8px 10px;border-radius:9px;font-size:12.5px;font-weight:800;background:${c.overload ? "var(--coral-soft)" : "var(--mint-soft)"};color:${c.overload ? "var(--coral)" : "var(--mint)"};">${esc(c.alert)}</div>`;
+                vis.innerHTML = `<span class="preview-badge">${esc(c.badge)}</span><h3 style="margin:3px 0 8px;font-size:calc(17.5px * var(--fs-scale));">${esc(c.title)}</h3>${viz}<div style="margin-top:8px;padding:8px 10px;border-radius:9px;font-size:calc(15px * var(--fs-scale));font-weight:800;background:${c.overload ? "var(--coral-soft)" : "var(--mint-soft)"};color:${c.overload ? "var(--coral)" : "var(--mint)"};">${esc(c.alert)}</div>`;
               } else clean.push(l);
             });
             con.textContent = clean.join("\n") || "> 視覺化渲染成功！";
@@ -2854,19 +2854,19 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         <div class="split-2">
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:13.5px;">8 張魔鬼邊界測試卡（隨機抽 2 張實測你的作品！）</strong>
+              <strong style="font-size:calc(15px * var(--fs-scale));">8 張魔鬼邊界測試卡（隨機抽 2 張實測你的作品！）</strong>
               <button type="button" class="btn btn-sm btn-amber" id="draw-atk-btn">隨機抽 2 張</button>
             </div>
             <div class="split-even" id="atk-grid" style="gap:7px;">
               ${(C.ATTACK_CARDS || [])
-                .map((a, i) => `<div class="attack-card" data-ai="${i}"><div style="font-size:10px;font-weight:800;color:var(--coral);">${esc(a.num)}</div><div style="font-size:13px;font-weight:800;margin:2px 0;">${esc(a.title)}</div><div style="font-size:11.5px;color:var(--ink-secondary);">${esc(a.target)} → ${esc(a.check)}</div></div>`)
+                .map((a, i) => `<div class="attack-card" data-ai="${i}"><div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--coral);">${esc(a.num)}</div><div style="font-size:calc(15px * var(--fs-scale));font-weight:800;margin:2px 0;">${esc(a.title)}</div><div style="font-size:calc(13.8px * var(--fs-scale));color:var(--ink-secondary);">${esc(a.target)} → ${esc(a.check)}</div></div>`)
                 .join("")}
             </div>
           </div>
           <div class="w-card violet" style="justify-content:space-between;gap:10px;">
             <div>
               <div class="card-h">思維蛻變前後對照（出發點 vs. 現在的你）</div>
-              <div style="padding:9px 11px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:12.8px;margin-bottom:8px;">
+              <div style="padding:9px 11px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:calc(15px * var(--fs-scale));margin-bottom:8px;">
                 <strong>開場時的出發點想法：</strong><span style="color:var(--ink-secondary);">${esc(beforeText)}</span>
               </div>
               <div id="ar-qa"></div>
@@ -3043,23 +3043,23 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="radar-wrap">
-              <svg viewBox="0 0 180 166" class="radar-svg" style="width:160px;height:148px;flex-shrink:0;" id="cc-radar" role="img" aria-label="六大數位創造者能力即時雷達圖"></svg>
-              <div style="flex:1;min-width:150px;">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+              <svg viewBox="0 0 220 202" class="radar-svg" style="width:230px;height:210px;flex-shrink:0;" id="cc-radar" role="img" aria-label="六大數位創造者能力即時雷達圖"></svg>
+              <div style="flex:1;min-width:160px;">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
                   <img src="/assets/ico-design.jpg" class="craft-ico sm" alt="" />
                   <div>
-                    <div style="font-size:12.5px;font-weight:800;color:var(--muted);">作品健康完整度</div>
-                    <strong id="cc-score-txt" style="font-size:26px;font-family:var(--font-display);color:#047857;line-height:1.1;">100%</strong>
+                    <div style="font-size:calc(14.5px * var(--fs-scale));font-weight:800;color:var(--muted);">作品健康完整度</div>
+                    <strong id="cc-score-txt" style="font-size:calc(28px * var(--fs-scale));font-family:var(--font-display);color:#047857;line-height:1.1;">100%</strong>
                   </div>
                 </div>
-                <p style="margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--ink-secondary);">程式只是 6 塊拼圖之一。真正的主角是<strong>能把觀察、創意、設計、邏輯、AI 協作與驗證串成作品的你</strong>！</p>
+                <p style="margin:6px 0 0;font-size:calc(15.5px * var(--fs-scale));line-height:1.6;color:var(--ink-secondary);">程式只是 6 塊拼圖之一。真正的主角是<strong>能把觀察、創意、設計、邏輯、AI 協作與驗證串成作品的你</strong>！</p>
               </div>
             </div>
             <div id="cc-qa" style="flex:1;"></div>
           </div>
         </div>`;
 
-      const cx = 90, cy = 83, R = 56;
+      const cx = 110, cy = 101, R = 68;
       const labels = ["觀察", "創意", "設計", "邏輯", "AI協作", "驗證"];
       const ptAt = (i, r) => {
         const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
@@ -3073,18 +3073,18 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const outerPts = PILLARS.map((_, i) => ptAt(i, R).map((n) => n.toFixed(1)).join(",")).join(" ");
       const midPts = PILLARS.map((_, i) => ptAt(i, R * 0.52).map((n) => n.toFixed(1)).join(",")).join(" ");
       $("cc-radar").innerHTML = `
-        <polygon points="${outerPts}" fill="#fff" stroke="#ddd4ec" stroke-width="1.4"/>
-        <polygon points="${midPts}" fill="none" stroke="#ece6f7" stroke-width="1" stroke-dasharray="3 3"/>
+        <polygon points="${outerPts}" fill="#fff" stroke="#ddd4ec" stroke-width="1.6"/>
+        <polygon points="${midPts}" fill="none" stroke="#ece6f7" stroke-width="1.1" stroke-dasharray="3 3"/>
         ${PILLARS.map((_, i) => {
           const [x, y] = ptAt(i, R);
-          return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ece6f7" stroke-width="1"/>`;
+          return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ece6f7" stroke-width="1.1"/>`;
         }).join("")}
-        <polygon id="cc-radar-poly" points="${outerPts}" fill="rgba(16,185,129,0.28)" stroke="#059669" stroke-width="2.4"/>
+        <polygon id="cc-radar-poly" points="${outerPts}" fill="rgba(16,185,129,0.28)" stroke="#059669" stroke-width="2.6"/>
         ${PILLARS.map((_, i) => {
           const [vx, vy] = ptAt(i, R);
-          const [lx, ly] = ptAt(i, R + 16);
-          return `<circle id="cc-dot-${i}" cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="4.2" fill="#059669"/>
-            <text id="cc-lbl-${i}" x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#221f33">${labels[i]}</text>`;
+          const [lx, ly] = ptAt(i, R + 21);
+          return `<circle id="cc-dot-${i}" cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="4.8" fill="#059669"/>
+            <text id="cc-lbl-${i}" x="${lx.toFixed(1)}" y="${(ly + 4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#221f33">${labels[i]}</text>`;
         }).join("")}`;
 
       const animateRadar = (animate) => {
@@ -3285,7 +3285,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               </div>
             </div>
             <div class="card-h" style="margin-top:10px;">${esc(m.question)}</div>
-            <div class="live-canvas-stage" style="height:152px;margin:10px 0;border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};" title="點擊畫布執行一次封包攔截測試">
+            <div class="live-canvas-stage" style="height:215px;margin:10px 0;border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};" title="點擊畫布執行一次封包攔截測試">
               <canvas id="ag-live-canvas"></canvas>
             </div>
             <div class="console-box ${shieldOn ? "" : "has-error"}" id="ag-console-box" style="margin-top:0;">${esc(shieldOn ? m.onLog : m.offLog)}</div>
@@ -3313,78 +3313,78 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
 
             // Calm steady track line (zero marching!)
             ctx.strokeStyle = shieldOn ? "rgba(5,150,105,0.28)" : "rgba(244,93,72,0.34)";
-            ctx.lineWidth = 3;
+            ctx.lineWidth = 3.5;
             ctx.beginPath();
-            ctx.moveTo(leftX + 44, midY);
-            ctx.lineTo(rightX - 44, midY);
+            ctx.moveTo(leftX + 58, midY);
+            ctx.lineTo(rightX - 58, midY);
             ctx.stroke();
 
             // Center Shield Module
             if (shieldOn) {
               if (shieldFlash > 0) {
                 ctx.beginPath();
-                ctx.arc(midX, midY, 32 + shieldFlash * 12, 0, Math.PI * 2);
+                ctx.arc(midX, midY, 44 + shieldFlash * 14, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(16,185,129,${0.25 * shieldFlash})`;
                 ctx.fill();
               }
               ctx.beginPath();
-              ctx.arc(midX, midY, 27, 0, Math.PI * 2);
+              ctx.arc(midX, midY, 38, 0, Math.PI * 2);
               ctx.fillStyle = "#ffffff";
               ctx.strokeStyle = "#059669";
-              ctx.lineWidth = 3;
+              ctx.lineWidth = 3.5;
               ctx.fill();
               ctx.stroke();
               ctx.fillStyle = "#047857";
-              ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+              ctx.font = "800 15px 'Noto Sans TC', sans-serif";
               ctx.textAlign = "center";
-              ctx.fillText(m.title.slice(0, 4), midX, midY + 4);
+              ctx.fillText(m.title.slice(0, 4), midX, midY + 5);
             } else {
               ctx.save();
-              ctx.setLineDash([5, 5]);
+              ctx.setLineDash([6, 5]);
               ctx.strokeStyle = "#f45d48";
-              ctx.lineWidth = 2.4;
+              ctx.lineWidth = 3;
               ctx.beginPath();
-              ctx.arc(midX, midY, 25, 0, Math.PI * 2);
+              ctx.arc(midX, midY, 36, 0, Math.PI * 2);
               ctx.stroke();
               ctx.restore();
               ctx.fillStyle = "#b91c1c";
-              ctx.font = "800 11px 'Noto Sans TC', sans-serif";
+              ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
               ctx.textAlign = "center";
-              ctx.fillText("無防護!", midX, midY + 4);
+              ctx.fillText("無防護!", midX, midY + 5);
             }
 
             // Endpoint Nodes
             const drawNode = (x, label, sub, stroke) => {
               ctx.fillStyle = "#ffffff";
               ctx.strokeStyle = stroke;
-              ctx.lineWidth = 2.2;
+              ctx.lineWidth = 2.6;
               ctx.beginPath();
-              ctx.roundRect(x - 44, midY - 26, 88, 52, 12);
+              ctx.roundRect(x - 58, midY - 34, 116, 68, 14);
               ctx.fill();
               ctx.stroke();
               ctx.fillStyle = "#221f33";
-              ctx.font = "900 12px 'Noto Sans TC', sans-serif";
+              ctx.font = "900 15.5px 'Noto Sans TC', sans-serif";
               ctx.textAlign = "center";
-              ctx.fillText(label, x, midY - 2);
+              ctx.fillText(label, x, midY - 4);
               ctx.fillStyle = stroke;
-              ctx.font = "800 10.5px 'Noto Sans TC', sans-serif";
-              ctx.fillText(sub, x, midY + 15);
+              ctx.font = "800 13.5px 'Noto Sans TC', sans-serif";
+              ctx.fillText(sub, x, midY + 19);
             };
             drawNode(leftX, "AI Agent", "送出動作", "#7c3aed");
             drawNode(rightX, shieldOn ? "系統安全" : "風險爆發!", shieldOn ? "只放行合法" : "紅點直闖!", shieldOn ? "#059669" : "#e11d48");
 
             // Top caption
             ctx.fillStyle = "#5d536b";
-            ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+            ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
             ctx.textAlign = "left";
-            ctx.fillText(statusCaption, 12, 21);
+            ctx.fillText(statusCaption, 16, 26);
           };
 
           let shieldFlash = 0;
           const runBurstFrame = () => {
             if (!agCanvas.isConnected) return;
-            const w = agCanvas.clientWidth || 520;
-            const h = agCanvas.clientHeight || 152;
+            const w = agCanvas.clientWidth || 560;
+            const h = agCanvas.clientHeight || 215;
             if (agCanvas.width !== w || agCanvas.height !== h) { agCanvas.width = w; agCanvas.height = h; }
             const midX = w * 0.5, rightX = w * 0.86, midY = h * 0.54;
 
@@ -3735,12 +3735,12 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           const w = Math.max(40, label.length * 10 + 14);
           return `<g${dim ? ' opacity="0.3"' : ""}>
             <rect x="${cx - w / 2}" y="${cy - 10}" width="${w}" height="20" rx="10" fill="${bg}" stroke="${bd}" stroke-width="1.3"/>
-            <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${fg}" font-size="11" font-weight="900">${esc(label)}</text>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${fg}" font-size="12.8" font-weight="900">${esc(label)}</text>
           </g>`;
         };
 
         if (ch.mode === "single") {
-          return `<svg viewBox="0 0 560 326" style="width:100%;height:auto;max-height:310px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="標準流程圖解答">
+          return `<svg viewBox="0 0 560 326" style="width:100%;height:auto;max-height:400px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="標準流程圖解答">
             ${defs}
             ${arrow("M 280 42 L 280 58", "start", "input")}
             ${arrow("M 280 94 L 280 112", "input", "cond1")}
@@ -3760,7 +3760,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         }
 
         if (ch.mode === "guard") {
-          return `<svg viewBox="0 0 620 398" style="width:100%;height:auto;max-height:330px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="滿千折150防呆流程圖解答">
+          return `<svg viewBox="0 0 620 398" style="width:100%;height:auto;max-height:420px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="滿千折150防呆流程圖解答">
             ${defs}
             ${arrow("M 148 26 L 184 26", "start", "input")}
             ${arrow("M 286 42 L 286 56", "input", "cond1")}
@@ -3786,7 +3786,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </svg>`;
         }
 
-        return `<svg viewBox="0 0 620 422" style="width:100%;height:auto;max-height:335px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="密碼與OTP雙重驗證流程圖解答">
+        return `<svg viewBox="0 0 620 422" style="width:100%;height:auto;max-height:430px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="密碼與OTP雙重驗證流程圖解答">
           ${defs}
           ${arrow("M 148 26 L 184 26", "start", "input")}
           ${arrow("M 286 42 L 286 56", "input", "cond1")}
@@ -3823,9 +3823,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <img src="/assets/ico-logic.jpg" class="craft-ico sm" alt="" />
               <div class="card-h" style="margin:0;">標準解答流程圖（先在紙上畫完再揭曉！）</div>
             </div>
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:18px;border:2px dashed rgba(124,58,237,0.32);border-radius:16px;background:rgba(255,255,255,0.72);">
-              <div style="font-size:17px;font-weight:900;color:var(--violet);">解答目前隱藏中，保留你的獨立思考空間！</div>
-              <p style="margin:0;max-width:420px;line-height:1.65;">請先依照左側步驟，在白紙上用<strong>圓角框（開始／結束）</strong>、<strong>長方形（輸入／計算／輸出）</strong>、<strong>菱形（Yes／No 判斷）</strong>和<strong>箭頭</strong>把流程圖畫出來。<br />畫完後按下方按鈕揭曉標準解答，還能模擬真實測資跑軌驗證，並對照對應的 Python 程式碼！</p>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:12px 16px;border:2px dashed rgba(124,58,237,0.32);border-radius:16px;background:rgba(255,255,255,0.72);">
+              <div style="font-size:calc(17.5px * var(--fs-scale));font-weight:900;color:var(--violet);">解答目前隱藏中，保留你的獨立思考空間！</div>
+              <p style="margin:0;max-width:440px;line-height:1.56;">請先照左側步驟在白紙上用<strong>圓角框</strong>、<strong>長方形</strong>、<strong>菱形</strong>與<strong>箭頭</strong>畫出流程圖，畫好後再揭曉標準解答與 Python 對照！</p>
               <button type="button" class="btn btn-primary" id="ps-reveal-btn">揭曉這題參考解答流程圖 ▶</button>
             </div>`;
           $("ps-reveal-btn").addEventListener("click", () => {
@@ -4064,10 +4064,10 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                     <span style="color:var(--violet);">互動 input() 輸入資料：</span>
                     ${m.sampleInputs
                       .map(
-                        (item, idx) => `<label style="display:inline-flex;align-items:center;gap:4px;"><span>${esc(item.label)}</span><input type="text" class="text-input mc-in-val" data-in-idx="${idx}" value="${esc(item.value)}" style="width:${item.width || 92}px;padding:4px 8px;font-size:13px;" /></label>`,
+                        (item, idx) => `<label style="display:inline-flex;align-items:center;gap:4px;"><span>${esc(item.label)}</span><input type="text" class="text-input mc-in-val" data-in-idx="${idx}" value="${esc(item.value)}" style="width:${item.width || 92}px;padding:4px 8px;font-size:calc(15px * var(--fs-scale));" /></label>`,
                       )
                       .join("")}
-                    <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer;"><input type="checkbox" id="mc-use-prompt" />改用即時彈窗輸入</label>
+                    <label style="display:inline-flex;align-items:center;gap:4px;font-size:calc(13.8px * var(--fs-scale));color:var(--muted);cursor:pointer;"><input type="checkbox" id="mc-use-prompt" />改用即時彈窗輸入</label>
                   </div>`
                 : ""
             }
@@ -4227,26 +4227,26 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         $("op-cast-btn").className = `btn btn-sm ${useCast ? "btn-mint" : "btn-amber"}`;
         $("op-track").innerHTML = `
           <div class="pipe-node ${litStage === 0 ? "lit" : ""}">
-            <div style="font-size:12px;font-weight:800;color:var(--coral);">1. input() 原始文字</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:17px;margin-top:4px;">"${esc(curRaw)}"</div>
-            <div style="font-size:12px;color:var(--muted);">型態：str</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--coral);">1. input() 原始文字</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(17.5px * var(--fs-scale));margin-top:4px;">"${esc(curRaw)}"</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);">型態：str</div>
           </div>
           <div class="pipe-arrow ${litStage >= 1 ? "lit" : ""}">→</div>
           <div class="pipe-node ${litStage === 1 ? (useCast ? "lit" : "lit-err") : ""}">
-            <div style="font-size:12px;font-weight:800;color:var(--violet);">2. 清洗與轉型閘門</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:15px;margin-top:4px;">${useCast ? `int("${esc(res.cleaned)}")` : "跳過 int()！"}</div>
-            <div style="font-size:12px;color:var(--muted);">${useCast ? (Number.isNaN(res.valInt) ? "轉型失敗" : `→ ${res.valInt} (int)`) : "仍是 str 文字"}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--violet);">2. 清洗與轉型閘門</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(16.5px * var(--fs-scale));margin-top:4px;">${useCast ? `int("${esc(res.cleaned)}")` : "跳過 int()！"}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);">${useCast ? (Number.isNaN(res.valInt) ? "轉型失敗" : `→ ${res.valInt} (int)`) : "仍是 str 文字"}</div>
           </div>
           <div class="pipe-arrow ${litStage >= 2 ? "lit" : ""}">→</div>
           <div class="pipe-node ${litStage === 2 ? "lit" : ""}">
-            <div style="font-size:12px;font-weight:800;color:var(--sky);">3. 運算處理齒輪</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:14.5px;margin-top:4px;">${esc(res.opExpr)}</div>
-            <div style="font-size:12px;color:var(--muted);">// 整除 · % 餘數 · ** 次方</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--sky);">3. 運算處理齒輪</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(15.8px * var(--fs-scale));margin-top:4px;">${esc(res.opExpr)}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);">// 整除 · % 餘數 · ** 次方</div>
           </div>
           <div class="pipe-arrow ${litStage >= 3 ? "lit" : ""}">→</div>
           <div class="pipe-node ${litStage === 3 ? (res.err ? "lit-err" : "lit-mint") : ""}">
-            <div style="font-size:12px;font-weight:800;color:${res.err ? "var(--coral)" : "var(--mint)"};">4. 最終輸出</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:14.5px;margin-top:4px;color:${res.err ? "#b91c1c" : "#047857"};">${esc(res.outVal)}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${res.err ? "var(--coral)" : "var(--mint)"};">4. 最終輸出</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(15.8px * var(--fs-scale));margin-top:4px;color:${res.err ? "#b91c1c" : "#047857"};">${esc(res.outVal)}</div>
           </div>`;
       };
 
@@ -4394,7 +4394,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           else if (mode === "for_range" && useCont && i === 2 && curStep >= 2) cls = "skipped";
           else if (i === curStep) cls = "active";
           else if (i < curStep) cls = "done";
-          return `<div class="loop-slot ${cls}">${esc(lbl)}${cls === "skipped" ? "<div style='font-size:10px;'>跳過</div>" : cls === "stopped" ? "<div style='font-size:10px;'>中斷</div>" : ""}</div>`;
+          return `<div class="loop-slot ${cls}">${esc(lbl)}${cls === "skipped" ? "<div style='font-size:calc(13.8px * var(--fs-scale));'>跳過</div>" : cls === "stopped" ? "<div style='font-size:calc(13.8px * var(--fs-scale));'>中斷</div>" : ""}</div>`;
         }).join("");
       };
 
@@ -4504,18 +4504,18 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         const intercepted = shieldMode && a.threat;
         $("ts-track").innerHTML = `
           <div class="pipe-node ${litPos === 0 ? "lit" : ""}">
-            <div style="font-size:12px;font-weight:800;color:var(--coral);">外部輸入</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:13.5px;margin-top:4px;word-break:break-all;">${esc(a.raw)}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--coral);">外部輸入</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(15px * var(--fs-scale));margin-top:4px;word-break:break-all;">${esc(a.raw)}</div>
           </div>
           <div class="pipe-arrow ${litPos >= 1 ? "lit" : ""}">→</div>
           <div class="pipe-node ${litPos === 1 ? (shieldMode ? "lit-mint" : "lit-err") : ""}">
-            <div style="font-size:12px;font-weight:800;color:${shieldMode ? "var(--mint)" : "var(--coral)"};">${shieldMode ? "try/except 氣囊盾" : "裸奔 eval()"}</div>
-            <div style="font-weight:900;font-size:14px;margin-top:4px;">${shieldMode ? (intercepted ? "精準攔截!" : "安全通過") : "直接執行!"}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${shieldMode ? "var(--mint)" : "var(--coral)"};">${shieldMode ? "try/except 氣囊盾" : "裸奔 eval()"}</div>
+            <div style="font-weight:900;font-size:calc(15.8px * var(--fs-scale));margin-top:4px;">${shieldMode ? (intercepted ? "精準攔截!" : "安全通過") : "直接執行!"}</div>
           </div>
           <div class="pipe-arrow ${litPos >= 2 ? "lit" : ""}">→</div>
           <div class="pipe-node ${litPos === 2 ? (hitErr ? "lit-err" : "lit-mint") : ""}">
-            <div style="font-size:12px;font-weight:800;color:${hitErr ? "var(--coral)" : "var(--mint)"};">系統狀態</div>
-            <div style="font-weight:900;font-size:14px;margin-top:4px;color:${hitErr ? "#b91c1c" : "#047857"};">${hitErr ? "當機 / 遭駭!" : "穩定運作"}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${hitErr ? "var(--coral)" : "var(--mint)"};">系統狀態</div>
+            <div style="font-weight:900;font-size:calc(15.8px * var(--fs-scale));margin-top:4px;color:${hitErr ? "#b91c1c" : "#047857"};">${hitErr ? "當機 / 遭駭!" : "穩定運作"}</div>
           </div>`;
       };
 
@@ -4589,7 +4589,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div class="w-card" style="justify-content:space-between;gap:10px;">
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                <label style="font-weight:800;">投入原料數字：<strong id="fm-in-lbl" style="color:var(--coral);font-size:19px;">5</strong></label>
+                <label style="font-weight:800;">投入原料數字：<strong id="fm-in-lbl" style="color:var(--coral);font-size:calc(19px * var(--fs-scale));">5</strong></label>
                 <input type="range" id="fm-slider" min="2" max="100" value="5" style="flex:1;min-width:120px;accent-color:var(--violet);" />
               </div>
               <div class="btn-row" style="margin-top:10px;">
@@ -4615,24 +4615,24 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         $("fm-code-wrap").innerHTML = renderCodeStatic(`${r.def}\n${useReturn ? r.bodyRet : r.bodyPrt}\n\nans = ${r.fnName}(${inVal})\nprint(ans + 10)`);
         $("fm-track").innerHTML = `
           <div class="pipe-node ${stageStep === 0 ? "lit" : ""}">
-            <div style="font-size:12px;font-weight:800;color:var(--coral);">1. 參數原料</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:18px;margin-top:4px;">${inVal}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--coral);">1. 參數原料</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(18px * var(--fs-scale));margin-top:4px;">${inVal}</div>
           </div>
           <div class="pipe-arrow ${stageStep >= 1 ? "lit" : ""}">→</div>
           <div class="pipe-node ${stageStep === 1 ? "lit" : ""}">
-            <div style="font-size:12px;font-weight:800;color:var(--violet);">2. def 食譜加工箱</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:14.5px;margin-top:4px;">${esc(r.def)}</div>
-            <div style="font-size:12px;color:var(--muted);">${useReturn ? "加工完放上傳送帶" : `螢幕印出 ${out}，但箱子沒回傳!`}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--violet);">2. def 食譜加工箱</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(15.8px * var(--fs-scale));margin-top:4px;">${esc(r.def)}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));color:var(--muted);">${useReturn ? "加工完放上傳送帶" : `螢幕印出 ${out}，但箱子沒回傳!`}</div>
           </div>
           <div class="pipe-arrow ${stageStep >= 2 ? "lit" : ""}">→</div>
           <div class="pipe-node ${stageStep === 2 ? (useReturn ? "lit-mint" : "lit-err") : ""}">
-            <div style="font-size:12px;font-weight:800;color:${useReturn ? "var(--mint)" : "var(--coral)"};">3. 傳送帶成品 ans</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:17px;margin-top:4px;color:${useReturn ? "#047857" : "#b91c1c"};">${useReturn ? `${out}${r.unit}` : "None（空的！）"}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${useReturn ? "var(--mint)" : "var(--coral)"};">3. 傳送帶成品 ans</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(17.5px * var(--fs-scale));margin-top:4px;color:${useReturn ? "#047857" : "#b91c1c"};">${useReturn ? `${out}${r.unit}` : "None（空的！）"}</div>
           </div>
           <div class="pipe-arrow ${stageStep >= 3 ? "lit" : ""}">→</div>
           <div class="pipe-node ${stageStep === 3 ? (useReturn ? "lit-mint" : "lit-err") : ""}">
-            <div style="font-size:12px;font-weight:800;color:${useReturn ? "var(--sky)" : "var(--coral)"};">4. 下游接力 ans + 10</div>
-            <div style="font-family:var(--font-mono);font-weight:900;font-size:14px;margin-top:4px;color:${useReturn ? "#047857" : "#b91c1c"};">${useReturn ? esc(r.next(out)) : "TypeError 當機!"}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${useReturn ? "var(--sky)" : "var(--coral)"};">4. 下游接力 ans + 10</div>
+            <div style="font-family:var(--font-mono);font-weight:900;font-size:calc(15.8px * var(--fs-scale));margin-top:4px;color:${useReturn ? "#047857" : "#b91c1c"};">${useReturn ? esc(r.next(out)) : "TypeError 當機!"}</div>
           </div>`;
       };
 
@@ -4900,7 +4900,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   </div>
                   <button type="button" class="btn btn-sm btn-primary" id="dna-pair-btn">執行互補配對 ▶</button>
                 </div>
-                <div style="font-size:13px;font-weight:800;color:var(--muted);margin:8px 0 6px;">規則：<code>A ↔ T</code>、<code>C ↔ G</code>（點擊上方任一字母，現場製造 1 格基因突變！）</div>
+                <div style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--muted);margin:8px 0 6px;">規則：<code>A ↔ T</code>、<code>C ↔ G</code>（點擊上方任一字母，現場製造 1 格基因突變！）</div>
                 <div class="dna-rail" id="dna-rail">
                   ${dnaSeq.map((b, i) => {
                     const comp = COMP[b];
@@ -4959,14 +4959,14 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span class="role-chip teach" id="bio-gen-chip">第 ${genCount} 代（經過 ${genCount * 20} 分鐘）</span>
-                  <strong style="font-size:20px;color:var(--mint);" id="bio-cell-num">細菌數：${cellCount.toLocaleString()} 顆</strong>
+                  <strong style="font-size:calc(20px * var(--fs-scale));color:var(--mint);" id="bio-cell-num">細菌數：${cellCount.toLocaleString()} 顆</strong>
                 </div>
                 <div class="btn-row" style="margin-top:8px;">
                   <button type="button" class="btn btn-primary" id="bio-split-btn">過 20 分鐘（分裂 ×2）▶</button>
                   <button type="button" class="btn btn-sm ${capEnabled ? "btn-mint" : ""}" id="bio-cap-btn">${capEnabled ? "環境養分上限 K=80：已開啟" : "切換：加入養分上限 (S 曲線)"}</button>
                   <button type="button" class="btn btn-sm" id="bio-reset-btn">重回 1 顆</button>
                 </div>
-                <div class="live-canvas-stage" style="height:178px;margin-top:10px;cursor:default;">
+                <div class="live-canvas-stage" style="height:245px;margin-top:10px;cursor:default;">
                   <canvas id="bio-petri-canvas"></canvas>
                 </div>
               </div>
@@ -4990,8 +4990,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           const cv = $("bio-petri-canvas");
           if (!cv) return;
           const ctx = cv.getContext("2d");
-          const w = cv.clientWidth || 460;
-          const h = cv.clientHeight || 178;
+          const w = cv.clientWidth || 520;
+          const h = cv.clientHeight || 245;
           cv.width = w; cv.height = h;
           ctx.clearRect(0, 0, w, h);
           const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.44;
@@ -5026,9 +5026,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             ctx.stroke();
           }
           ctx.fillStyle = "#5d536b";
-          ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+          ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
           ctx.textAlign = "left";
-          ctx.fillText(capEnabled ? "培養皿模式：養分有限 (上限 80)" : "培養皿模式：無限養分指數分裂 (×2)", 12, 20);
+          ctx.fillText(capEnabled ? "培養皿模式：養分有限 (上限 80)" : "培養皿模式：無限養分指數分裂 (×2)", 14, 24);
         };
 
         const maxVal = Math.max(10, ...cellHistory);
@@ -5085,11 +5085,11 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                       return `<div class="micro-tile ${cls}">
                         ${s.svg}
                         <div style="flex:1;min-width:0;">
-                          <div style="font-weight:900;font-size:14px;">${esc(s.name)}</div>
+                          <div style="font-weight:900;font-size:calc(15.8px * var(--fs-scale));">${esc(s.name)}</div>
                           ${st === 1
-                            ? `<div style="font-size:12.5px;font-weight:800;color:${s.warn ? "#c93326" : "#047857"};margin-top:2px;">${esc(s.guess)} (${s.conf}%)</div>
-                               <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">${esc(s.note)}</div>`
-                            : `<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${st === 0 ? "AI 特徵掃描中…" : "等待掃描分析"}</div>`}
+                            ? `<div style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:${s.warn ? "#c93326" : "#047857"};margin-top:2px;">${esc(s.guess)} (${s.conf}%)</div>
+                               <div style="font-size:calc(13.8px * var(--fs-scale));color:var(--ink-secondary);margin-top:2px;">${esc(s.note)}</div>`
+                            : `<div style="font-size:calc(15px * var(--fs-scale));color:var(--muted);margin-top:2px;">${st === 0 ? "AI 特徵掃描中…" : "等待掃描分析"}</div>`}
                         </div>
                       </div>`;
                     }).join("")}
@@ -5233,14 +5233,14 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   <button type="button" class="btn btn-sm" data-st="100">完整作品 (100 步)</button>
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-                  <span style="font-size:13.5px;font-weight:800;">互動步驟數：<strong id="st-num" style="color:var(--violet);">${stepsVal}</strong> 步</span>
+                  <span style="font-size:calc(15px * var(--fs-scale));font-weight:800;">互動步驟數：<strong id="st-num" style="color:var(--violet);">${stepsVal}</strong> 步</span>
                   <input type="range" id="st-slider" min="1" max="150" value="${stepsVal}" style="flex:1;" />
-                  <span style="font-size:18px;font-weight:900;" id="st-prob">99%</span>
+                  <span style="font-size:calc(18px * var(--fs-scale));font-weight:900;" id="st-prob">99%</span>
                 </div>
                 <div style="height:12px;border-radius:999px;background:rgba(28,31,42,0.08);overflow:hidden;margin-bottom:6px;">
                   <div id="st-bar" style="height:100%;width:99%;border-radius:999px;transition:width 180ms ease,background 180ms ease;"></div>
                 </div>
-                <div id="st-note" style="font-size:13px;font-weight:800;color:var(--ink-secondary);margin-bottom:10px;"></div>
+                <div id="st-note" style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--ink-secondary);margin-bottom:10px;"></div>
 
                 <div class="pill-bar" id="hl-cases" style="margin-bottom:8px;">
                   ${REALITY_CASES.map((rc, i) => `<button type="button" class="pill-btn ${i === realityIdx ? "active" : ""}" data-hi="${i}">${esc(rc.label)}</button>`).join("")}
@@ -5324,7 +5324,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                 </div>
               </div>
               <div>
-                <div style="font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:5px;">或點下方一鍵發問膠囊試試看：</div>
+                <div style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--muted);margin-bottom:5px;">或點下方一鍵發問膠囊試試看：</div>
                 <div class="spec-chips" id="rp-quick">
                   ${p.quick.map((q, i) => `<button type="button" class="spec-chip" data-rq="${i}">${esc(q)}</button>`).join("")}
                 </div>
@@ -5374,7 +5374,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   <strong>${esc(rm.title)}</strong>
                   <button type="button" class="btn btn-sm" data-copy-rm="${i}">複製指令</button>
                 </div>
-                <p style="margin:5px 0 0;font-size:13.5px;">${esc(rm.prompt)}</p>
+                <p style="margin:5px 0 0;font-size:calc(15px * var(--fs-scale));">${esc(rm.prompt)}</p>
               </div>`).join("")}
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;">
@@ -5425,7 +5425,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   <input type="range" id="bee-dist" min="50" max="300" step="50" value="150" style="width:100%;accent-color:var(--violet);" />
                 </label>
               </div>
-              <div class="live-canvas-stage" style="height:245px;margin-top:10px;" title="點畫布讓蜜蜂跳一次 8 字舞！">
+              <div class="live-canvas-stage" style="height:300px;margin-top:10px;" title="點畫布讓蜜蜂跳一次 8 字舞！">
                 <canvas id="bee-canvas"></canvas>
               </div>
             </div>
@@ -5449,8 +5449,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const drawMeadow = (phase = -1) => {
         if (!cv || !cv.isConnected) return;
         const ctx = cv.getContext("2d");
-        const w = cv.clientWidth || 540;
-        const h = cv.clientHeight || 245;
+        const w = cv.clientWidth || 560;
+        const h = cv.clientHeight || 300;
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         ctx.clearRect(0, 0, w, h);
 
@@ -5515,9 +5515,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           drawHex(cx + ox, cy + oy, hR, idx === 0 ? "#fcd34d" : "#fef3c7", "#d97706");
         });
         ctx.fillStyle = "#92400e";
-        ctx.font = "900 11.5px 'Noto Sans TC', sans-serif";
+        ctx.font = "900 14.5px 'Noto Sans TC', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("蜂巢", cx, cy + 4);
+        ctx.fillText("蜂巢", cx, cy + 5);
 
         // Lush Botanical Wildflower Bouquet
         const drawBlossom = (bx, by, sc, petCol, midCol) => {
@@ -5544,9 +5544,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         drawBlossom(fx + 14, fy + 5, 0.82, "#fdba74", "#fef08a");
         drawBlossom(fx, fy - 4, 1.05, "#fb7185", "#fef08a");
         ctx.fillStyle = "#be123c";
-        ctx.font = "800 12px 'Noto Sans TC', sans-serif";
+        ctx.font = "800 15px 'Noto Sans TC', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`花叢 (${distM}m)`, fx, fy + 30);
+        ctx.fillText(`花叢 (${distM}m)`, fx, fy + 34);
 
         // Detailed Striped Honeybee with Translucent Wings & Antennae
         const drawBee = (bx, by, heading, scale) => {
@@ -5608,9 +5608,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         }
 
         ctx.fillStyle = "#5d536b";
-        ctx.font = "800 11.5px 'Noto Sans TC', sans-serif";
+        ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(`8 字舞編碼：方向 ${angleDeg}° ｜ 搖擺 ${(distM / 100).toFixed(1)} 秒`, 12, 22);
+        ctx.fillText(`8 字舞編碼：方向 ${angleDeg}° ｜ 搖擺 ${(distM / 100).toFixed(1)} 秒`, 14, 26);
       };
 
       const runDance = () => {
@@ -5657,7 +5657,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const renderPlantSvg = (mood) => {
         const leafCol = mood === "happy" ? "#10b981" : mood === "wilted" ? "#eab308" : "#84cc16";
         const droop = mood === "wilted" ? 18 : mood === "drowned" ? 10 : 0;
-        return `<svg viewBox="0 0 220 185" style="width:210px;height:175px;margin:0 auto;display:block;">
+        return `<svg viewBox="0 0 220 185" style="width:100%;max-width:300px;height:240px;margin:0 auto;display:block;">
           <ellipse cx="110" cy="166" rx="58" ry="10" fill="rgba(120,82,52,0.12)"/>
           <polygon points="72,118 148,118 136,164 84,164" fill="#e07a5f" stroke="#b4533c" stroke-width="2.5"/>
           <rect x="66" y="106" width="88" height="14" rx="6" fill="#f08c6f" stroke="#b4533c" stroke-width="2.2"/>
@@ -5801,18 +5801,18 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         const v = VIS[visitor];
         $("im-track").innerHTML = `
           <div class="pipe-node ${litPos === 0 ? "lit" : ""}">
-            <div style="font-size:12px;font-weight:800;color:var(--coral);">訪客抵達</div>
-            <div style="font-weight:900;font-size:16px;margin-top:4px;">${esc(v.label)}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--coral);">訪客抵達</div>
+            <div style="font-weight:900;font-size:calc(17.5px * var(--fs-scale));margin-top:4px;">${esc(v.label)}</div>
           </div>
           <div class="pipe-arrow ${litPos >= 1 ? "lit" : ""}">→</div>
           <div class="pipe-node ${litPos === 1 ? "lit" : ""}">
-            <div style="font-size:12px;font-weight:800;color:var(--violet);">白血球門禁</div>
-            <div style="font-weight:900;font-size:15px;margin-top:4px;">${level === "loose" ? "太鬆" : level === "strict" ? "太嚴格" : "剛剛好"}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--violet);">白血球門禁</div>
+            <div style="font-weight:900;font-size:calc(16.5px * var(--fs-scale));margin-top:4px;">${level === "loose" ? "太鬆" : level === "strict" ? "太嚴格" : "剛剛好"}</div>
           </div>
           <div class="pipe-arrow ${litPos >= 2 ? "lit" : ""}">→</div>
           <div class="pipe-node ${litPos === 2 ? (res.ok ? "lit-mint" : "lit-err") : ""}">
-            <div style="font-size:12px;font-weight:800;color:${res.ok ? "var(--mint)" : "var(--coral)"};">身體反應</div>
-            <div style="font-weight:900;font-size:15px;margin-top:4px;color:${res.ok ? "#047857" : "#b91c1c"};">${res.ok ? (res.blocked ? "安全擋下!" : "和平通過") : (visitor === "pollen" ? "過敏噴嚏!" : "感冒中標!")}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:${res.ok ? "var(--mint)" : "var(--coral)"};">身體反應</div>
+            <div style="font-weight:900;font-size:calc(16.5px * var(--fs-scale));margin-top:4px;color:${res.ok ? "#047857" : "#b91c1c"};">${res.ok ? (res.blocked ? "安全擋下!" : "和平通過") : (visitor === "pollen" ? "過敏噴嚏!" : "感冒中標!")}</div>
           </div>`;
       };
 
@@ -5925,8 +5925,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         const ch = $("ec-chart");
         ch.innerHTML = `<div style="width:100%;" class="${animate ? "panel-pop" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-            <strong style="font-size:15px;">${years} 年後總金額：</strong>
-            <strong style="font-size:26px;font-family:var(--font-display);color:var(--coral);">$${total.toLocaleString()} 元</strong>
+            <strong style="font-size:calc(16.5px * var(--fs-scale));">${years} 年後總金額：</strong>
+            <strong style="font-size:calc(26px * var(--fs-scale));font-family:var(--font-display);color:var(--coral);">$${total.toLocaleString()} 元</strong>
           </div>
           ${renderBarsHTML("自己存的本金 vs 複利多滾出來的錢", [
             { label: "自己存進去的本金", val: Math.round(principal / 10000), unit: " 萬元", pct: Math.round((principal / maxRef) * 100) },
@@ -5976,8 +5976,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                     <strong style="color:var(--violet);">${esc(pr.title)}</strong>
                     <button type="button" class="btn btn-sm" data-ac-copy="${i}">複製問 AI</button>
                   </div>
-                  <p style="margin:4px 0 0;font-size:13.8px;">${esc(pr.text)}</p>
-                  ${pr.talkTip ? `<details style="margin-top:5px;"><summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--mint);">點這裡看討論切入點／AI 常見回應</summary><p style="margin:4px 0 0;font-size:13px;color:var(--ink-secondary);">${esc(pr.talkTip)}</p></details>` : ""}
+                  <p style="margin:4px 0 0;font-size:calc(15px * var(--fs-scale));">${esc(pr.text)}</p>
+                  ${pr.talkTip ? `<details style="margin-top:5px;"><summary style="cursor:pointer;font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--mint);">點這裡看討論切入點／AI 常見回應</summary><p style="margin:4px 0 0;font-size:calc(15px * var(--fs-scale));color:var(--ink-secondary);">${esc(pr.talkTip)}</p></details>` : ""}
                 </div>`).join("")}
             </div>
             ${c.qa ? `<div id="ac-qa" style="flex:1;"></div>` : ""}
@@ -6230,12 +6230,12 @@ def split_bill(total, people):
           <div class="split-2">
             <div class="w-card" style="justify-content:space-between;gap:12px;">
               <div class="rx-pad" id="wa-rx-pad">
-                <div style="font-size:13px;font-weight:900;letter-spacing:0.06em;opacity:0.75;" id="wa-rx-kicker">REACTION REFLEX LAB</div>
+                <div style="font-size:calc(15px * var(--fs-scale));font-weight:900;letter-spacing:0.06em;opacity:0.75;" id="wa-rx-kicker">REACTION REFLEX LAB</div>
                 <div class="rx-big" id="wa-rx-title">點我開始測反應</div>
-                <div style="font-size:15px;font-weight:700;" id="wa-rx-sub">畫面變成翠綠色時，以最快速度點下去！（千萬別偷跑！）</div>
+                <div style="font-size:calc(16.5px * var(--fs-scale));font-weight:700;" id="wa-rx-sub">畫面變成翠綠色時，以最快速度點下去！（千萬別偷跑！）</div>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                <div id="wa-rx-hist" style="font-size:13.5px;font-weight:800;color:var(--ink-secondary);">尚無紀錄：來測 3 次，看看你能不能打破 240 ms！</div>
+                <div id="wa-rx-hist" style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--ink-secondary);">尚無紀錄：來測 3 次，看看你能不能打破 240 ms！</div>
                 <button type="button" class="btn btn-sm" id="wa-rx-clear">清空紀錄</button>
               </div>
             </div>
@@ -6325,7 +6325,7 @@ else:
           <div class="split-2">
             <div class="w-card" style="gap:10px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <strong style="font-size:14.5px;">點擊下方星空畫布任一處，發射物理粒子煙火！</strong>
+                <strong style="font-size:calc(15.8px * var(--fs-scale));">點擊下方星空畫布任一處，發射物理粒子煙火！</strong>
                 <div class="btn-row" style="margin:0;">
                   <button type="button" class="btn btn-sm" data-sp-pre="earth">地球重力</button>
                   <button type="button" class="btn btn-sm" data-sp-pre="space">太空零重力</button>
@@ -6333,13 +6333,13 @@ else:
                   <button type="button" class="btn btn-sm" id="wa-sp-clear">清除</button>
                 </div>
               </div>
-              <canvas id="wa-sp-canvas" width="540" height="270" style="width:100%;height:260px;border-radius:16px;background:linear-gradient(160deg,#18152b,#252044);cursor:crosshair;display:block;"></canvas>
+              <canvas id="wa-sp-canvas" width="680" height="380" style="width:100%;height:clamp(310px, 42vh, 410px);border-radius:16px;background:linear-gradient(160deg,#18152b,#252044);cursor:crosshair;display:block;"></canvas>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <label style="font-size:13.5px;font-weight:800;display:flex;flex-direction:column;gap:4px;">
+                <label style="font-size:calc(15px * var(--fs-scale));font-weight:800;display:flex;flex-direction:column;gap:4px;">
                   <span>重力 GRAVITY：<strong id="wa-g-val" style="color:var(--coral);">${gravity.toFixed(2)}</strong></span>
                   <input type="range" id="wa-g-slider" min="0" max="0.85" step="0.05" value="${gravity}" />
                 </label>
-                <label style="font-size:13.5px;font-weight:800;display:flex;flex-direction:column;gap:4px;">
+                <label style="font-size:calc(15px * var(--fs-scale));font-weight:800;display:flex;flex-direction:column;gap:4px;">
                   <span>彈性 BOUNCE：<strong id="wa-b-val" style="color:var(--violet);">${bounce.toFixed(2)}</strong></span>
                   <input type="range" id="wa-b-slider" min="0.2" max="0.95" step="0.05" value="${bounce}" />
                 </label>
@@ -6396,7 +6396,7 @@ if y > FLOOR:
 
           if (particles.length === 0) {
             ctx.fillStyle = "rgba(248,250,252,0.82)";
-            ctx.font = "700 17px 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif";
+            ctx.font = "700 20px 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif";
             ctx.textAlign = "center";
             ctx.fillText(totalClicks === 0 ? "在這裡任一處點擊滑鼠，發射你的物理粒子煙火！" : "粒子已平靜落定！再點任一處發射下一波煙火", canvas.width / 2, canvas.height / 2);
           }
@@ -6496,8 +6496,8 @@ if y > FLOOR:
         $("wa-stage").innerHTML = `
           <div class="split-2">
             <div class="w-card" style="align-items:center;justify-content:space-between;gap:10px;">
-              <canvas id="wa-wh-canvas" width="320" height="320" style="width:270px;height:270px;display:block;"></canvas>
-              <div id="wa-wh-res" style="padding:8px 14px;border-radius:12px;background:var(--violet-soft);color:var(--violet);font-weight:900;font-size:16px;text-align:center;width:100%;">按下「旋轉命運輪盤 ▶」，幫你決定今天吃什麼！</div>
+              <canvas id="wa-wh-canvas" width="560" height="560" style="width:min(100%, 355px);aspect-ratio:1/1;height:auto;display:block;margin:0 auto;"></canvas>
+              <div id="wa-wh-res" style="padding:9px 14px;border-radius:12px;background:var(--violet-soft);color:var(--violet);font-weight:900;font-size:calc(16.5px * var(--fs-scale));text-align:center;width:100%;">按下「旋轉命運輪盤 ▶」，幫你決定今天吃什麼！</div>
               <button type="button" class="btn btn-primary" id="wa-wh-spin" style="width:100%;">旋轉命運輪盤 ▶</button>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;">
@@ -6528,7 +6528,7 @@ print("今天決定吃：", winner)`);
         const drawWheel = () => {
           const cx = canvas.width / 2;
           const cy = canvas.height / 2;
-          const R = 136;
+          const R = 242;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           const n = items.length;
           const arc = (Math.PI * 2) / n;
@@ -6543,7 +6543,7 @@ print("今天決定吃：", winner)`);
             ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
             ctx.fill();
             ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 4;
             ctx.stroke();
 
             ctx.save();
@@ -6551,30 +6551,30 @@ print("今天決定吃：", winner)`);
             ctx.rotate(a0 + arc / 2);
             ctx.textAlign = "right";
             ctx.fillStyle = "#ffffff";
-            ctx.font = "800 14px 'Noto Sans TC', sans-serif";
-            ctx.fillText(items[i].slice(0, 7), R - 14, 5);
+            ctx.font = "800 23px 'Noto Sans TC', sans-serif";
+            ctx.fillText(items[i].slice(0, 7), R - 24, 8);
             ctx.restore();
           }
 
           // Center hub
           ctx.beginPath();
-          ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 34, 0, Math.PI * 2);
           ctx.fillStyle = "#ffffff";
           ctx.fill();
           ctx.strokeStyle = "#2b2540";
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 5;
           ctx.stroke();
 
           // Top pointer triangle pointing down into top slice (-PI/2)
           ctx.beginPath();
-          ctx.moveTo(cx - 12, 10);
-          ctx.lineTo(cx + 12, 10);
-          ctx.lineTo(cx, 32);
+          ctx.moveTo(cx - 20, 10);
+          ctx.lineTo(cx + 20, 10);
+          ctx.lineTo(cx, 48);
           ctx.closePath();
           ctx.fillStyle = "#1c1f2a";
           ctx.fill();
           ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 3.5;
           ctx.stroke();
         };
 
@@ -6628,7 +6628,7 @@ print("今天決定吃：", winner)`);
               spinning = false;
               $("wa-wh-spin").disabled = false;
               const winner = items[curSlice];
-              $("wa-wh-res").innerHTML = `命運抽出：<span style="font-size:20px;color:var(--coral);">「${esc(winner)}」</span>！`;
+              $("wa-wh-res").innerHTML = `命運抽出：<span style="font-size:calc(20px * var(--fs-scale));color:var(--coral);">「${esc(winner)}」</span>！`;
               fireConfetti();
             }
           };
@@ -6707,7 +6707,7 @@ print("今天決定吃：", winner)`);
                   <button type="button" class="btn btn-sm btn-mint" id="vp-shield-btn">True（光盾開啟中）</button>
                 </div>
                 <div style="padding:9px 12px;border-radius:12px;background:var(--amber-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span style="font-size:13px;font-weight:800;color:var(--amber);">故意測試型態地雷：把 <code>atk</code> 加上引號變成文字？</span>
+                  <span style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--amber);">故意測試型態地雷：把 <code>atk</code> 加上引號變成文字？</span>
                   <button type="button" class="btn btn-sm" id="vp-bug-btn">開啟字串 Bug 模式</button>
                 </div>
               </div>
@@ -6719,19 +6719,19 @@ print("今天決定吃：", winner)`);
                 <div id="vp-dmg-pop"></div>
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                   <div>
-                    <div style="font-size:12px;font-weight:800;color:#c4b5fd;letter-spacing:0.06em;">BOSS BATTLE · LIVE MEMORY</div>
-                    <div style="font-size:22px;font-weight:900;">果凍史萊姆王</div>
+                    <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:#c4b5fd;letter-spacing:0.06em;">BOSS BATTLE · LIVE MEMORY</div>
+                    <div style="font-size:calc(22px * var(--fs-scale));font-weight:900;">果凍史萊姆王</div>
                   </div>
                   <div style="text-align:right;">
-                    <div style="font-family:var(--font-mono);font-size:20px;font-weight:900;color:#34d399;" id="vp-boss-hp-txt">300 / 300</div>
-                    <div style="font-size:12px;color:#cbd5e1;">變數 <code>boss_hp</code> 即時數值</div>
+                    <div style="font-family:var(--font-mono);font-size:calc(20px * var(--fs-scale));font-weight:900;color:#34d399;" id="vp-boss-hp-txt">300 / 300</div>
+                    <div style="font-size:calc(13.8px * var(--fs-scale));color:#cbd5e1;">變數 <code>boss_hp</code> 即時數值</div>
                   </div>
                 </div>
                 <div style="height:16px;border-radius:999px;background:rgba(255,255,255,0.14);overflow:hidden;">
                   <div id="vp-boss-bar" style="height:100%;width:100%;background:linear-gradient(90deg,#f45d48,#fbbf24);border-radius:999px;transition:width 240ms ease;"></div>
                 </div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,0.08);">
-                  <div id="vp-hero-summary" style="font-size:14px;font-weight:700;line-height:1.5;"></div>
+                  <div id="vp-hero-summary" style="font-size:calc(15.8px * var(--fs-scale));font-weight:700;line-height:1.5;"></div>
                   <svg viewBox="0 0 88 76" style="width:78px;height:68px;flex-shrink:0;" aria-hidden="true">
                     <ellipse cx="44" cy="64" rx="28" ry="7" fill="rgba(0,0,0,0.28)"/>
                     <path d="M16 54 C16 26, 28 14, 44 14 C60 14, 72 26, 72 54 C72 62, 62 64, 44 64 C26 64, 16 62, 16 54 Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="2.5"/>
@@ -6900,11 +6900,11 @@ boss_hp = ${bossHp}   # 每次攻擊執行：boss_hp = boss_hp - dmg`);
 
           $("vg-out-1").innerHTML = `
             <div class="card-h">手邊 ${b} 元零用錢，最多買幾杯「${esc(drinkName)}」？</div>
-            <p style="margin:0;font-size:17px;">可以買 <strong style="color:var(--mint);font-size:24px;">${canBuy} 杯</strong>（<code>${b} // ${p}</code>），口袋找零 <strong style="color:var(--coral);font-size:22px;">${change} 元</strong>（<code>${b} % ${p}</code>）！</p>`;
+            <p style="margin:0;font-size:calc(17.5px * var(--fs-scale));">可以買 <strong style="color:var(--mint);font-size:calc(24px * var(--fs-scale));">${canBuy} 杯</strong>（<code>${b} // ${p}</code>），口袋找零 <strong style="color:var(--coral);font-size:calc(22px * var(--fs-scale));">${change} 元</strong>（<code>${b} % ${p}</code>）！</p>`;
 
           $("vg-out-2").innerHTML = `
             <div class="card-h">想買「${esc(wantItem)}」（${g.toLocaleString()} 元）要少喝幾杯？</div>
-            <p style="margin:0;font-size:17px;">少喝 <strong style="color:var(--violet);font-size:24px;">${skipCups} 杯</strong> 存下 ${(skipCups * p).toLocaleString()} 元，${remain === 0 ? "剛好一毛不差達標！" : `還只差 <strong style="color:var(--coral);">${remain} 元</strong>（再多存 1 杯就超過囉！）`}</p>`;
+            <p style="margin:0;font-size:calc(17.5px * var(--fs-scale));">少喝 <strong style="color:var(--violet);font-size:calc(24px * var(--fs-scale));">${skipCups} 杯</strong> 存下 ${(skipCups * p).toLocaleString()} 元，${remain === 0 ? "剛好一毛不差達標！" : `還只差 <strong style="color:var(--coral);">${remain} 元</strong>（再多存 1 杯就超過囉！）`}</p>`;
 
           $("vg-code").innerHTML = `
             <div class="card-h">你剛剛即時驅動的 Python 變數算式</div>
@@ -6954,11 +6954,11 @@ still_need   = ${g} % ${p}    # 零頭餘數 ${remain} 元`)}`;
             <div>
               <div class="card-h">調整 AI 守門員的判斷規則，看看會誤殺好友還是放過詐騙！</div>
               <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
-                <span style="font-size:14px;font-weight:800;">風險分數門檻 <code>score &gt;=</code> <strong id="agp-th-val" style="color:var(--coral);font-size:18px;">55</strong></span>
+                <span style="font-size:calc(15.8px * var(--fs-scale));font-weight:800;">風險分數門檻 <code>score &gt;=</code> <strong id="agp-th-val" style="color:var(--coral);font-size:calc(18px * var(--fs-scale));">55</strong></span>
                 <input type="range" id="agp-th" min="15" max="90" step="5" value="55" style="flex:1;" />
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:var(--violet-soft);margin-bottom:10px;flex-wrap:wrap;">
-                <span style="font-size:13.5px;font-weight:800;color:var(--violet);">布林進階條件：加上 <code>and not is_contact</code>（好友白名單保護）？</span>
+                <span style="font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--violet);">布林進階條件：加上 <code>and not is_contact</code>（好友白名單保護）？</span>
                 <button type="button" class="btn btn-sm btn-violet" id="agp-wl-btn">目前：未開啟白名單</button>
               </div>
               <div id="agp-code"></div>
@@ -6967,11 +6967,11 @@ still_need   = ${g} % ${p}    # 零頭餘數 ${remain} 元`)}`;
           </div>
           <div class="w-card" style="gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:14.5px;">即時 8 則訊息審核結果（分數越高越可疑）</strong>
+              <strong style="font-size:calc(15.8px * var(--fs-scale));">即時 8 則訊息審核結果（分數越高越可疑）</strong>
               <span id="agp-badge" class="role-chip student">調整滑桿試試看</span>
             </div>
             <div id="agp-list" style="display:flex;flex-direction:column;gap:6px;"></div>
-            <div id="agp-tip" style="padding:9px 12px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:13.5px;font-weight:800;"></div>
+            <div id="agp-tip" style="padding:9px 12px;border-radius:10px;background:var(--amber-soft);color:var(--amber);font-size:calc(15px * var(--fs-scale));font-weight:800;"></div>
           </div>
         </div>`;
 
@@ -7014,12 +7014,12 @@ else:
         const perfect = caughtSpam === 4 && falseBlock === 0;
         $("agp-stats").innerHTML = `
           <div class="w-card ${missedSpam === 0 ? "mint" : "peach"}" style="padding:10px 12px;">
-            <div style="font-size:12.5px;font-weight:800;">詐騙攔截率</div>
-            <div style="font-size:22px;font-weight:900;">${caughtSpam} / 4 則</div>
+            <div style="font-size:calc(15px * var(--fs-scale));font-weight:800;">詐騙攔截率</div>
+            <div style="font-size:calc(22px * var(--fs-scale));font-weight:900;">${caughtSpam} / 4 則</div>
           </div>
           <div class="w-card ${falseBlock === 0 ? "mint" : "peach"}" style="padding:10px 12px;">
-            <div style="font-size:12.5px;font-weight:800;">誤殺好友數</div>
-            <div style="font-size:22px;font-weight:900;">${falseBlock} 則</div>
+            <div style="font-size:calc(15px * var(--fs-scale));font-weight:800;">誤殺好友數</div>
+            <div style="font-size:calc(22px * var(--fs-scale));font-weight:900;">${falseBlock} 則</div>
           </div>`;
         $("agp-badge").className = `role-chip ${perfect ? "handout" : "student"}`;
         $("agp-badge").textContent = perfect ? "8 / 8 完美把關！" : `目前答對 ${caughtSpam + safeFriend} / 8 則`;
@@ -7061,10 +7061,10 @@ else:
           <div class="split-2">
             <div class="w-card" style="gap:10px;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <strong style="font-size:14.5px;">AI 預測線（橘線）如何靠迴圈逼近真實資料（藍點）？</strong>
+                <strong style="font-size:calc(15.8px * var(--fs-scale));">AI 預測線（橘線）如何靠迴圈逼近真實資料（藍點）？</strong>
                 <span class="role-chip project" id="alp-ep-chip">已訓練 0 輪 (Epoch)</span>
               </div>
-              <canvas id="alp-canvas" width="480" height="250" style="width:100%;height:245px;border-radius:14px;background:#fffaf4;border:1.5px solid var(--line-strong);display:block;"></canvas>
+              <canvas id="alp-canvas" width="600" height="340" style="width:100%;height:clamp(280px, 36vh, 360px);border-radius:14px;background:#fffaf4;border:1.5px solid var(--line-strong);display:block;"></canvas>
               <div class="btn-row" style="margin:0;">
                 <button type="button" class="btn btn-sm btn-primary" data-step="1">跑 1 輪迴圈 ▶</button>
                 <button type="button" class="btn btn-sm btn-violet" data-step="15">跑 15 輪 ▶</button>
@@ -7112,7 +7112,7 @@ else:
           const W = canvas.width;
           const H = canvas.height;
           ctx.clearRect(0, 0, W, H);
-          const padL = 44, padR = 20, padT = 18, padB = 34;
+          const padL = 56, padR = 24, padT = 26, padB = 42;
           const toX = (x) => padL + (x / 8) * (W - padL - padR);
           const toY = (y) => H - padB - (Math.max(0, Math.min(100, y)) / 100) * (H - padT - padB);
 
@@ -7126,9 +7126,9 @@ else:
           ctx.stroke();
 
           ctx.fillStyle = "#64748b";
-          ctx.font = "700 11px 'Noto Sans TC', sans-serif";
-          ctx.fillText("段考分數", 6, 22);
-          ctx.fillText("讀書小時數 (0 ~ 8 hr)", W / 2 - 48, H - 10);
+          ctx.font = "800 14.5px 'Noto Sans TC', sans-serif";
+          ctx.fillText("段考分數", 8, 20);
+          ctx.fillText("讀書小時數 (0 ~ 8 hr)", W / 2 - 74, H - 12);
 
           // Error vertical lines
           ctx.strokeStyle = "rgba(244, 93, 72, 0.35)";
@@ -7169,7 +7169,7 @@ for epoch in range(${epoch || 1}):
     b = b - 0.025 * slope_b
 # 目前參數：w = ${w.toFixed(2)}, b = ${b.toFixed(1)}`);
           $("alp-stat-card").innerHTML = `
-            <div class="card-h">目前 AI 誤差（Loss）：<span style="color:${loss < 15 ? "var(--mint)" : "var(--coral)"};font-size:24px;">${loss.toFixed(1)}</span></div>
+            <div class="card-h">目前 AI 誤差（Loss）：<span style="color:${loss < 15 ? "var(--mint)" : "var(--coral)"};font-size:calc(24px * var(--fs-scale));">${loss.toFixed(1)}</span></div>
             <p style="margin:0;">${
               epoch === 0
                 ? "一開始 AI 完全瞎猜（誤差超過 2,000！），按下左方「跑 1 輪」或「跑 15 輪」，親眼看橘線怎麼自動對準所有藍點！"
@@ -7208,7 +7208,7 @@ for epoch in range(${epoch || 1}):
                 <div class="card-h">資訊騎士經典故事 × 生物指數爆炸（大腸桿菌每 20 分鐘翻倍！）</div>
                 <p style="margin:0 0 10px;color:var(--ink-secondary);">如果叫你手動做 10,000 份吐司你會崩潰，但電腦寫一個 <code>for</code> 迴圈 0.001 秒就跑完！拉動下方「翻倍世代數」，看 1 隻細菌短短幾小時變成多少隻：</p>
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-                  <span style="font-size:14px;font-weight:800;">經過 <strong id="alb-gen" style="color:var(--violet);">6</strong> 次分裂（<span id="alb-time">2.0 小時</span>）</span>
+                  <span style="font-size:calc(15.8px * var(--fs-scale));font-weight:800;">經過 <strong id="alb-gen" style="color:var(--violet);">6</strong> 次分裂（<span id="alb-time">2.0 小時</span>）</span>
                   <input type="range" id="alb-slider" min="0" max="16" value="6" style="flex:1;" />
                 </div>
                 <div id="alb-bars" class="visual-stage" style="min-height:145px;"></div>
@@ -7319,7 +7319,7 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
         <div class="split-2">
           <div class="w-card" style="align-items:center;justify-content:space-between;gap:10px;">
             <div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-              <strong style="font-size:14.5px;">點擊格子點亮／熄滅像素（0 ↔ 1）</strong>
+              <strong style="font-size:calc(15.8px * var(--fs-scale));">點擊格子點亮／熄滅像素（0 ↔ 1）</strong>
               <div class="btn-row" style="margin:0;">
                 <button type="button" class="btn btn-sm" data-tpl="heart">愛心</button>
                 <button type="button" class="btn btn-sm" data-tpl="smile">笑臉</button>
@@ -7329,17 +7329,17 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
               </div>
             </div>
             <div class="vision-grid" id="avp-grid"></div>
-            <div id="avp-last" style="width:100%;padding:8px 12px;border-radius:10px;background:var(--violet-soft);color:var(--violet);font-weight:800;font-size:13.5px;text-align:center;"></div>
+            <div id="avp-last" style="width:100%;padding:8px 12px;border-radius:10px;background:var(--violet-soft);color:var(--violet);font-weight:800;font-size:calc(15px * var(--fs-scale));text-align:center;"></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="w-card sky">
               <div class="card-h">AI 眼裡看到的二維陣列 <code>matrix[row][col]</code></div>
-              <pre id="avp-mat" style="margin:0;padding:10px 12px;border-radius:12px;background:#1e1b33;color:#e2e8f0;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;overflow-x:auto;"></pre>
+              <pre id="avp-mat" style="margin:0;padding:10px 12px;border-radius:12px;background:#1e1b33;color:#e2e8f0;font-family:var(--font-mono);font-size:calc(15px * var(--fs-scale));line-height:1.45;overflow-x:auto;"></pre>
             </div>
             <div class="w-card mint" style="flex:1;">
               <div class="card-h" id="avp-guess">AI 即時辨識結果：愛心 Heart</div>
               <div id="avp-bars" style="margin-top:6px;"></div>
-              <p style="margin:8px 0 0;font-size:13.5px;">原來人臉辨識、手寫辨識和所有 AI 視覺模型，第一步都是把畫面切成 <strong>二維矩陣 <code>matrix[r][c]</code></strong>，再比對數字特徵！試著故意改壞 3 格看 AI 還認不認得出來！</p>
+              <p style="margin:8px 0 0;font-size:calc(15px * var(--fs-scale));">原來人臉辨識、手寫辨識和所有 AI 視覺模型，第一步都是把畫面切成 <strong>二維矩陣 <code>matrix[r][c]</code></strong>，再比對數字特徵！試著故意改壞 3 格看 AI 還認不認得出來！</p>
             </div>
           </div>
         </div>`;
@@ -7533,8 +7533,10 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
               const key = m[1];
               const spec = cf.blanks[key] || {};
               const val = savedAns[key] || "";
-              const w = spec.width || 88;
-              return `<input type="text" class="cf-blank" data-cfk="${esc(key)}" value="${esc(val)}" placeholder="${esc(spec.placeholder || "填程式碼")}" style="width:${w}px;" autocomplete="off" spellcheck="false" />`;
+              const ph = spec.placeholder || "填程式碼";
+              const phPx = ph.length * 16 + 26;
+              const w = Math.max(spec.width ? Math.round(spec.width * 1.18) : 104, phPx);
+              return `<input type="text" class="cf-blank" data-cfk="${esc(key)}" value="${esc(val)}" placeholder="${esc(ph)}" style="width:${w}px;" autocomplete="off" spellcheck="false" />`;
             })
             .join("");
         })
@@ -7556,7 +7558,7 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
                     <span style="color:var(--violet);">互動 input() 輸入資料：</span>
                     ${cf.sampleInputs
                       .map(
-                        (item, idx) => `<label style="display:inline-flex;align-items:center;gap:4px;"><span>${esc(item.label)}</span><input type="text" class="text-input cf-in-val" data-in-idx="${idx}" value="${esc(item.value)}" style="width:${item.width || 90}px;padding:4px 8px;font-size:13px;" /></label>`,
+                        (item, idx) => `<label style="display:inline-flex;align-items:center;gap:4px;"><span>${esc(item.label)}</span><input type="text" class="text-input cf-in-val" data-in-idx="${idx}" value="${esc(item.value)}" style="width:${item.width || 90}px;padding:4px 8px;font-size:calc(15px * var(--fs-scale));" /></label>`,
                       )
                       .join("")}
                   </div>`
@@ -7729,12 +7731,12 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
           const ok = pk !== null && pk === c.safe;
           const border = pk === null ? "" : ok ? "border-color:var(--mint);background:#ecfdf5;" : "border-color:var(--coral);background:#fff1f2;";
           return `<div class="w-card" style="padding:10px 13px;gap:6px;${border}">
-            <div style="font-size:12px;font-weight:900;color:var(--violet);">${esc(c.tag)}</div>
-            <div style="font-size:14.5px;font-weight:800;line-height:1.45;">${esc(c.title)}</div>
+            <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:900;color:var(--violet);">${esc(c.tag)}</div>
+            <div style="font-size:calc(15.8px * var(--fs-scale));font-weight:800;line-height:1.45;">${esc(c.title)}</div>
             <div class="btn-row" style="margin:2px 0 0;">
               <button type="button" class="btn btn-sm ${pk === true ? (ok ? "btn-mint" : "btn-primary") : ""}" data-ili="${i}" data-ilv="true">安全可做</button>
               <button type="button" class="btn btn-sm ${pk === false ? (ok ? "btn-mint" : "btn-primary") : ""}" data-ili="${i}" data-ilv="false">高風險！立刻攔截</button>
-              ${pk !== null ? `<span style="font-size:12.5px;font-weight:900;color:${ok ? "var(--mint)" : "var(--coral)"};">${ok ? "[判斷正確]" : "[小心踩雷!]"}</span>` : ""}
+              ${pk !== null ? `<span style="font-size:calc(15px * var(--fs-scale));font-weight:900;color:${ok ? "var(--mint)" : "var(--coral)"};">${ok ? "[判斷正確]" : "[小心踩雷!]"}</span>` : ""}
             </div>
           </div>`;
         }).join("");
@@ -7792,9 +7794,9 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
                       let cls = isP ? "picked" : "";
                       if (revealed) cls = isP === c.must ? "revealed-ok" : "revealed-bad";
                       return `<div class="wason-card ${cls}" data-wi="${i}">
-                        <div style="font-size:12px;font-weight:800;color:var(--muted);">${esc(c.type)}</div>
+                        <div style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--muted);">${esc(c.type)}</div>
                         <div class="wason-face">${esc(c.face)}</div>
-                        <div style="margin-top:6px;font-size:12.5px;font-weight:900;color:${revealed ? (c.face === "7" ? "var(--coral)" : "var(--mint)") : isP ? "var(--violet)" : "var(--muted)"};">
+                        <div style="margin-top:6px;font-size:calc(15px * var(--fs-scale));font-weight:900;color:${revealed ? (c.face === "7" ? "var(--coral)" : "var(--mint)") : isP ? "var(--violet)" : "var(--muted)"};">
                           ${revealed ? `背面：${c.back}` : isP ? "已選中要翻" : "點擊選取"}
                         </div>
                       </div>`;
@@ -7809,12 +7811,14 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
               </div>
               <div style="display:flex;flex-direction:column;gap:10px;">
                 <div class="w-card violet">
-                  <div class="card-h">為什麼 90% 的人都錯選 A 和 4？（邏輯思考 × AI 審查核心！）</div>
-                  <p style="margin:0;">
-                    1. <strong>條件命題 <code>P → Q</code> 只有一種情況為假：<code>P 真且 Q 假</code>（反例！）</strong>。<br />
-                    2. 翻 <code>4</code> 只會看到「支持規則」的例子（確認偏誤），根本抓不到反例；唯有翻開 <strong><code>A</code>（檢查 P 真）</strong> 與 <strong><code>7</code>（逆否命題：檢查 Q 假會不會藏 P 真）</strong> 才能守住所有漏洞！<br />
-                    3. <strong>問 AI 與驗程式完全一樣</strong>：不要只測溫柔的正常例子，要主動翻開「7 號卡片」去找反例！
-                  </p>
+                  <div class="card-h">${revealed ? "為什麼 90% 的人都錯選 A 和 4？（邏輯思考 × AI 審查核心！）" : "邏輯盲點揭密（先翻牌再解鎖！）"}</div>
+                  ${revealed
+                    ? `<p style="margin:0;">
+                        1. <strong>條件命題 <code>P → Q</code> 只有一種情況為假：<code>P 真且 Q 假</code>（反例！）</strong>。<br />
+                        2. 翻 <code>4</code> 只會看到「支持規則」的例子（確認偏誤），根本抓不到反例；唯有翻開 <strong><code>A</code>（檢查 P 真）</strong> 與 <strong><code>7</code>（逆否命題：檢查 Q 假會不會藏 P 真）</strong> 才能守住所有漏洞！<br />
+                        3. <strong>問 AI 與驗程式完全一樣</strong>：不要只測溫柔的正常例子，要主動翻開「7 號卡片」去找反例！
+                      </p>`
+                    : `<p style="margin:0;color:var(--ink-secondary);">先在左側憑直覺點選你認為「非翻不可」的卡片，再按<strong>「翻開選中的卡片驗證規則 ▶」</strong>！翻開後這裡會自動解鎖背後的心理學盲點與 AI 驗證心法。</p>`}
                 </div>
                 <div class="w-card peach" style="flex:1;">
                   <div class="card-h">加碼快答（AMC 1985 原題）：換成 5 張卡 [P] [Q] [3] [4] [6]</div>
@@ -7822,7 +7826,7 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
                   <div class="btn-row" id="wc-amc" style="margin:0;">
                     ${["P", "Q", "3", "4", "6"].map((lbl) => `<button type="button" class="btn btn-sm ${amcAns === lbl ? (lbl === "3" ? "btn-mint" : "btn-primary") : ""}" data-amc="${lbl}">翻開 [ ${lbl} ]</button>`).join("")}
                   </div>
-                  <div id="wc-amc-fb" style="margin-top:8px;font-size:13.5px;font-weight:800;color:var(--ink-secondary);"></div>
+                  <div id="wc-amc-fb" style="margin-top:8px;font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--ink-secondary);"></div>
                 </div>
               </div>
             </div>`;
@@ -7910,7 +7914,7 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
                   const pk = chosen[i];
                   const ok = pk === it.ans;
                   return `<div class="w-card" style="padding:9px 12px;gap:6px;${pk === null ? "" : ok ? "border-color:var(--mint);background:#ecfdf5;" : "border-color:var(--coral);background:#fff1f2;"}">
-                    <div style="font-size:14px;font-weight:800;">${esc(it.q)}</div>
+                    <div style="font-size:calc(15.8px * var(--fs-scale));font-weight:800;">${esc(it.q)}</div>
                     <div class="btn-row" style="margin:0;">
                       ${it.opts.map((o, oi) => `<button type="button" class="btn btn-sm ${pk === oi ? (ok ? "btn-mint" : "btn-primary") : ""}" data-xi="${i}" data-xo="${oi}">${esc(o)}</button>`).join("")}
                     </div>
@@ -7991,7 +7995,7 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
                         <button type="button" class="btn btn-sm ${aIsK ? "btn-violet" : "btn-primary"}" id="lv1-a">${aIsK ? "假設：騎士 K" : "假設：無賴 N"}</button>
                       </div>
                       <div style="font-weight:800;">證詞：「B 是無賴。」</div>
-                      <div style="font-size:13px;font-weight:900;color:${aOk ? "var(--mint)" : "var(--coral)"};">
+                      <div style="font-size:calc(15px * var(--fs-scale));font-weight:900;color:${aOk ? "var(--mint)" : "var(--coral)"};">
                         證詞為${stmtA ? "真" : "假"} → ${aOk ? "[符合 A 的身分！]" : "[衝突！違反村規]"}
                       </div>
                     </div>
@@ -8001,7 +8005,7 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
                         <button type="button" class="btn btn-sm ${bIsK ? "btn-violet" : "btn-primary"}" id="lv1-b">${bIsK ? "假設：騎士 K" : "假設：無賴 N"}</button>
                       </div>
                       <div style="font-weight:800;">證詞：「我們兩人身分不同。」</div>
-                      <div style="font-size:13px;font-weight:900;color:${bOk ? "var(--mint)" : "var(--coral)"};">
+                      <div style="font-size:calc(15px * var(--fs-scale));font-weight:900;color:${bOk ? "var(--mint)" : "var(--coral)"};">
                         證詞為${stmtB ? "真" : "假"} → ${bOk ? "[符合 B 的身分！]" : "[衝突！違反村規]"}
                       </div>
                     </div>
@@ -8071,17 +8075,17 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
                     <div class="villager-card ${a ? "is-k" : "is-n"}">
                       <strong>A (${a ? "騎士 K" : "無賴 N"})</strong>
                       <div>說：「B 是騎士」</div>
-                      <div style="font-size:12.5px;font-weight:900;color:${okA ? "var(--mint)" : "var(--coral)"};">句話${sA ? "真" : "假"} → ${okA ? "相符" : "衝突!"}</div>
+                      <div style="font-size:calc(15px * var(--fs-scale));font-weight:900;color:${okA ? "var(--mint)" : "var(--coral)"};">句話${sA ? "真" : "假"} → ${okA ? "相符" : "衝突!"}</div>
                     </div>
                     <div class="villager-card ${b ? "is-k" : "is-n"}">
                       <strong>B (${b ? "騎士 K" : "無賴 N"})</strong>
                       <div>說：「C 是騎士」</div>
-                      <div style="font-size:12.5px;font-weight:900;color:${okB ? "var(--mint)" : "var(--coral)"};">句話${sB ? "真" : "假"} → ${okB ? "相符" : "衝突!"}</div>
+                      <div style="font-size:calc(15px * var(--fs-scale));font-weight:900;color:${okB ? "var(--mint)" : "var(--coral)"};">句話${sB ? "真" : "假"} → ${okB ? "相符" : "衝突!"}</div>
                     </div>
                     <div class="villager-card ${c ? "is-k" : "is-n"}">
                       <strong>C (${c ? "騎士 K" : "無賴 N"})</strong>
                       <div>說：「A 是無賴」</div>
-                      <div style="font-size:12.5px;font-weight:900;color:${okC ? "var(--mint)" : "var(--coral)"};">句話${sC ? "真" : "假"} → ${okC ? "相符" : "衝突!"}</div>
+                      <div style="font-size:calc(15px * var(--fs-scale));font-weight:900;color:${okC ? "var(--mint)" : "var(--coral)"};">句話${sC ? "真" : "假"} → ${okC ? "相符" : "衝突!"}</div>
                     </div>
                   </div>
                 </div>
@@ -8310,7 +8314,7 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
 
     const wrongEl = $("pm-wrong-list");
     if (!state.wrongBook.length) {
-      wrongEl.innerHTML = `<p style="margin:0;font-size:13px;color:var(--mint);font-weight:700;">目前沒有待複習的錯題，繼續保持！</p>`;
+      wrongEl.innerHTML = `<p style="margin:0;font-size:calc(15px * var(--fs-scale));color:var(--mint);font-weight:700;">目前沒有待複習的錯題，繼續保持！</p>`;
     } else {
       wrongEl.innerHTML = state.wrongBook
         .map((qid) => {
