@@ -3489,83 +3489,131 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       return;
     }
 
-    // 35. PAPER SKETCHING & INTERACTIVE FLOWCHART STUDIO (Paper First + Live On-Screen Signal Runner!)
+    // 35. PAPER FLOWCHART STUDIO (Given Program Logic Specs -> Draw on Paper -> Reveal Standard Flowchart + Trace + Python!)
     if (slide.layout === "paper-sketch-studio") {
-      const SCENARIOS = {
-        drink: {
-          label: "自動點飲料機",
-          start: "開始：客人點選飲料",
-          input: "輸入：讀取金額與冰塊甜度",
-          cond: "餘額 >= 飲料價格？",
-          yes: "扣款並出杯 ＋ 找零",
-          no: "顯示「餘額不足，請加值」",
-          end: "結束：感謝光臨",
+      const CHALLENGES = [
+        {
+          id: "vending",
+          label: "題目 1（入門）· 販賣機找零",
+          specTitle: "請照以下程式邏輯，在白紙上畫出流程圖：",
+          rules: [
+            "輸入：讀取使用者投入的金額 money，與飲料價格 price（例如 60 元）。",
+            "判斷：money >= price 是否成立？",
+            "若成立（Yes）：計算 change = money - price，輸出「出杯成功，找零 change 元」。",
+            "若不成立（No）：計算 short = price - money，輸出「餘額不足，還差 short 元」。",
+            "結束：兩條路線最後都匯合到圓角框「結束」。",
+          ],
+          start: "開始",
+          input: "輸入 money（投入金額）與 price（價格）",
+          cond1: "money >= price ?",
+          mode: "single",
+          yes1: "change = money - price\n輸出「出杯成功，找零 change 元」",
+          no1: "short = price - money\n輸出「餘額不足，還差 short 元」",
+          end: "結束",
+          cases: [
+            { label: "投 100 買 60", path: ["start", "input", "cond1", "yes1", "end"], result: "money=100 >= 60 成立 → 走 Yes → 輸出「出杯成功，找零 40 元」→ 結束！" },
+            { label: "投 40 買 60", path: ["start", "input", "cond1", "no1", "end"], result: "money=40 >= 60 不成立 → 走 No → 輸出「餘額不足，還差 20 元」→ 結束！" },
+          ],
+          pyCode: `money = int(input("投入金額："))\nprice = 60\nif money >= price:\n    print("出杯成功，找零", money - price, "元")\nelse:\n    print("餘額不足，還差", price - money, "元")`,
         },
-        gate: {
-          label: "校園智慧門禁",
-          start: "開始：感應學生證",
-          input: "輸入：讀取卡號與現在時間",
-          cond: "卡號有效 且 在開放時段？",
-          yes: "亮綠燈開門 ＋ 寫入進場紀錄",
-          no: "亮紅燈拒絕 ＋ 通知警衛室",
-          end: "結束：等待下一位",
+        {
+          id: "discount",
+          label: "題目 2（防呆＋折扣）· 滿千折 150",
+          specTitle: "請照以下「先防呆、再折扣」程式邏輯，畫出雙菱形流程圖：",
+          rules: [
+            "輸入：讀取結帳金額 total。",
+            "第 1 道防呆判斷：total <= 0（金額為 0 或負數）？",
+            "若成立（Yes）：直接輸出「金額異常，請重新輸入」並連向「結束」。",
+            "若不成立（No）：進入第 2 道判斷：total >= 1000？",
+            "第 2 道成立（Yes）扣 150 輸出實付金額；不成立（No）原價輸出，最後皆匯合到「結束」。",
+          ],
+          start: "開始",
+          input: "輸入結帳金額 total",
+          cond1: "防呆：total <= 0 ?",
+          mode: "guard",
+          yes1: "輸出「金額異常，請重新輸入」",
+          cond2: "折扣：total >= 1000 ?",
+          yes2: "pay = total - 150\n輸出「折 150，實付 pay 元」",
+          no2: "pay = total\n輸出「未滿千，實付 pay 元」",
+          end: "結束",
+          cases: [
+            { label: "total = -50", path: ["start", "input", "cond1", "yes1", "end"], result: "第 1 關 total <= 0 成立 → 防呆直接攔截，輸出「金額異常」並結束！" },
+            { label: "total = 1500", path: ["start", "input", "cond1", "cond2", "yes2", "end"], result: "過防呆 → 第 2 關 1500 >= 1000 成立 → 折 150，實付 1350 元！" },
+            { label: "total = 600", path: ["start", "input", "cond1", "cond2", "no2", "end"], result: "過防呆 → 第 2 關 600 >= 1000 不成立 → 原價實付 600 元！" },
+          ],
+          pyCode: `total = int(input("結帳金額："))\nif total <= 0:\n    print("金額異常，請重新輸入")\nelif total >= 1000:\n    print("折 150，實付", total - 150, "元")\nelse:\n    print("未滿千，實付", total, "元")`,
         },
-        study: {
-          label: "考前防爆肝提醒",
-          start: "開始：啟動讀書排程",
-          input: "輸入：剩餘天數與總時數",
-          cond: "每日時數 > 8 小時？",
-          yes: "跳出防爆肝紅牌 ＋ 建議刪次要科",
-          no: "產出清爽每日進度表",
-          end: "結束：開始專注計時",
+        {
+          id: "login",
+          label: "題目 3（雙層驗證）· 密碼＋OTP",
+          specTitle: "請照以下「密碼對了才問驗證碼」程式邏輯，畫出流程圖：",
+          rules: [
+            "輸入：讀取使用者輸入的密碼 pw。",
+            "第 1 道判斷：pw == \"2026\" 是否正確？",
+            "若不成立（No）：立刻輸出「密碼錯誤，拒絕登入」並連向「結束」（絕不問驗證碼）。",
+            "若成立（Yes）：再讀取驗證碼 otp，並進行第 2 道判斷：otp == \"8888\"？",
+            "第 2 道成立（Yes）輸出「登入成功」；不成立（No）輸出「驗證碼錯誤」，最後皆匯合到「結束」。",
+          ],
+          start: "開始",
+          input: "輸入密碼 pw",
+          cond1: "pw == \"2026\" ?",
+          mode: "nestedYes",
+          no1: "輸出「密碼錯誤，拒絕登入」",
+          cond2: "輸入 otp → otp == \"8888\" ?",
+          yes2: "輸出「雙重驗證通過，歡迎登入！」",
+          no2: "輸出「驗證碼錯誤，請重試」",
+          end: "結束",
+          cases: [
+            { label: "密碼錯 (0000)", path: ["start", "input", "cond1", "no1", "end"], result: "第 1 關密碼不符 → 直接走 No 拒絕登入，不會進到驗證碼關卡！" },
+            { label: "密碼對＋OTP 對", path: ["start", "input", "cond1", "cond2", "yes2", "end"], result: "密碼正確 → OTP 也正確 → 輸出「雙重驗證通過，歡迎登入！」" },
+            { label: "密碼對＋OTP 錯", path: ["start", "input", "cond1", "cond2", "no2", "end"], result: "密碼正確 → OTP 錯誤 → 攔截並輸出「驗證碼錯誤，請重試」！" },
+          ],
+          pyCode: `pw = input("請輸入密碼：")\nif pw != "2026":\n    print("密碼錯誤，拒絕登入")\nelse:\n    otp = input("請輸入驗證碼：")\n    if otp == "8888":\n        print("雙重驗證通過，歡迎登入！")\n    else:\n        print("驗證碼錯誤，請重試")`,
         },
-      };
-      let curSc = "drink";
-      let condVal = true;
+      ];
+
+      let curIdx = 0;
+      let caseIdx = 0;
+      let revealed = false;
+      let activeNodeId = null;
+
       const checkSpec = slide.paperCheck || {
         id: "fill_paper_sketch",
-        title: "紙筆草圖與流程圖完成檢核",
+        title: "程式流程圖紙筆演練檢核",
         items: [
-          "我已拿出白紙與筆，畫出 1 個我想做的小工具／App 畫面草圖",
-          "我用「圓角框」標示起點與終點，用「長方形」寫出主要動作",
-          "我用「菱形」畫出至少 1 個「如果……會怎樣？」的是非岔路",
-          "我檢查了每條箭頭都有明確出口，不會卡在死路裡",
+          "我已照左側指定的程式邏輯，在白紙上畫出完整流程圖",
+          "我用「圓角框」標示開始與結束，用「長方形」寫出輸入、計算與輸出",
+          "我用「菱形」畫出判斷條件，並清楚標上 Yes（成立）與 No（不成立）兩條出口",
+          "我點開右側參考解答核對了每一條箭頭，確認沒有斷頭或漏掉的路徑",
         ],
       };
       const savedChecks = state.fills[checkSpec.id]?.answers || {};
 
       body.innerHTML = `
         <div class="concept-svg-wrap">${DIAG.render("flowchart-symbols")}</div>
+        <div class="pill-bar" id="ps-ch-tabs" style="margin-bottom:2px;">
+          ${CHALLENGES.map((c, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-ci="${i}">${esc(c.label)}</button>`).join("")}
+        </div>
         <div class="split-2">
           <div class="w-card peach" style="justify-content:space-between;gap:10px;">
             <div>
               <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px;">
                 <img src="/assets/ico-sketch.jpg" class="craft-ico sm" alt="" />
-                <div class="card-h" style="margin:0;">動手畫在紙上！真正的高手寫程式前都先用「紙和筆」</div>
+                <div class="card-h" style="margin:0;" id="ps-spec-title"></div>
               </div>
-              <p style="margin-bottom:8px;">大腦在空白紙上畫畫時最自由！拿出一張紙，花 3 分鐘畫出你腦中的小作品：<strong>① 畫 3 個畫面方框（產品草圖） → ② 用上面 4 種符號畫出流程圖 → ③ 刻意畫出一條「如果使用者亂按怎麼辦？」的防呆岔路！</strong></p>
+              <ol id="ps-spec-rules" style="margin:0 0 10px;padding-left:20px;line-height:1.62;font-weight:700;color:var(--ink-secondary);"></ol>
               <div class="paper-checklist" id="ps-checklist"></div>
             </div>
-            <div style="font-weight:800;color:var(--mint);" id="ps-check-status">在紙上畫完後，把上面完成項目打勾即可自動記錄進雲端！</div>
+            <div style="font-weight:800;color:var(--mint);" id="ps-check-status">在紙上畫完並核對解答後，勾選上方項目即可自動記錄進雲端！</div>
           </div>
-          <div class="w-card violet" style="justify-content:space-between;gap:10px;">
-            <div>
-              <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px;">
-                <img src="/assets/ico-logic.jpg" class="craft-ico sm" alt="" />
-                <div class="card-h" style="margin:0;">電腦互動流程跑軌模擬（觀察菱形岔路如何分流！）</div>
-              </div>
-              <div class="pill-bar" id="ps-sc-tabs">
-                ${Object.entries(SCENARIOS).map(([k, v], i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-sc="${k}">${esc(v.label)}</button>`).join("")}
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-                <span style="font-weight:800;">設定菱形條件結果：</span>
-                <button type="button" class="btn btn-sm btn-mint" id="ps-cond-btn">目前：成立 (Yes / True)</button>
-                <button type="button" class="btn btn-sm btn-primary" id="ps-run-btn">模擬流程跑一次</button>
-              </div>
-              <div id="ps-flow-stage" style="display:flex;flex-direction:column;gap:7px;"></div>
-            </div>
-          </div>
+          <div class="w-card violet" style="justify-content:space-between;gap:10px;" id="ps-right-card"></div>
         </div>`;
+
+      const drawSpec = () => {
+        const ch = CHALLENGES[curIdx];
+        $("ps-spec-title").textContent = ch.specTitle;
+        $("ps-spec-rules").innerHTML = ch.rules.map((r) => `<li style="margin-bottom:4px;">${esc(r)}</li>`).join("");
+      };
 
       const drawChecklist = () => {
         $("ps-checklist").innerHTML = checkSpec.items
@@ -3580,8 +3628,8 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         const doneN = checkSpec.items.filter((_, i) => Boolean(savedChecks[`p${i}`])).length;
         $("ps-check-status").textContent =
           doneN === checkSpec.items.length
-            ? "太棒了！紙上構思與流程圖全部完成，已自動同步雲端！"
-            : `紙上構思進度：${doneN} / ${checkSpec.items.length}（全部勾選即完成本關）`;
+            ? "太棒了！程式流程圖繪製與核對全部完成，已自動同步雲端！"
+            : `紙筆繪製與核對進度：${doneN} / ${checkSpec.items.length}（全部勾選即完成本關）`;
         $("ps-checklist").querySelectorAll("input[type=checkbox]").forEach((cb) =>
           cb.addEventListener("change", () => {
             savedChecks[`p${cb.dataset.pci}`] = cb.checked;
@@ -3592,45 +3640,167 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         );
       };
 
-      const drawFlow = (litStep = -1) => {
-        const s = SCENARIOS[curSc];
-        $("ps-cond-btn").textContent = condVal ? "目前：成立 (Yes / True)" : "目前：不成立 (No / False)";
-        $("ps-cond-btn").className = `btn btn-sm ${condVal ? "btn-mint" : ""}`;
-        $("ps-flow-stage").innerHTML = `
-          <div class="flow-node start ${litStep === 0 ? "lit" : ""}">${esc(s.start)}</div>
-          <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
-          <div class="flow-node ${litStep === 1 ? "lit" : ""}">${esc(s.input)}</div>
-          <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
-          <div class="flow-node diamond ${litStep === 2 ? "lit" : ""}">菱形判斷：${esc(s.cond)}</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div class="flow-node ${litStep === 3 && condVal ? "lit" : ""}" style="opacity:${condVal || litStep < 3 ? 1 : 0.45};"><small style="display:block;color:var(--mint);">Yes (成立)</small>${esc(s.yes)}</div>
-            <div class="flow-node ${litStep === 3 && !condVal ? "lit" : ""}" style="opacity:${!condVal || litStep < 3 ? 1 : 0.45};"><small style="display:block;color:var(--coral);">No (不成立)</small>${esc(s.no)}</div>
+      const renderAnswerFlow = (ch, litId) => {
+        const curCase = ch.cases[caseIdx] || ch.cases[0];
+        const onPath = (id) => !litId || curCase.path.includes(id);
+        const cls = (id, base = "") => `flow-node ${base} ${litId === id ? "lit" : ""}`;
+        const dim = (id) => (litId && !onPath(id) ? "opacity:0.4;" : "");
+        const brHtml = (txt) => esc(txt).replace(/\n/g, "<br />");
+
+        if (ch.mode === "single") {
+          return `
+            <div class="${cls("start", "start")}">${esc(ch.start)}</div>
+            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
+            <div class="${cls("input")}">${esc(ch.input)}</div>
+            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
+            <div class="${cls("cond1", "diamond")}">菱形判斷：${esc(ch.cond1)}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="${cls("yes1")}" style="${dim("yes1")}"><small style="display:block;color:var(--mint);">Yes（成立）</small>${brHtml(ch.yes1)}</div>
+              <div class="${cls("no1")}" style="${dim("no1")}"><small style="display:block;color:var(--coral);">No（不成立）</small>${brHtml(ch.no1)}</div>
+            </div>
+            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
+            <div class="${cls("end", "start")}">${esc(ch.end)}</div>`;
+        }
+
+        if (ch.mode === "guard") {
+          return `
+            <div style="display:grid;grid-template-columns:1fr auto 1.4fr;gap:6px;align-items:center;">
+              <div class="${cls("start", "start")}">${esc(ch.start)}</div>
+              <div style="font-weight:900;color:var(--muted);">→</div>
+              <div class="${cls("input")}">${esc(ch.input)}</div>
+            </div>
+            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
+            <div class="${cls("cond1", "diamond")}">菱形 1：${esc(ch.cond1)}</div>
+            <div style="display:grid;grid-template-columns:1fr 1.55fr;gap:8px;align-items:start;">
+              <div class="${cls("yes1")}" style="${dim("yes1")}"><small style="display:block;color:var(--coral);">Yes（觸發防呆）</small>${brHtml(ch.yes1)}</div>
+              <div style="display:flex;flex-direction:column;gap:5px;${dim("cond2")}">
+                <div class="${cls("cond2", "diamond")}" style="padding:6px 10px;"><small style="display:block;color:var(--mint);">No（通過防呆）→ 菱形 2</small>${esc(ch.cond2)}</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                  <div class="${cls("yes2")}" style="padding:6px 8px;${dim("yes2")}"><small style="display:block;color:var(--mint);">Yes</small>${brHtml(ch.yes2)}</div>
+                  <div class="${cls("no2")}" style="padding:6px 8px;${dim("no2")}"><small style="display:block;color:var(--muted);">No</small>${brHtml(ch.no2)}</div>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓（全部路線匯合）</div>
+            <div class="${cls("end", "start")}">${esc(ch.end)}</div>`;
+        }
+
+        return `
+          <div style="display:grid;grid-template-columns:1fr auto 1.4fr;gap:6px;align-items:center;">
+            <div class="${cls("start", "start")}">${esc(ch.start)}</div>
+            <div style="font-weight:900;color:var(--muted);">→</div>
+            <div class="${cls("input")}">${esc(ch.input)}</div>
           </div>
           <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓</div>
-          <div class="flow-node start ${litStep === 4 ? "lit" : ""}">${esc(s.end)}</div>`;
+          <div class="${cls("cond1", "diamond")}">菱形 1：${esc(ch.cond1)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1.55fr;gap:8px;align-items:start;">
+            <div class="${cls("no1")}" style="${dim("no1")}"><small style="display:block;color:var(--coral);">No（密碼錯誤）</small>${brHtml(ch.no1)}</div>
+            <div style="display:flex;flex-direction:column;gap:5px;${dim("cond2")}">
+              <div class="${cls("cond2", "diamond")}" style="padding:6px 10px;"><small style="display:block;color:var(--mint);">Yes（密碼對）→ 菱形 2</small>${esc(ch.cond2)}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div class="${cls("yes2")}" style="padding:6px 8px;${dim("yes2")}"><small style="display:block;color:var(--mint);">Yes</small>${brHtml(ch.yes2)}</div>
+                <div class="${cls("no2")}" style="padding:6px 8px;${dim("no2")}"><small style="display:block;color:var(--coral);">No</small>${brHtml(ch.no2)}</div>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:center;font-weight:900;color:var(--muted);line-height:1;">↓（全部路線匯合）</div>
+          <div class="${cls("end", "start")}">${esc(ch.end)}</div>`;
       };
 
-      body.querySelectorAll("#ps-sc-tabs .pill-btn").forEach((b) =>
+      const drawRight = () => {
+        const ch = CHALLENGES[curIdx];
+        const right = $("ps-right-card");
+        if (!revealed) {
+          right.innerHTML = `
+            <div style="display:flex;align-items:center;gap:11px;">
+              <img src="/assets/ico-logic.jpg" class="craft-ico sm" alt="" />
+              <div class="card-h" style="margin:0;">標準解答流程圖（先在紙上畫完再揭曉！）</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:18px;border:2px dashed rgba(124,58,237,0.32);border-radius:16px;background:rgba(255,255,255,0.72);">
+              <div style="font-size:17px;font-weight:900;color:var(--violet);">解答目前隱藏中，保留你的獨立思考空間！</div>
+              <p style="margin:0;max-width:420px;line-height:1.65;">請先依照左側步驟，在白紙上用<strong>圓角框（開始／結束）</strong>、<strong>長方形（輸入／計算／輸出）</strong>、<strong>菱形（Yes／No 判斷）</strong>和<strong>箭頭</strong>把流程圖畫出來。<br />畫完後按下方按鈕揭曉標準解答，還能模擬真實測資跑軌驗證，並對照對應的 Python 程式碼！</p>
+              <button type="button" class="btn btn-primary" id="ps-reveal-btn">揭曉這題參考解答流程圖 ▶</button>
+            </div>`;
+          $("ps-reveal-btn").addEventListener("click", () => {
+            revealed = true;
+            activeNodeId = null;
+            drawRight();
+          });
+          return;
+        }
+
+        const curCase = ch.cases[caseIdx] || ch.cases[0];
+        right.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <img src="/assets/ico-logic.jpg" class="craft-ico sm" alt="" />
+              <div class="card-h" style="margin:0;">參考解答流程圖 ＋ 跑軌對照</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="ps-hide-btn">隱藏解答</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${ch.cases.map((cs, i) => `<button type="button" class="pill-btn ${i === caseIdx ? "active" : ""}" data-case="${i}">${esc(cs.label)}</button>`).join("")}
+            <button type="button" class="btn btn-sm btn-mint" id="ps-run-btn">模擬跑軌驗證 ▶</button>
+          </div>
+          <div id="ps-flow-stage" style="display:flex;flex-direction:column;gap:5px;">
+            ${renderAnswerFlow(ch, activeNodeId)}
+          </div>
+          <div class="console-box" id="ps-trace-msg" style="margin:0;padding:8px 11px;min-height:0;">
+            ${activeNodeId ? esc(curCase.result) : "選一組測資按「模擬跑軌驗證 ▶」，核對你的箭頭走向是不是跟電腦完全一樣！"}
+          </div>
+          <details style="background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:7px 11px;">
+            <summary style="cursor:pointer;font-weight:800;color:var(--violet);">點開對照：這張流程圖翻譯成 Python 長這樣</summary>
+            <div style="margin-top:6px;">${renderCodeStatic(ch.pyCode)}</div>
+          </details>`;
+
+        $("ps-hide-btn").addEventListener("click", () => {
+          revealed = false;
+          activeNodeId = null;
+          drawRight();
+        });
+        right.querySelectorAll("[data-case]").forEach((b) =>
+          b.addEventListener("click", () => {
+            caseIdx = Number(b.dataset.case);
+            activeNodeId = null;
+            drawRight();
+          }),
+        );
+        $("ps-run-btn").addEventListener("click", () => {
+          const path = ch.cases[caseIdx].path;
+          let step = 0;
+          activeNodeId = path[0];
+          drawRight();
+          const timer = setInterval(() => {
+            step += 1;
+            if (step >= path.length) {
+              clearInterval(timer);
+              return;
+            }
+            activeNodeId = path[step];
+            const stage = $("ps-flow-stage");
+            const msg = $("ps-trace-msg");
+            if (stage) stage.innerHTML = renderAnswerFlow(ch, activeNodeId);
+            if (msg) msg.textContent = ch.cases[caseIdx].result;
+          }, 460);
+          activeIntervals.push(timer);
+        });
+      };
+
+      body.querySelectorAll("#ps-ch-tabs .pill-btn").forEach((b) =>
         b.addEventListener("click", () => {
-          curSc = b.dataset.sc;
-          body.querySelectorAll("#ps-sc-tabs .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
-          drawFlow(-1);
+          curIdx = Number(b.dataset.ci);
+          caseIdx = 0;
+          revealed = false;
+          activeNodeId = null;
+          body.querySelectorAll("#ps-ch-tabs .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          drawSpec();
+          drawRight();
         }),
       );
-      $("ps-cond-btn").addEventListener("click", () => { condVal = !condVal; drawFlow(-1); });
-      $("ps-run-btn").addEventListener("click", () => {
-        let step = 0;
-        drawFlow(0);
-        const timer = setInterval(() => {
-          step += 1;
-          if (step > 4) { clearInterval(timer); return; }
-          drawFlow(step);
-        }, 420);
-        activeIntervals.push(timer);
-      });
 
+      drawSpec();
       drawChecklist();
-      drawFlow(-1);
+      drawRight();
       return;
     }
 
