@@ -10,37 +10,33 @@ body[data-page="course"] {
   position: sticky;
   top: 0;
   z-index: 60;
-  min-height: 50px;
-  padding: 5px 12px;
-  background: rgba(255, 253, 249, 0.92);
+  min-height: 60px;
+  padding: 6px 16px;
+  background: rgba(255, 253, 249, 0.90);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .deck-top-left,
 .deck-top-right {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex-wrap: wrap;
-}
-.deck-topbar .btn-sm {
-  font-size: 12.5px !important;
-  padding: 4px 8px !important;
 }
 .deck-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 9px;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
   text-decoration: none;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--ink-secondary);
   border: 1px solid transparent;
@@ -114,21 +110,21 @@ body[data-page="course"] {
 .lesson-tabs-bar {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-wrap: wrap;
-  margin-left: 4px;
+  margin-left: 6px;
 }
 .lesson-tab {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1.5px solid var(--line-strong);
   background: #fff;
   color: var(--ink-secondary);
   font-family: var(--font-display);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
@@ -181,19 +177,11 @@ body[data-page="course"] {
   outline: none;
   border-radius: 0;
   box-shadow: none;
-  padding: 16px clamp(24px, 4vw, 56px) 84px;
-  min-height: calc(100vh - 110px);
+  padding: 26px clamp(24px, 4.2vw, 64px) 96px;
+  min-height: calc(100vh - 126px);
   width: 100%;
   display: flex;
   flex-direction: column;
-}
-.deck-slide-card > .slide-head,
-.deck-slide-card > .slide-body,
-.deck-slide-card > .teacher-note {
-  width: 100%;
-  max-width: 1460px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 /* Minimal Docked Bottom Navigation Bar */
@@ -270,23 +258,18 @@ body[data-page="course"].present-mode .deck-slide-card {
   padding: 32px clamp(32px, 5vw, 76px) 84px;
 }
 
-/* Concept SVG Frame — Crisp & Proportional Banner */
+/* Concept SVG Frame — Natural Full-Width Proportion */
 .concept-svg-wrap {
   background: #fff;
   border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 6px 12px;
+  border-radius: 15px;
+  padding: 10px 12px;
   box-shadow: var(--shadow-sm);
-  width: 100%;
-  max-width: 1020px;
-  margin: 0 auto;
 }
 .concept-svg {
   width: 100%;
-  max-height: 152px;
   height: auto;
   display: block;
-  margin: 0 auto;
 }
 
 /* ===== Computer Fill-in-the-Blank & Fill-in-Table ===== */
@@ -842,12 +825,6 @@ body[data-page="course"] .photo-hero-body h1 {
 body[data-page="course"] .photo-hero-body p {
   font-size: calc(17px * var(--fs-scale));
   line-height: 1.62;
-}
-body[data-page="course"] .photo-card img {
-  height: 190px;
-}
-body[data-page="course"] .photo-card.tall img {
-  height: 245px;
 }
 body[data-page="course"] .card-h {
   font-size: calc(19px * var(--fs-scale));
@@ -1482,13 +1459,13 @@ body[data-page="course"] .deck-sidebar .nav-group-title {
 .chat-feed {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 9px;
+  padding: 12px;
   border-radius: 14px;
   background: linear-gradient(135deg, #fffdf9, #f7f4ff);
   border: 1.6px solid var(--line-strong);
-  min-height: 215px;
-  max-height: 320px;
+  min-height: 175px;
+  max-height: 250px;
   overflow-y: auto;
 }
 .chat-bubble {
@@ -1533,14 +1510,14 @@ body[data-page="course"] .deck-sidebar .nav-group-title {
 /* ===== Playable Motivation Demos (Lesson 1 Arcade & Lesson 2 Variable RPG) ===== */
 .rx-pad {
   border-radius: 18px;
-  padding: 28px 24px;
-  min-height: clamp(275px, 37vh, 360px);
+  padding: 26px 22px;
+  min-height: 220px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
   user-select: none;
   border: 2px solid var(--line-strong);
@@ -1646,12 +1623,12 @@ body[data-page="course"] .deck-sidebar .nav-group-title {
 .vision-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
-  padding: 12px;
+  gap: 5px;
+  padding: 10px;
   border-radius: 16px;
   background: #1e1b33;
   width: 100%;
-  max-width: 390px;
+  max-width: 340px;
   aspect-ratio: 1 / 1;
   user-select: none;
 }

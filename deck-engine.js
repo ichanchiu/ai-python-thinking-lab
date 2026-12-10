@@ -1486,7 +1486,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   const lines = (Array.isArray(segs) ? segs : [])
                     .map((s) => `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${esc(s.color || "#f45d48")}" stroke-width="2.2" stroke-linecap="round" opacity="0.92"/>`)
                     .join("");
-                  vis.innerHTML = `<svg viewBox="0 0 320 240" style="width:100%;max-width:440px;height:290px;margin:0 auto;background:#201e30;border-radius:14px;">${lines}</svg>`;
+                  vis.innerHTML = `<svg viewBox="0 0 320 240" style="width:100%;max-width:360px;aspect-ratio:4/3;height:auto;margin:0 auto;display:block;background:#201e30;border-radius:14px;">${lines}</svg>`;
                 } else if (l.startsWith("__DEMO_PIXEL__")) {
                   const grid = JSON.parse(l.slice("__DEMO_PIXEL__".length));
                   const cols = grid[0] ? grid[0].length : 9;
@@ -2162,7 +2162,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         const h3 = !h1 && !h2;
         const badHit = !flowGood && flowAmt >= 3000;
         const stage = $("flow-svg-stage");
-        stage.innerHTML = `<svg viewBox="0 0 420 156" style="width:100%;max-height:225px;">
+        stage.innerHTML = `<svg viewBox="0 0 420 156" style="width:100%;height:auto;max-height:175px;display:block;">
           <rect x="125" y="8" width="170" height="26" rx="8" fill="#fff" stroke="#f45d48" stroke-width="1.5"/><text x="210" y="25" text-anchor="middle" fill="#221f33" font-size="12" font-weight="800">amount = ${flowAmt}</text>
           <line x1="210" y1="34" x2="210" y2="48" stroke="#f45d48" stroke-width="2"/>
           <rect x="42" y="48" width="336" height="27" rx="8" fill="${h1 ? (badHit ? "#fdecf4" : "#e6f9f1") : "#fff"}" stroke="${h1 ? (badHit ? "#e11d74" : "#059669") : "#cbd5e1"}" stroke-width="${h1 ? 2.6 : 1.6}"/>
@@ -2380,7 +2380,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         const toSvg = (p) => [pad + (p.x / maxX) * (W - pad * 2), H - pad - (p.y / maxY) * (H - pad * 2)];
         const poly = pts.map((p) => toSvg(p).map((n) => n.toFixed(1)).join(",")).join(" ");
         const dots = pts.map((p, i) => { const [cx, cy] = toSvg(p); return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${i === 0 ? 5.5 : 4}" fill="${i === 0 ? "#059669" : "#f45d48"}"/>`; }).join("");
-        $("phys-svg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:225px;background:#fff;border-radius:10px;">
+        $("phys-svg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:175px;display:block;background:#fff;border-radius:10px;">
           <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#94a3b8" stroke-width="1.4"/>
           <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#94a3b8" stroke-width="1.4"/>
           <polyline points="${poly}" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="4 3"/>
@@ -3043,7 +3043,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div class="radar-wrap">
-              <svg viewBox="0 0 220 202" class="radar-svg" style="width:230px;height:210px;flex-shrink:0;" id="cc-radar" role="img" aria-label="六大數位創造者能力即時雷達圖"></svg>
+              <svg viewBox="0 0 220 202" class="radar-svg" style="width:205px;aspect-ratio:220/202;height:auto;flex-shrink:0;" id="cc-radar" role="img" aria-label="六大數位創造者能力即時雷達圖"></svg>
               <div style="flex:1;min-width:160px;">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
                   <img src="/assets/ico-design.jpg" class="craft-ico sm" alt="" />
@@ -3285,7 +3285,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               </div>
             </div>
             <div class="card-h" style="margin-top:10px;">${esc(m.question)}</div>
-            <div class="live-canvas-stage" style="height:215px;margin:10px 0;border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};" title="點擊畫布執行一次封包攔截測試">
+            <div class="live-canvas-stage" style="height:172px;margin:10px 0;border-color:${shieldOn ? "var(--mint)" : "var(--coral)"};" title="點擊畫布執行一次封包攔截測試">
               <canvas id="ag-live-canvas"></canvas>
             </div>
             <div class="console-box ${shieldOn ? "" : "has-error"}" id="ag-console-box" style="margin-top:0;">${esc(shieldOn ? m.onLog : m.offLog)}</div>
@@ -3384,7 +3384,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           const runBurstFrame = () => {
             if (!agCanvas.isConnected) return;
             const w = agCanvas.clientWidth || 560;
-            const h = agCanvas.clientHeight || 215;
+            const h = agCanvas.clientHeight || 172;
             if (agCanvas.width !== w || agCanvas.height !== h) { agCanvas.width = w; agCanvas.height = h; }
             const midX = w * 0.5, rightX = w * 0.86, midY = h * 0.54;
 
@@ -3740,7 +3740,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         };
 
         if (ch.mode === "single") {
-          return `<svg viewBox="0 0 560 326" style="width:100%;height:auto;max-height:400px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="標準流程圖解答">
+          return `<svg viewBox="0 0 560 326" style="width:100%;height:auto;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="標準流程圖解答">
             ${defs}
             ${arrow("M 280 42 L 280 58", "start", "input")}
             ${arrow("M 280 94 L 280 112", "input", "cond1")}
@@ -3760,7 +3760,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         }
 
         if (ch.mode === "guard") {
-          return `<svg viewBox="0 0 620 398" style="width:100%;height:auto;max-height:420px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="滿千折150防呆流程圖解答">
+          return `<svg viewBox="0 0 620 398" style="width:100%;height:auto;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="滿千折150防呆流程圖解答">
             ${defs}
             ${arrow("M 148 26 L 184 26", "start", "input")}
             ${arrow("M 286 42 L 286 56", "input", "cond1")}
@@ -3786,7 +3786,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           </svg>`;
         }
 
-        return `<svg viewBox="0 0 620 422" style="width:100%;height:auto;max-height:430px;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="密碼與OTP雙重驗證流程圖解答">
+        return `<svg viewBox="0 0 620 422" style="width:100%;height:auto;display:block;background:#fff;border-radius:14px;border:1.5px solid var(--line);" role="img" aria-label="密碼與OTP雙重驗證流程圖解答">
           ${defs}
           ${arrow("M 148 26 L 184 26", "start", "input")}
           ${arrow("M 286 42 L 286 56", "input", "cond1")}
@@ -4966,7 +4966,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   <button type="button" class="btn btn-sm ${capEnabled ? "btn-mint" : ""}" id="bio-cap-btn">${capEnabled ? "環境養分上限 K=80：已開啟" : "切換：加入養分上限 (S 曲線)"}</button>
                   <button type="button" class="btn btn-sm" id="bio-reset-btn">重回 1 顆</button>
                 </div>
-                <div class="live-canvas-stage" style="height:245px;margin-top:10px;cursor:default;">
+                <div class="live-canvas-stage" style="height:195px;margin-top:10px;cursor:default;">
                   <canvas id="bio-petri-canvas"></canvas>
                 </div>
               </div>
@@ -4991,7 +4991,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           if (!cv) return;
           const ctx = cv.getContext("2d");
           const w = cv.clientWidth || 520;
-          const h = cv.clientHeight || 245;
+          const h = cv.clientHeight || 195;
           cv.width = w; cv.height = h;
           ctx.clearRect(0, 0, w, h);
           const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.44;
@@ -5425,7 +5425,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
                   <input type="range" id="bee-dist" min="50" max="300" step="50" value="150" style="width:100%;accent-color:var(--violet);" />
                 </label>
               </div>
-              <div class="live-canvas-stage" style="height:300px;margin-top:10px;" title="點畫布讓蜜蜂跳一次 8 字舞！">
+              <div class="live-canvas-stage" style="height:255px;margin-top:10px;" title="點畫布讓蜜蜂跳一次 8 字舞！">
                 <canvas id="bee-canvas"></canvas>
               </div>
             </div>
@@ -5450,7 +5450,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         if (!cv || !cv.isConnected) return;
         const ctx = cv.getContext("2d");
         const w = cv.clientWidth || 560;
-        const h = cv.clientHeight || 300;
+        const h = cv.clientHeight || 255;
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         ctx.clearRect(0, 0, w, h);
 
@@ -5657,7 +5657,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const renderPlantSvg = (mood) => {
         const leafCol = mood === "happy" ? "#10b981" : mood === "wilted" ? "#eab308" : "#84cc16";
         const droop = mood === "wilted" ? 18 : mood === "drowned" ? 10 : 0;
-        return `<svg viewBox="0 0 220 185" style="width:100%;max-width:300px;height:240px;margin:0 auto;display:block;">
+        return `<svg viewBox="0 0 220 185" style="width:220px;height:185px;margin:0 auto;display:block;">
           <ellipse cx="110" cy="166" rx="58" ry="10" fill="rgba(120,82,52,0.12)"/>
           <polygon points="72,118 148,118 136,164 84,164" fill="#e07a5f" stroke="#b4533c" stroke-width="2.5"/>
           <rect x="66" y="106" width="88" height="14" rx="6" fill="#f08c6f" stroke="#b4533c" stroke-width="2.2"/>
@@ -6333,7 +6333,7 @@ else:
                   <button type="button" class="btn btn-sm" id="wa-sp-clear">清除</button>
                 </div>
               </div>
-              <canvas id="wa-sp-canvas" width="680" height="380" style="width:100%;height:clamp(310px, 42vh, 410px);border-radius:16px;background:linear-gradient(160deg,#18152b,#252044);cursor:crosshair;display:block;"></canvas>
+              <canvas id="wa-sp-canvas" width="640" height="320" style="width:100%;aspect-ratio:2/1;height:auto;border-radius:16px;background:linear-gradient(160deg,#18152b,#252044);cursor:crosshair;display:block;"></canvas>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                 <label style="font-size:calc(15px * var(--fs-scale));font-weight:800;display:flex;flex-direction:column;gap:4px;">
                   <span>重力 GRAVITY：<strong id="wa-g-val" style="color:var(--coral);">${gravity.toFixed(2)}</strong></span>
@@ -7064,7 +7064,7 @@ else:
                 <strong style="font-size:calc(15.8px * var(--fs-scale));">AI 預測線（橘線）如何靠迴圈逼近真實資料（藍點）？</strong>
                 <span class="role-chip project" id="alp-ep-chip">已訓練 0 輪 (Epoch)</span>
               </div>
-              <canvas id="alp-canvas" width="600" height="340" style="width:100%;height:clamp(280px, 36vh, 360px);border-radius:14px;background:#fffaf4;border:1.5px solid var(--line-strong);display:block;"></canvas>
+              <canvas id="alp-canvas" width="576" height="300" style="width:100%;aspect-ratio:576/300;height:auto;border-radius:14px;background:#fffaf4;border:1.5px solid var(--line-strong);display:block;"></canvas>
               <div class="btn-row" style="margin:0;">
                 <button type="button" class="btn btn-sm btn-primary" data-step="1">跑 1 輪迴圈 ▶</button>
                 <button type="button" class="btn btn-sm btn-violet" data-step="15">跑 15 輪 ▶</button>
