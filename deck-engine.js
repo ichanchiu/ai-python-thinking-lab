@@ -7507,7 +7507,7 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
             <div class="split-2">
               <div class="w-card" style="justify-content:space-between;gap:10px;">
                 <div>
-                  <div class="card-h">經典瓦森卡片謎題（取材自邏輯思考參考包 Unit 04）</div>
+                  <div class="card-h">經典瓦森卡片謎題：Jane 的四張牌</div>
                   <p style="margin:4px 0 8px;">每張卡一面是英文字母、另一面是整數。規則說：<strong>「如果一面是母音（A, E, I, O, U），那麼另一面一定是偶數！」</strong><br />請問：還沒偷看背面以前，<strong>最少要翻開哪幾張卡</strong>，才能 100% 檢查這組卡有沒有違規？</p>
                   <div class="wason-row" id="wc-row">
                     ${CARDS.map((c, i) => {
@@ -7628,7 +7628,7 @@ print("總共變成：", cells, "隻")   # 輸出：${cells.toLocaleString()} �
           $("lc-stage").innerHTML = `
             <div class="split-2">
               <div class="w-card" style="gap:8px;">
-                <div class="card-h">4 題生活邏輯辨識（取材自參考包 Unit 03 & Unit 07）</div>
+                <div class="card-h">4 題生活邏輯辨識：或（OR）、互斥或（XOR）與充分必要</div>
                 ${ITEMS.map((it, i) => {
                   const pk = chosen[i];
                   const ok = pk === it.ans;
@@ -7764,7 +7764,7 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
       };
 
       const mountP2 = () => {
-        // Unit 06 classic: "恰好只有一位騎士" A:"B是騎士" B:"C是騎士" C:"A是無賴" -> ALL 3 FAIL -> UNSOLVABLE!
+        // Classic logic trap: "恰好只有一位騎士" A:"B是騎士" B:"C是騎士" C:"A是無賴" -> ALL 3 FAIL -> UNSOLVABLE!
         const CANDIDATES = [
           { code: "KNN", vals: [true, false, false] },
           { code: "NKN", vals: [false, true, false] },
@@ -7785,7 +7785,7 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
             <div class="split-2">
               <div class="w-card" style="justify-content:space-between;gap:10px;">
                 <div>
-                  <div class="card-h">Unit 06 經典陷阱：「唯一的騎士」（題名說唯一，真的有解嗎？）</div>
+                  <div class="card-h">經典邏輯陷阱：「唯一的騎士」（題名說唯一，真的有解嗎？）</div>
                   <p style="margin:4px 0 8px;">附加限制：<strong>三人之中「恰好只有一位騎士」</strong>！所以只剩 3 組候選（KNN、NKN、NNK）。請把 3 組全部點過檢查！</p>
                   <div class="pill-bar" id="lv2-cands" style="margin-bottom:8px;">
                     ${CANDIDATES.map((cd, i) => `<button type="button" class="pill-btn ${i === candIdx ? "active" : ""}" data-ci="${i}">測試候選 ${cd.code} ${checked.has(i) ? "(已查)" : ""}</button>`).join("")}
