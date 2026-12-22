@@ -515,18 +515,30 @@
       }
     });
 
-    $("btn-reset-local-demo").addEventListener("click", () => {
-      if (!window.confirm("確定要清除這台電腦瀏覽器上的本機示範進度嗎？（不會影響任何學生的雲端資料）")) return;
+    $("btn-reset-local-demo").addEventListener("click", async (e) => {
+      if (!window.confirm("確定要清空「講師帳號」的雲端與本機示範作答紀錄嗎？（不會影響任何學生的資料，也不會刪除 /lab 筆記本）")) return;
+      const btn = e.currentTarget;
+      btn.disabled = true;
       try {
-        const u = LPShell.getSession().user;
-        if (u) {
-          localStorage.removeItem(`telearn_lp_v2_${u.userId}`);
-          localStorage.removeItem(`telearn_lp_v3_${u.userId}`);
-        }
-        localStorage.removeItem("telearn_lp_v2_guest");
-        localStorage.removeItem("telearn_lp_v3_guest");
-      } catch {}
-      LPShell.toast("已重置本機示範快取。");
+        await LPShell.apiJson("/teacher/api/self/reset-progress", {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        try {
+          const u = LPShell.getSession().user;
+          if (u) {
+            localStorage.removeItem(`telearn_lp_v2_${u.userId}`);
+            localStorage.removeItem(`telearn_lp_v3_${u.userId}`);
+          }
+          localStorage.removeItem("telearn_lp_v2_guest");
+          localStorage.removeItem("telearn_lp_v3_guest");
+        } catch {}
+        LPShell.toast("已清空講師的雲端與本機教學紀錄！");
+      } catch (err) {
+        LPShell.toast("清除失敗：" + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     LPShell.init().then(() => refreshDashboard());

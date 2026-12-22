@@ -767,6 +767,69 @@ async function handleExportCsv(context, db) {
 }
 
 // ============================================================
+// 8. INSTRUCTOR SELF-RESET TEACHING/DEMO PROGRESS (NEVER TOUCHES STUDENTS)
+// ============================================================
+async function handleResetOwnProgress(context, db, instructor) {
+  if (context.request.method !== "POST") return methodNotAllowed(["POST"]);
+  assertSameOrigin(context.request);
+
+  const now = nowSec();
+  const existing = await db
+    .prepare("SELECT state_json, revision FROM lp_course_state WHERE user_id = ?1")
+    .bind(instructor.user_id)
+    .first();
+
+  const prev = parseStateSafe(existing?.state_json) || {};
+  const cleanState = {
+    version: 3,
+    xp: 0,
+    lastSlide: 0,
+    checks: {},
+    fills: {},
+    qa: {},
+    bebras: {},
+    labs: {},
+    assignments: {},
+    wrongBook: [],
+    overallPct: 0,
+    units: {},
+    updatedAt: new Date(now * 1000).toISOString(),
+    ...(prev.colabNotebook ? { colabNotebook: prev.colabNotebook } : {}),
+  };
+
+  const stateJson = JSON.stringify(cleanState);
+  let nextRevision = 1;
+  if (existing) {
+    nextRevision = Number(existing.revision || 0) + 1;
+    await db
+      .prepare(
+        `UPDATE lp_course_state SET state_json = ?1, revision = ?2, updated_at = ?3
+         WHERE user_id = ?4`,
+      )
+      .bind(stateJson, nextRevision, now, instructor.user_id)
+      .run();
+  } else {
+    await db
+      .prepare(
+        `INSERT INTO lp_course_state (user_id, state_json, revision, updated_at)
+         VALUES (?1, ?2, 1, ?3)`,
+      )
+      .bind(instructor.user_id, stateJson, now)
+      .run();
+  }
+
+  await logAudit(db, instructor.user_id, "instructor_reset_own_progress", instructor.user_id, "Reset instructor teaching demo progress");
+  structuredLog("info", "instructor_reset_own_progress", { userId: instructor.user_id, revision: nextRevision });
+
+  return jsonResponse({
+    ok: true,
+    revision: nextRevision,
+    updatedAt: now,
+    message: "已清空講師帳號的雲端與本機教學作答紀錄（不影響任何學員資料）。",
+  });
+}
+
+// ============================================================
 // ROUTER ENTRYPOINT
 // ============================================================
 export async function onRequest(context) {
@@ -782,6 +845,7 @@ export async function onRequest(context) {
     if (route === "enrollment-code") return await handleEnrollmentCode(context, db, instructor);
     if (route === "export.csv") return await handleExportCsv(context, db);
     if (route === "students/create") return await handleCreateStudent(context, db, instructor);
+    if (route === "self/reset-progress") return await handleResetOwnProgress(context, db, instructor);
 
     const decisionMatch = route.match(/^students\/([^/]+)\/(approve|reject|revoke)$/);
     if (decisionMatch) {

@@ -9540,6 +9540,62 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
       renderCurrentSlide();
     });
 
+    if ($("teacher-reset-btn")) {
+      $("teacher-reset-btn").addEventListener("click", async (e) => {
+        if (!isInstructor) return;
+        const ok = global.confirm(
+          "確定要清空「講師帳號」的所有投影片作答、填空、問答與實作紀錄嗎？\n\n・會同步歸零雲端與本機紀錄（方便帶下一位學生重新演示）\n・不會影響任何學生的資料，也不會刪除 /lab 筆記本",
+        );
+        if (!ok) return;
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        btn.textContent = "清除中…";
+        try {
+          clearTimeout(syncTimer);
+          let nextRev = 0;
+          if (global.LPShell && global.LPShell.getCapabilities().available) {
+            const res = await global.LPShell.apiJson("/teacher/api/self/reset-progress", {
+              method: "POST",
+              body: JSON.stringify({}),
+            });
+            nextRev = Number(res?.revision || 0);
+          }
+          const keepNotebook = state.colabNotebook || null;
+          state = {
+            version: 3,
+            xp: 0,
+            lastSlide: currentIdx,
+            checks: {},
+            fills: {},
+            qa: {},
+            bebras: {},
+            labs: {},
+            assignments: {},
+            wrongBook: [],
+            ...(keepNotebook ? { colabNotebook: keepNotebook } : {}),
+          };
+          try {
+            localStorage.removeItem(storeKey());
+            if (cloudUser?.userId) {
+              localStorage.removeItem(`telearn_lp_v2_${cloudUser.userId}`);
+              localStorage.removeItem(`telearn_lp_v3_${cloudUser.userId}`);
+            }
+            localStorage.removeItem("telearn_lp_v2_guest");
+            localStorage.removeItem("telearn_lp_v3_guest");
+          } catch {}
+          if (nextRev) setSyncPill("", `雲端已歸零 (v${nextRev})`);
+          updateProgressUI();
+          renderCurrentSlide();
+          showToast("已清空講師教學紀錄（雲端與本機皆已歸零）！");
+        } catch (err) {
+          showToast("清除失敗：" + (err?.message || "請稍後再試"));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "清除教學紀錄";
+        }
+      });
+    }
+
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement && document.body.classList.contains("present-mode")) {
         document.body.classList.remove("present-mode");
@@ -9579,6 +9635,7 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
         if (isInstructor) {
           if ($("deck-teacher-link")) $("deck-teacher-link").hidden = false;
           if ($("teacher-toggle")) $("teacher-toggle").hidden = false;
+          if ($("teacher-reset-btn")) $("teacher-reset-btn").hidden = false;
         }
         let localS = null;
         try {
