@@ -239,6 +239,7 @@
     const links = [];
     if (isInst || approved) {
       links.push({ href: "/course", label: "互動投影片", key: "course" });
+      links.push({ href: "/lab", label: "Python 筆記本", key: "lab" });
       links.push({ href: "/assignments", label: "課後作業與 AI 協作", key: "assignments" });
       if (isInst) {
         links.push({ href: "/teacher/", label: "講師管理後台", key: "teacher", teacher: true });

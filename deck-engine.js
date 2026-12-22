@@ -1098,7 +1098,17 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
     draw();
   }
 
-  // ===== Integrated Python Coding Dojo (All 31 Auto-Graded Pyodide Labs right inside slides!) =====
+  function openInColabLab(code, title, inputs) {
+    try {
+      sessionStorage.setItem(
+        "telearn_lab_handoff_code",
+        JSON.stringify({ code: String(code || ""), title: String(title || "課堂練習"), inputs: Array.isArray(inputs) ? inputs : [] }),
+      );
+    } catch {}
+    global.open("/lab", "_blank", "noopener");
+  }
+
+  // ===== Integrated Python Coding Dojo (All Auto-Graded Pyodide Labs right inside slides!) =====
   function mountCodeDojo(container, slide) {
     const ids = slide.drillIds || [];
     const drills = ids.map((id) => ({ id, ...(C.DRILLS && C.DRILLS[id]) })).filter((d) => d.title);
@@ -1130,6 +1140,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <button type="button" class="btn btn-primary" id="dojo-run-btn">執行並自動批改</button>
               <button type="button" class="btn btn-sm" id="dojo-hint-btn">思考提示</button>
               <button type="button" class="btn btn-sm" id="dojo-reset-btn">還原起始碼</button>
+              <button type="button" class="btn btn-sm" id="dojo-colab-btn" style="background:#eef6ff;border-color:#bfdbfe;color:#1d4ed8;">在空白筆記本測試 ↗</button>
               <button type="button" class="btn btn-sm btn-amber" id="dojo-sol-btn" style="${teacherMode ? "" : "display:none;"}">講師參考解答</button>
             </div>
             <div class="drill-hint-box" id="dojo-hint-box" hidden><strong>提示：</strong>${esc(d.hint || "試著先印出中間變數檢查！")}</div>
@@ -1138,11 +1149,14 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
           <div class="w-card violet" style="justify-content:space-between;gap:10px;">
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span class="role-chip ${passed ? "handout" : "student"}">${passed ? "本關已通過" : "Python 實作挑戰"}</span>
+                <span class="role-chip ${passed ? "handout" : "student"}">${passed ? "本關已通過" : d.difficulty ? `Python ${esc(d.difficulty)}挑戰` : "Python 實作挑戰"}</span>
                 <span style="font-size:calc(13.8px * var(--fs-scale));font-weight:800;color:var(--muted);">已通關 ${drills.filter((x) => state.labs[x.id]?.passed).length} / ${drills.length} 關</span>
               </div>
               <div class="card-h" style="margin-top:8px;font-size:calc(17.5px * var(--fs-scale));">${esc(d.title)}</div>
-              <p style="margin:4px 0 10px;">${d.desc}</p>
+              ${Array.isArray(d.concepts) && d.concepts.length ? `<div class="mc-concepts">${d.concepts.map((c) => `<span class="mc-concept-pill">${esc(c)}</span>`).join("")}</div>` : ""}
+              <p style="margin:4px 0 8px;">${d.desc}</p>
+              ${d.sampleIO ? `<div class="mc-io-box" style="margin-bottom:8px;">${d.sampleIO.input ? `<strong>範例輸入：</strong>${esc(d.sampleIO.input)}\n` : ""}<strong>預期結果：</strong>${esc(d.sampleIO.output)}</div>` : ""}
+              ${d.thinkChallenge ? `<div class="mc-challenge-box" style="margin-bottom:8px;"><strong>思考挑戰：</strong>${d.thinkChallenge}</div>` : ""}
               <div class="test-list" id="dojo-tests">
                 ${(d.tests || [])
                   .map(
@@ -1171,6 +1185,9 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       });
       $("dojo-reset-btn").addEventListener("click", () => {
         ed.set(d.starter || "");
+      });
+      $("dojo-colab-btn").addEventListener("click", () => {
+        openInColabLab(ed.get(), d.label || d.title, []);
       });
       $("dojo-sol-btn").addEventListener("click", () => {
         if (d.solution) ed.set(d.solution);
@@ -1795,105 +1812,256 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       return;
     }
 
-    // 9. VARIABLE ASSIGNMENT BOX ANIMATOR
+    // 9. VARIABLE ASSIGNMENT BOX ANIMATOR + 5 NAMING RULES LIVE CHECKER
     if (slide.layout === "assign-boxes") {
       const STEPS = [
         { code: "hp = 3", boxes: [{ name: "hp", val: "3", old: "（新建立箱子）" }], note: "打開名為 hp 的箱子，貼上標籤並放入數字 3。" },
         { code: "hp = hp - 1", boxes: [{ name: "hp", val: "2", old: "原本是 3 → 算完 3-1 覆蓋成 2！" }], note: "等號右邊先讀出舊值 3，減 1 得到 2，再寫回左邊的 hp！" },
         { code: "num = 7\nnum = 15\nnum = 8", boxes: [{ name: "num", val: "8", old: "7 與 15 都被覆蓋掉了！" }], note: "同一時間一個變數箱子只保留「最後一次設值」的內容（8）！" },
-        { code: "score = 100\nscore = score + 50", boxes: [{ name: "score", val: "150", old: "100 + 50 → 150" }], note: "這就是遊戲裡「得分累加」的標準寫法（也可簡寫成 score += 50）！" },
+        { code: "score = 100\nscore = score + 50   # 可簡寫成 score += 50", boxes: [{ name: "score", val: "150", old: "100 + 50 → 150" }], note: "這就是遊戲裡「得分累加」的標準寫法（先算右邊，再蓋回左邊）！" },
       ];
+      const PY_KEYWORDS = new Set(["False","None","True","and","as","assert","break","class","continue","def","del","elif","else","except","finally","for","from","global","if","import","in","is","lambda","nonlocal","not","or","pass","raise","return","try","while","with","yield"]);
+      const PY_BUILTINS = new Set(["print","input","int","float","str","bool","list","dict","type","len","sum","max","min","range","round"]);
+
+      let asTab = "boxes";
       body.innerHTML = `
-        <div class="split-2">
-          <div class="photo-card tall">
-            <img src="/assets/knight-variables.jpg" alt="陽光下五色透明壓克力變數收納盒" />
-            <div class="photo-card-body">
-              <div class="card-h">把變數想成「貼有標籤的箱子」（後寫蓋前寫！）</div>
-              <p><code>=</code> 在 Python 不是數學「等於」，而是「<strong>設為 / 賦值</strong>」——先算右邊，再裝進左邊！另外注意：<code>print("hello" + name)</code> 無空白、<code>print("hello", name)</code> 會自動加一個空白！</p>
-            </div>
-          </div>
-          <div class="w-card violet" style="justify-content:space-between;">
-            <div>
-              <div class="card-h">互動記憶箱實驗：點擊逐步看變數被覆蓋的瞬間！</div>
-              <div class="pill-bar" id="as-btns" style="margin-top:8px;">
-                <button type="button" class="pill-btn active" data-as="0">1. hp = 3</button>
-                <button type="button" class="pill-btn" data-as="1">2. hp = hp - 1</button>
-                <button type="button" class="pill-btn" data-as="2">3. num = 7 → 15 → 8</button>
-                <button type="button" class="pill-btn" data-as="3">4. score += 50</button>
+        <div class="pill-bar" id="as-main-tabs">
+          <button type="button" class="pill-btn active" data-ast="boxes">1. 變數是什麼？「=」設值箱子動畫</button>
+          <button type="button" class="pill-btn" data-ast="rules">2. 變數命名 5 大規則 ＋ 即時名稱健檢器</button>
+        </div>
+        <div id="as-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountBoxes = () => {
+        $("as-stage").innerHTML = `
+          <div class="split-2">
+            <div class="photo-card tall">
+              <img src="/assets/knight-variables.jpg" alt="陽光下五色透明壓克力變數收納盒" />
+              <div class="photo-card-body">
+                <div class="card-h">把變數想成「貼有標籤的記憶箱」（後寫蓋前寫！）</div>
+                <p>1. <strong>變數 (Variable)</strong> 就是幫資料取個好記的名字存進記憶體，方便後面重複取用與修改。<br />2. <code>=</code> 在 Python 不是數學「等於」，而是<strong>「設為 / 放進箱子」</strong>——永遠先算出右邊的值，再放進左邊的箱子！<br />3. 判斷「相不相等」要寫兩個等號 <code>==</code>，千萬別搞混！</p>
               </div>
             </div>
-            <div class="visual-stage" id="as-view" style="flex:1;min-height:175px;"></div>
-          </div>
-        </div>`;
-      const showAS = (i, animate = false) => {
-        body.querySelectorAll("#as-btns .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
-        const s = STEPS[i];
-        $("as-view").innerHTML = `<div style="width:100%;" class="${animate ? "panel-pop" : ""}">
-          ${renderCodeStatic(s.code)}
-          <div class="trace-vars" style="margin-top:10px;">
-            ${s.boxes.map((b) => `<div class="var-chip ${animate ? "box-drop-in changed" : ""}" style="font-size:calc(17.5px * var(--fs-scale));"><span>${b.name} =</span><strong>${b.val}</strong> <small style="color:var(--muted);font-family:var(--font-sans);margin-left:6px;">${b.old}</small></div>`).join("")}
-          </div>
-          <p style="margin:8px 0 0;font-weight:800;color:var(--ink);">${s.note}</p>
-        </div>`;
+            <div class="w-card violet" style="justify-content:space-between;">
+              <div>
+                <div class="card-h">互動記憶箱實驗：點擊逐步看變數被覆蓋的瞬間！</div>
+                <div class="pill-bar" id="as-btns" style="margin-top:8px;">
+                  <button type="button" class="pill-btn active" data-as="0">1. hp = 3</button>
+                  <button type="button" class="pill-btn" data-as="1">2. hp = hp - 1</button>
+                  <button type="button" class="pill-btn" data-as="2">3. num = 7 → 15 → 8</button>
+                  <button type="button" class="pill-btn" data-as="3">4. score += 50</button>
+                </div>
+              </div>
+              <div class="visual-stage" id="as-view" style="flex:1;min-height:175px;"></div>
+            </div>
+          </div>`;
+        const showAS = (i, animate = false) => {
+          body.querySelectorAll("#as-btns .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+          const s = STEPS[i];
+          $("as-view").innerHTML = `<div style="width:100%;" class="${animate ? "panel-pop" : ""}">
+            ${renderCodeStatic(s.code)}
+            <div class="trace-vars" style="margin-top:10px;">
+              ${s.boxes.map((b) => `<div class="var-chip ${animate ? "box-drop-in changed" : ""}" style="font-size:calc(17.5px * var(--fs-scale));"><span>${b.name} =</span><strong>${b.val}</strong> <small style="color:var(--muted);font-family:var(--font-sans);margin-left:6px;">${b.old}</small></div>`).join("")}
+            </div>
+            <p style="margin:8px 0 0;font-weight:800;color:var(--ink);">${s.note}</p>
+          </div>`;
+        };
+        body.querySelectorAll("#as-btns .pill-btn").forEach((b) => b.addEventListener("click", () => showAS(Number(b.dataset.as), true)));
+        showAS(0, false);
       };
-      body.querySelectorAll("#as-btns .pill-btn").forEach((b) => b.addEventListener("click", () => showAS(Number(b.dataset.as), true)));
-      showAS(0, false);
+
+      const mountRules = () => {
+        $("as-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:8px;">
+              <div class="card-h">Python 變數命名 5 大規則（哪些合法、哪些會報錯？）</div>
+              <table class="ref-table">
+                <thead><tr><th>規則</th><th>合法寫法</th><th>違規寫法（會報錯）</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>1. 允許字元</strong></td><td>英文字母、數字、底線 <code>_</code></td><td>空白、減號 <code>-</code>、<code>$</code>、<code>@</code></td></tr>
+                  <tr><td><strong>2. 開頭限制</strong></td><td><code>score_1</code>、<code>_temp</code></td><td><code>1st_score</code>（不能數字開頭！）</td></tr>
+                  <tr><td><strong>3. 不可空格</strong></td><td><code>total_price</code>（用底線連接）</td><td><code>total price</code>、<code>total-price</code></td></tr>
+                  <tr><td><strong>4. 避開保留字</strong></td><td><code>my_class</code>、<code>user_name</code></td><td><code>if</code>、<code>for</code>、<code>True</code>、<code>class</code></td></tr>
+                  <tr><td><strong>5. 大小寫有分</strong></td><td><code>age</code> 與 <code>Age</code> 是不同變數</td><td>宣告 <code>Score</code> 卻印 <code>score</code> → NameError</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="w-card peach" style="justify-content:space-between;gap:10px;">
+              <div>
+                <div class="card-h">即時變數命名健檢器（隨便輸入一個名字測測看！）</div>
+                <p style="margin:4px 0 8px;">點下方範例按鈕或自己打一個變數名稱，立刻看看 Python 准不准你這樣取名！</p>
+                <div style="display:flex;gap:8px;margin-bottom:8px;">
+                  <input type="text" class="text-input" id="vn-input" value="student_age" style="flex:1;font-family:var(--font-mono);" placeholder="輸入變數名稱..." />
+                  <button type="button" class="btn btn-primary" id="vn-check-btn">檢查命名</button>
+                </div>
+                <div class="pill-bar" id="vn-samples">
+                  ${["user_name", "2nd_place", "total-price", "if", "print", "is_vip"].map((ex) => `<button type="button" class="pill-btn" data-vn="${ex}"><code>${ex}</code></button>`).join("")}
+                </div>
+              </div>
+              <div class="console-box" id="vn-out" style="margin:0;flex:1;"></div>
+            </div>
+          </div>`;
+        const checkName = (raw) => {
+          const s = String(raw || "").trim();
+          const out = $("vn-out");
+          out.classList.remove("has-error");
+          if (!s) { out.classList.add("has-error"); out.textContent = "請輸入一個變數名稱來測試！"; return; }
+          if (/\s/.test(s)) { out.classList.add("has-error"); out.textContent = `[不合法！SyntaxError]\n"${s}" 裡面含有空白鍵！請改成底線連接，例如：${s.replace(/\s+/g, "_")}`; return; }
+          if (/^[0-9]/.test(s)) { out.classList.add("has-error"); out.textContent = `[不合法！SyntaxError]\n"${s}" 用數字開頭了！Python 規定不能用數字當開頭，可改成 item_${s}`; return; }
+          if (PY_KEYWORDS.has(s)) { out.classList.add("has-error"); out.textContent = `[不合法！SyntaxError]\n"${s}" 是 Python 內建保留字（語法專用詞），不能拿來當變數名！`; return; }
+          if (!/^[_a-zA-Z\u4e00-\u9fff][_a-zA-Z0-9\u4e00-\u9fff]*$/.test(s)) { out.classList.add("has-error"); out.textContent = `[不合法！SyntaxError]\n"${s}" 含有不能用的特殊符號（例如 -、$、!）。只能使用英文字母、數字與底線 _ ！`; return; }
+          if (PY_BUILTINS.has(s)) { out.classList.add("has-error"); out.textContent = `[強烈不建議！會蓋掉內建功能]\n"${s}" 語法雖不會馬上報錯，但它會把 Python 內建的 ${s}() 函式蓋掉，害你後面不能再用 ${s}()！建議改成 my_${s}。`; return; }
+          out.textContent = `[完全合法的好命名！]\n"${s}" 符合 Python 所有變數命名規則！\n範例寫法：${s} = 100`;
+        };
+        $("vn-check-btn").addEventListener("click", () => checkName($("vn-input").value));
+        $("vn-input").addEventListener("input", () => checkName($("vn-input").value));
+        body.querySelectorAll("#vn-samples [data-vn]").forEach((b) =>
+          b.addEventListener("click", () => { $("vn-input").value = b.dataset.vn; checkName(b.dataset.vn); }),
+        );
+        checkName("student_age");
+      };
+
+      const switchAS = (t) => {
+        asTab = t;
+        body.querySelectorAll("#as-main-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.ast === t));
+        if (t === "boxes") mountBoxes();
+        else mountRules();
+      };
+      body.querySelectorAll("#as-main-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchAS(b.dataset.ast)));
+      switchAS("boxes");
       return;
     }
 
-    // 10. DATA TYPES + COLLIDER + QUIZ
+    // 10. DATA TYPES (DEEP 4+4 TYPES GUIDE + COLLIDER + LIVE CASTING LAB + QUIZ)
     if (slide.layout === "datatypes") {
+      let dtTab = "core";
       body.innerHTML = `
-        <div class="grid-4">
-          <div class="w-card peach" style="padding:10px 12px;"><div class="card-h">整數 int</div><p><code>100</code>, <code>-5</code>（完整顆數、血量、分數）</p></div>
-          <div class="w-card mint" style="padding:10px 12px;"><div class="card-h">浮點數 float</div><p><code>3.14</code>, <code>-0.5</code>（有小數點、果汁容量）</p></div>
-          <div class="w-card sky" style="padding:10px 12px;"><div class="card-h">字串 str</div><p><code>"20"</code>, <code>'Hello'</code>（有引號就是文字！）</p></div>
-          <div class="w-card violet" style="padding:10px 12px;"><div class="card-h">布林 bool</div><p><code>True</code> / <code>False</code>（是非開關，可用 <code>type()</code> 檢查）</p></div>
+        <div class="pill-bar" id="dt-tabs">
+          <button type="button" class="pill-btn active" data-dtt="core">1. 四大基本變數型別 ＋ 型態碰撞實驗機</button>
+          <button type="button" class="pill-btn" data-dtt="all">2. 全部常見 8 種型別全景表 ＋ 即時轉型測驗台</button>
         </div>
-        <div class="split-2">
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="photo-card"><img src="/assets/studio-datatypes-boxes.jpg" alt="四種資料型態實體模型" style="height:132px;" /></div>
-            <div class="w-card" style="flex:1;">
-              <div class="card-h">型態碰撞機：點選一組看為何 <code>"20" + "20"</code> 不是 40！</div>
-              <div class="pill-bar" id="col-tabs"></div>
-              <div class="collider-row" style="margin-top:6px;">
-                <div class="collider-slot" id="col-left"></div><div style="font-size:calc(20px * var(--fs-scale));font-weight:900;color:#ffd57e;" id="col-op"></div>
-                <div class="collider-slot" id="col-right"></div><div style="font-size:calc(20px * var(--fs-scale));font-weight:900;color:#7de8d0;">=</div>
-                <div class="collider-out" id="col-out"></div>
+        <div id="dt-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountCore = () => {
+        $("dt-stage").innerHTML = `
+          <div class="grid-4">
+            <div class="w-card peach" style="padding:11px 13px;">
+              <div class="card-h">1. 整數 <code>int</code></div>
+              <p><strong>寫法：</strong><code>0</code>, <code>42</code>, <code>-5</code><br /><strong>用途：</strong>人數、杯數、血量、金額<br /><strong>轉型：</strong><code>int(x)</code></p>
+            </div>
+            <div class="w-card mint" style="padding:11px 13px;">
+              <div class="card-h">2. 浮點數 <code>float</code></div>
+              <p><strong>寫法：</strong><code>3.14</code>, <code>0.85</code>, <code>2.0</code><br /><strong>用途：</strong>折扣、匯率、身高體重<br /><strong>轉型：</strong><code>float(x)</code></p>
+            </div>
+            <div class="w-card sky" style="padding:11px 13px;">
+              <div class="card-h">3. 字串 <code>str</code></div>
+              <p><strong>寫法：</strong><code>"20"</code>, <code>'你好'</code><br /><strong>重點：</strong>有引號都是文字！<code>input()</code> 永遠回傳 <code>str</code><br /><strong>轉型：</strong><code>str(x)</code></p>
+            </div>
+            <div class="w-card violet" style="padding:11px 13px;">
+              <div class="card-h">4. 布林 <code>bool</code></div>
+              <p><strong>寫法：</strong><code>True</code> / <code>False</code>（首字必大寫）<br /><strong>用途：</strong>是非開關、<code>if</code> 判斷結果<br /><strong>查詢：</strong><code>type(x)</code></p>
+            </div>
+          </div>
+          <div class="split-2">
+            <div class="w-card" style="justify-content:space-between;">
+              <div>
+                <div class="card-h">型態碰撞機：點選一組看為何 <code>"20" + "20"</code> 不是 40！</div>
+                <div class="pill-bar" id="col-tabs"></div>
+                <div class="collider-row" style="margin-top:6px;">
+                  <div class="collider-slot" id="col-left"></div><div style="font-size:calc(20px * var(--fs-scale));font-weight:900;color:#ffd57e;" id="col-op"></div>
+                  <div class="collider-slot" id="col-right"></div><div style="font-size:calc(20px * var(--fs-scale));font-weight:900;color:#7de8d0;">=</div>
+                  <div class="collider-out" id="col-out"></div>
+                </div>
               </div>
               <p id="col-explain" style="margin-top:8px;font-weight:700;"></p>
             </div>
-          </div>
-          <div id="dt-quiz"></div>
-        </div>`;
-      const presets = C.COLLIDER_PRESETS || [];
-      $("col-tabs").innerHTML = presets.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-ci="${i}">${esc(p.label)}</button>`).join("");
-      const showCol = (i, animate = false) => {
-        const p = presets[i];
-        if (!p) return;
-        body.querySelectorAll("#col-tabs .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
-        const leftEl = $("col-left"), rightEl = $("col-right"), outEl = $("col-out"), exEl = $("col-explain");
-        leftEl.textContent = p.left;
-        $("col-op").textContent = p.op;
-        rightEl.textContent = p.right;
-        outEl.textContent = p.out;
-        outEl.style.color = p.ok ? "#7de8d0" : "#ff9ec7";
-        exEl.textContent = p.explain;
-        if (animate) {
-          leftEl.classList.remove("anim-collide-left");
-          rightEl.classList.remove("anim-collide-right");
-          outEl.classList.remove("anim-collide-burst", "anim-shake-err");
-          exEl.classList.remove("panel-pop");
-          void leftEl.offsetWidth;
-          leftEl.classList.add("anim-collide-left");
-          rightEl.classList.add("anim-collide-right");
-          outEl.classList.add(p.ok ? "anim-collide-burst" : "anim-shake-err");
-          exEl.classList.add("panel-pop");
-        }
+            <div id="dt-quiz"></div>
+          </div>`;
+        const presets = C.COLLIDER_PRESETS || [];
+        $("col-tabs").innerHTML = presets.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-ci="${i}">${esc(p.label)}</button>`).join("");
+        const showCol = (i, animate = false) => {
+          const p = presets[i];
+          if (!p) return;
+          body.querySelectorAll("#col-tabs .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+          const leftEl = $("col-left"), rightEl = $("col-right"), outEl = $("col-out"), exEl = $("col-explain");
+          leftEl.textContent = p.left;
+          $("col-op").textContent = p.op;
+          rightEl.textContent = p.right;
+          outEl.textContent = p.out;
+          outEl.style.color = p.ok ? "#7de8d0" : "#ff9ec7";
+          exEl.textContent = p.explain;
+          if (animate) {
+            leftEl.classList.remove("anim-collide-left");
+            rightEl.classList.remove("anim-collide-right");
+            outEl.classList.remove("anim-collide-burst", "anim-shake-err");
+            exEl.classList.remove("panel-pop");
+            void leftEl.offsetWidth;
+            leftEl.classList.add("anim-collide-left");
+            rightEl.classList.add("anim-collide-right");
+            outEl.classList.add(p.ok ? "anim-collide-burst" : "anim-shake-err");
+            exEl.classList.add("panel-pop");
+          }
+        };
+        body.querySelectorAll("#col-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showCol(Number(b.dataset.ci), true)));
+        showCol(0, false);
+        if (slide.quizKey) mountInlineQuiz($("dt-quiz"), slide.quizKey, uid);
       };
-      body.querySelectorAll("#col-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => showCol(Number(b.dataset.ci), true)));
-      showCol(0, false);
-      if (slide.quizKey) mountInlineQuiz($("dt-quiz"), slide.quizKey, uid);
+
+      const mountAllTypes = () => {
+        const CAST_TESTS = [
+          { expr: 'int("42")', res: "42", typ: "int", ok: true, note: "純數字字串成功轉成整數 42，可做加減乘除！" },
+          { expr: "int(3.9)", res: "3", typ: "int", ok: true, note: "注意！int() 對小數是「直接無條件捨去小數點」，不是四捨五入（四捨五入要用 round()）！" },
+          { expr: 'int("3.8")', res: "ValueError 報錯!", typ: "Error", ok: false, note: "陷阱！含有小數點的文字不能直接 int()，必須先 float(\"3.8\") 再 int()！" },
+          { expr: 'float("85")', res: "85.0", typ: "float", ok: true, note: "整數字串轉 float 會自動加上 .0 變成浮點數！" },
+          { expr: "str(100) + '元'", res: "'100元'", typ: "str", ok: true, note: "把數字先用 str() 轉文字，就可以用 + 順利和文字拼在一起！" },
+          { expr: 'bool("False")', res: "True", typ: "bool", ok: true, note: "超級大陷阱！只有空字串 \"\" 和數字 0 轉成 bool 是 False；非空文字 \"False\" 轉 bool 竟然是 True！" },
+        ];
+        $("dt-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:8px;">
+              <div class="card-h">Python 常見 8 種變數型別全景地圖（前 4 種本課必熟、後 4 種後面會學）</div>
+              <table class="ref-table">
+                <thead><tr><th>型別名稱</th><th>長相範例</th><th>一句話定位</th></tr></thead>
+                <tbody>
+                  <tr><td><code>int</code> 整數</td><td><code>10</code>, <code>-3</code></td><td>沒有小數點的整數</td></tr>
+                  <tr><td><code>float</code> 浮點數</td><td><code>3.14</code>, <code>10.0</code></td><td>帶小數點的數字（<code>/</code> 除法必得 float）</td></tr>
+                  <tr><td><code>str</code> 字串</td><td><code>"abc"</code>, <code>'123'</code></td><td>用單或雙引號包住的文字</td></tr>
+                  <tr><td><code>bool</code> 布林</td><td><code>True</code>, <code>False</code></td><td>只裝「真 / 假」兩種開關狀態</td></tr>
+                  <tr><td><code>list</code> 清單</td><td><code>[80, 95, 70]</code></td><td>可增刪修改的有順序資料箱（Lesson 5）</td></tr>
+                  <tr><td><code>dict</code> 字典</td><td><code>{"茶": 45}</code></td><td>用「鍵: 值」快速查表（Lesson 5）</td></tr>
+                  <tr><td><code>tuple</code> 元組</td><td><code>(10, 20)</code></td><td>建立後不可修改的固定座標組</td></tr>
+                  <tr><td><code>NoneType</code></td><td><code>None</code></td><td>代表「目前空無一物 / 還沒回傳值」</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="w-card violet" style="justify-content:space-between;gap:10px;">
+              <div>
+                <div class="card-h">轉型實驗台：點選常見寫法，看它變什麼型別與常見地雷！</div>
+                <div class="pill-bar" id="dt-cast-btns" style="margin-top:8px;">
+                  ${CAST_TESTS.map((c, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-cti="${i}"><code>${esc(c.expr)}</code></button>`).join("")}
+                </div>
+              </div>
+              <div class="console-box" id="dt-cast-out" style="margin:0;flex:1;"></div>
+            </div>
+          </div>`;
+        const showCT = (i) => {
+          const c = CAST_TESTS[i];
+          body.querySelectorAll("#dt-cast-btns .pill-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+          const out = $("dt-cast-out");
+          out.classList.toggle("has-error", !c.ok);
+          out.textContent = `算式：${c.expr}\n結果：${c.res}   （型別：${c.typ}）\n\n教學重點：${c.note}`;
+        };
+        body.querySelectorAll("#dt-cast-btns .pill-btn").forEach((b) => b.addEventListener("click", () => showCT(Number(b.dataset.cti))));
+        showCT(0);
+      };
+
+      const switchDT = (t) => {
+        dtTab = t;
+        body.querySelectorAll("#dt-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.dtt === t));
+        if (t === "core") mountCore();
+        else mountAllTypes();
+      };
+      body.querySelectorAll("#dt-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchDT(b.dataset.dtt)));
+      switchDT("core");
       return;
     }
 
@@ -4048,13 +4216,18 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
               <div id="mc-predict-fb" style="margin-top:8px;font-weight:800;color:var(--violet);"></div>
             </div>
             <div class="w-card peach" style="padding:14px 16px;flex:1;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div class="card-h" style="margin:0;">Step 2 · 換你親手敲這幾行！</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="card-h" style="margin:0;">Step 2 · 明確任務規格（要打什麼一目了然！）</div>
                 <span class="role-chip ${passed ? "handout" : "student"}" id="mc-badge">${passed ? "已完成手打練習" : "等你親手執行"}</span>
               </div>
-              <p style="margin:6px 0 8px;">${m.mission}</p>
-              ${m.exampleCode ? `<details style="margin-top:4px;"><summary style="cursor:pointer;font-weight:800;color:var(--sky);">卡關了嗎？點這裡偷看寫法範例（建議先自己打看看！）</summary><div style="margin-top:6px;">${renderCodeStatic(m.exampleCode)}</div></details>` : ""}
-              ${slide.image ? `<div class="photo-card" style="margin-top:auto;"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:105px;" /></div>` : ""}
+              ${Array.isArray(m.concepts) && m.concepts.length ? `<div class="mc-concepts">${m.concepts.map((c) => `<span class="mc-concept-pill">${esc(c)}</span>`).join("")}</div>` : ""}
+              ${Array.isArray(m.steps) && m.steps.length
+                ? `<ol class="mc-steps">${m.steps.map((st) => `<li>${st}</li>`).join("")}</ol>`
+                : `<p style="margin:6px 0 8px;">${m.mission}</p>`}
+              ${m.sampleIO ? `<div class="mc-io-box">${m.sampleIO.input ? `<strong>範例輸入：</strong>${esc(m.sampleIO.input)}\n` : ""}<strong>範例輸出：</strong>\n${esc(m.sampleIO.output)}</div>` : ""}
+              ${m.challenge ? `<div class="mc-challenge-box"><strong>進階思考挑戰：</strong>${m.challenge}</div>` : ""}
+              ${m.exampleCode ? `<details style="margin-top:8px;"><summary style="cursor:pointer;font-weight:800;color:var(--sky);">卡關了嗎？點這裡看參考寫法（建議先自己打看看！）</summary><div style="margin-top:6px;">${renderCodeStatic(m.exampleCode)}</div></details>` : ""}
+              ${!m.steps && slide.image ? `<div class="photo-card" style="margin-top:auto;"><img src="${esc(slide.image)}" alt="${esc(slide.imageAlt || "")}" style="height:105px;" /></div>` : ""}
             </div>
           </div>
           <div style="display:flex;flex-direction:column;">
@@ -4075,6 +4248,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
             <div class="btn-row">
               <button type="button" class="btn btn-primary" id="mc-run-btn">執行我寫的程式碼</button>
               <button type="button" class="btn btn-sm" id="mc-reset-btn">重設練習框</button>
+              <button type="button" class="btn btn-sm" id="mc-colab-btn" style="background:#eef6ff;border-color:#bfdbfe;color:#1d4ed8;">在空白筆記本開啟 ↗</button>
               <button type="button" class="btn btn-sm btn-amber" id="mc-sol-btn" style="${teacherMode ? "" : "display:none;"}">講師填入示範</button>
             </div>
             <div class="console-box" id="mc-console" style="min-height:110px;">在上方親自輸入程式碼，按下「執行我寫的程式碼」立刻看電腦回應！</div>
@@ -4102,6 +4276,10 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
         persistState(false);
       });
       $("mc-reset-btn").addEventListener("click", () => ed.set(m.starter || ""));
+      $("mc-colab-btn").addEventListener("click", () => {
+        const inputs = Array.from(body.querySelectorAll(".mc-in-val")).map((el) => el.value);
+        openInColabLab(ed.get(), m.title || "課堂練習", inputs);
+      });
       $("mc-sol-btn").addEventListener("click", () => { if (m.exampleCode) ed.set(m.exampleCode); });
 
       $("mc-run-btn").addEventListener("click", async () => {
@@ -8182,6 +8360,339 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
       };
       body.querySelectorAll("#lv-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchLV(b.dataset.lv)));
       switchLV("p1");
+      return;
+    }
+
+    // 60. FOUNDATIONAL LESSON 1 LAB: print(), input(), QUOTES, COMMENTS & I/O LOGIC!
+    if (slide.layout === "io-basics-lab") {
+      let ioTab = "print";
+      body.innerHTML = `
+        <div class="pill-bar" id="iob-tabs">
+          <button type="button" class="pill-btn active" data-iob="print">1. print() 印出邏輯、引號、註解與 f-string</button>
+          <button type="button" class="pill-btn" data-iob="input">2. input() 讀取邏輯與「必轉型」鐵律</button>
+          <button type="button" class="pill-btn" data-iob="errors">3. 新手必看：4 大常見紅字錯誤與解法</button>
+        </div>
+        <div id="iob-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountPrint = () => {
+        const PRESETS = [
+          { label: "基本印出與註解 #", code: `# 井字號後面是註解，電腦會自動跳過！\nprint("哈囉 Python！")   # 文字一定要加引號\nprint(100 + 25)          # 數字不加引號才會算數學\nprint("100 + 25")        # 加了引號就只是純文字` },
+          { label: "逗號 vs 加號差異", code: `name = "小明"\nscore = 95\nprint("你好", name, "得分", score)   # 逗號：自動加空格、可混數字\nprint("你好" + name)                  # 加號：緊密相連（只能文字+文字！）` },
+          { label: "超好用 f-string", code: `drink = "珍珠奶茶"\ncups = 3\nprice = 65\n# 在引號前加一個 f，大括號 { } 裡直接放變數或算式！\nprint(f"點餐：{drink} x {cups} 杯，共 {cups * price} 元")` },
+          { label: "sep 與 end 控制格式", code: `print("2026", "12", "22", sep="-")   # sep 改掉中間分隔字元\nprint("載入中", end="...")            # end 改掉結尾（預設是換行）\nprint("完成！")` },
+        ];
+        $("iob-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:8px;">
+              <div class="card-h"><code>print()</code> 必學 5 大重點（寫程式跟使用者對話的嘴巴！）</div>
+              <table class="ref-table">
+                <thead><tr><th>寫法</th><th>執行效果與關鍵規則</th></tr></thead>
+                <tbody>
+                  <tr><td><code>print("文字")</code></td><td>印出文字必須用成對的英文單引號 <code>' '</code> 或雙引號 <code>" "</code> 包住。</td></tr>
+                  <tr><td><code>print(a, b)</code></td><td>用<strong>逗號</strong>隔開多項：自動加 1 個空格，而且可以混印文字和數字！</td></tr>
+                  <tr><td><code>print("A" + "B")</code></td><td>用<strong>加號</strong>拼接：中間沒空格，且兩邊都必須是字串 <code>str</code>。</td></tr>
+                  <tr><td><code>print(f"共 {n} 元")</code></td><td><strong>f-string</strong>：引號前加 <code>f</code>，大括號 <code>{}</code> 裡直接塞變數或算式，最乾淨！</td></tr>
+                  <tr><td><code># 這是註解</code></td><td>寫給人類看的說明，電腦執行時完全略過。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="w-card violet" style="justify-content:space-between;gap:8px;">
+              <div>
+                <div class="card-h">即時試跑台：點選範例或自己改寫，馬上跑出結果！</div>
+                <div class="pill-bar" id="iob-presets" style="margin-top:6px;">
+                  ${PRESETS.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-pi="${i}">${esc(p.label)}</button>`).join("")}
+                </div>
+                <textarea class="code-input" id="iob-ta"></textarea>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" id="iob-run">立即執行試跑 ▶</button>
+                  <button type="button" class="btn btn-sm" id="iob-colab" style="background:#eef6ff;border-color:#bfdbfe;color:#1d4ed8;">在空白筆記本繼續玩 ↗</button>
+                </div>
+              </div>
+              <div class="console-box" id="iob-out" style="margin:0;">按下「立即執行試跑 ▶」親眼看 print() 怎麼輸出！</div>
+            </div>
+          </div>`;
+
+        const ed = mountCodeMirror($("iob-ta"), PRESETS[0].code);
+        body.querySelectorAll("#iob-presets .pill-btn").forEach((b) =>
+          b.addEventListener("click", () => {
+            const idx = Number(b.dataset.pi);
+            body.querySelectorAll("#iob-presets .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+            ed.set(PRESETS[idx].code);
+          }),
+        );
+        $("iob-colab").addEventListener("click", () => openInColabLab(ed.get(), "print與input練習", []));
+        $("iob-run").addEventListener("click", async () => {
+          const out = $("iob-out");
+          out.classList.remove("has-error");
+          out.textContent = "執行中…";
+          const res = await runPythonScript(ed.get(), []);
+          if (res.error) { out.classList.add("has-error"); out.textContent = friendlyPyError(res.error); }
+          else out.textContent = `輸出結果：\n${res.stdout.trim() || "（無輸出）"}`;
+        });
+      };
+
+      const mountInput = () => {
+        let testVal = "100";
+        $("iob-stage").innerHTML = `
+          <div class="pipe-track" style="margin-bottom:2px;">
+            <div class="pipe-node lit"><strong>1. 顯示提示字</strong><div><code>input("請輸入金額：")</code></div></div>
+            <div class="pipe-arrow lit">→</div>
+            <div class="pipe-node"><strong>2. 暫停等鍵盤</strong><div>等你打字並按 Enter</div></div>
+            <div class="pipe-arrow lit">→</div>
+            <div class="pipe-node lit-err"><strong>3. 永遠變字串 str</strong><div>變成 <code id="iob-pipe-val"></code></div></div>
+            <div class="pipe-arrow lit">→</div>
+            <div class="pipe-node lit-mint"><strong>4. 存入變數 / 轉型</strong><div>要算數學必包 <code>int()</code></div></div>
+          </div>
+          <div class="split-2">
+            <div class="w-card peach" style="gap:10px;">
+              <div class="card-h">現場對比實驗：輸入一個數字，看「沒轉型 vs 有轉型」差多大！</div>
+              <label style="font-weight:800;display:flex;align-items:center;gap:10px;">
+                <span>假設使用者在鍵盤輸入：</span>
+                <input type="text" class="text-input" id="iob-in-val" value="${esc(testVal)}" style="width:130px;font-family:var(--font-mono);" />
+              </label>
+              <div id="iob-in-preview" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+            <div class="w-card sky" style="justify-content:space-between;gap:10px;">
+              <div>
+                <div class="card-h">背起來就不會錯的 3 句黃金輸入公式</div>
+                <table class="ref-table" style="margin-top:6px;">
+                  <thead><tr><th>想讀入什麼資料？</th><th>標準寫法</th></tr></thead>
+                  <tbody>
+                    <tr><td>名字、飲料、地址（文字）</td><td><code>name = input("請輸入姓名：")</code></td></tr>
+                    <tr><td>杯數、年齡、金額（整數）</td><td><code>cups = int(input("買幾杯？"))</code></td></tr>
+                    <tr><td>身高、體重、折扣（小數）</td><td><code>kg = float(input("體重(kg)："))</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="padding:10px 12px;border-radius:11px;background:#fff;border:1.4px solid var(--line-strong);font-weight:800;color:var(--violet);">
+                口訣：<strong>左邊是變數名稱、中間是 <code>=</code>（放進去）、右邊是 <code>input()</code>（問使用者）！</strong>
+              </div>
+            </div>
+          </div>`;
+        const drawIn = () => {
+          const isInt = /^-?\d+$/.test(testVal.trim());
+          const num = isInt ? parseInt(testVal.trim(), 10) : NaN;
+          $("iob-pipe-val").textContent = `"${testVal}"`;
+          $("iob-in-preview").innerHTML = `
+            <div class="w-card" style="padding:11px 14px;border-color:var(--coral);background:#fff5f5;">
+              <strong style="color:var(--coral);">忘記轉型（仍是文字 str）：</strong>
+              ${renderCodeStatic(`x = input("請輸入金額：")    # 讀進來是 "${testVal}" (str)\nprint(x + x)                 # 結果："${testVal}${testVal}"（文字黏在一起！）`)}
+            </div>
+            <div class="w-card" style="padding:11px 14px;border-color:var(--mint);background:#ecfdf5;">
+              <strong style="color:var(--mint);">正確轉型（包上 int() 變整數）：</strong>
+              ${renderCodeStatic(`x = int(input("請輸入金額："))  # 轉成整數 ${isInt ? num : "ValueError!"}\nprint(x + x)                    # 結果：${isInt ? num * 2 : "無法把非數字轉整數！"}`)}
+            </div>`;
+        };
+        $("iob-in-val").addEventListener("input", (e) => { testVal = e.target.value; drawIn(); });
+        drawIn();
+      };
+
+      const mountErrors = () => {
+        $("iob-stage").innerHTML = `
+          <div class="w-card" style="gap:10px;">
+            <div class="card-h">看到紅字別慌！初學者 90% 的錯誤都在這 4 種裡面</div>
+            <table class="ref-table">
+              <thead><tr><th>錯誤名稱</th><th>常見寫錯範例</th><th>為什麼報錯？</th><th>正確修改方式</th></tr></thead>
+              <tbody>
+                <tr><td><code style="color:#be123c;">NameError</code></td><td><code>print(Hello)</code></td><td>沒加引號，電腦以為 <code>Hello</code> 是一個還沒宣告的變數！</td><td><code>print("Hello")</code>（文字要加引號）</td></tr>
+                <tr><td><code style="color:#be123c;">SyntaxError</code></td><td><code>print（"你好"）</code></td><td>不小心打成<strong>中文全形括號／引號</strong>，或漏掉成對括號。</td><td>切換成英文半形：<code>print("你好")</code></td></tr>
+                <tr><td><code style="color:#be123c;">TypeError</code></td><td><code>"100" + 50</code></td><td>左邊是文字 <code>str</code>、右邊是整數 <code>int</code>，不能直接相加！</td><td><code>int("100") + 50</code> 或 <code>"100" + str(50)</code></td></tr>
+                <tr><td><code style="color:#be123c;">ValueError</code></td><td><code>int("你好")</code></td><td><code>int()</code> 只能把純數字文字轉整數，遇到中英文字會崩潰。</td><td>確認輸入內容為純數字再轉型</td></tr>
+              </tbody>
+            </table>
+            <div style="padding:10px 14px;border-radius:12px;background:var(--mint-soft);color:#065f46;font-weight:800;">
+              小秘訣：寫程式看懂紅字最後一行（錯誤類型 + 行號）就是除錯超能力！等一下遇到紅字先別急著刪掉，讀讀最後一行它在提醒你哪裡！
+            </div>
+          </div>`;
+      };
+
+      const switchIO = (t) => {
+        ioTab = t;
+        body.querySelectorAll("#iob-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.iob === t));
+        if (t === "print") mountPrint();
+        else if (t === "input") mountInput();
+        else mountErrors();
+      };
+      body.querySelectorAll("#iob-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchIO(b.dataset.iob)));
+      switchIO("print");
+      return;
+    }
+
+    // 61. FOUNDATIONAL LESSON 2 LAB: COMPLETE PYTHON SYMBOLS REFERENCE + LIVE OPERATOR LAB!
+    if (slide.layout === "symbols-lab") {
+      let symTab = "arith";
+      let leftVal = "17";
+      let opSel = "//";
+      let rightVal = "5";
+
+      body.innerHTML = `
+        <div class="split-2">
+          <div class="w-card" style="gap:10px;">
+            <div class="pill-bar" id="sym-tabs" style="margin-bottom:0;">
+              <button type="button" class="pill-btn active" data-st="arith">1. 算術 7 符號</button>
+              <button type="button" class="pill-btn" data-st="assign">2. 指定 5 符號</button>
+              <button type="button" class="pill-btn" data-st="cmp">3. 比較 6 符號</button>
+              <button type="button" class="pill-btn" data-st="punct">4. 邏輯與標點</button>
+            </div>
+            <div id="sym-table-host" style="flex:1;"></div>
+          </div>
+          <div class="w-card violet" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div class="card-h">即時符號實驗計算機（選兩個值與符號，親眼看結果與型別！）</div>
+              <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:8px;">
+                <input type="text" class="text-input" id="sym-l" value="17" style="font-family:var(--font-mono);text-align:center;" placeholder="左值 (如 17 或 &quot;Hi&quot;)" />
+                <select id="sym-op" class="text-input" style="font-family:var(--font-mono);font-weight:900;width:82px;text-align:center;">
+                  ${["+", "-", "*", "/", "//", "%", "**", "==", "!=", ">", ">=", "<", "<="].map((o) => `<option value="${o}" ${o === opSel ? "selected" : ""}>${o}</option>`).join("")}
+                </select>
+                <input type="text" class="text-input" id="sym-r" value="5" style="font-family:var(--font-mono);text-align:center;" placeholder="右值 (如 5)" />
+              </div>
+              <div class="pill-bar" id="sym-quick" style="margin-top:8px;">
+                <button type="button" class="pill-btn" data-ql="17" data-qo="/" data-qr="5"><code>17 / 5</code></button>
+                <button type="button" class="pill-btn" data-ql="17" data-qo="//" data-qr="5"><code>17 // 5</code></button>
+                <button type="button" class="pill-btn" data-ql="17" data-qo="%" data-qr="5"><code>17 % 5</code></button>
+                <button type="button" class="pill-btn" data-ql="2" data-qo="**" data-qr="10"><code>2 ** 10</code></button>
+                <button type="button" class="pill-btn" data-ql="&quot;Hi&quot;" data-qo="*" data-qr="3"><code>"Hi" * 3</code></button>
+                <button type="button" class="pill-btn" data-ql="10" data-qo="==" data-qr="&quot;10&quot;"><code>10 == "10"</code></button>
+              </div>
+            </div>
+            <div class="console-box" id="sym-res" style="margin:0;flex:1;"></div>
+            <div style="padding:9px 12px;border-radius:10px;background:#fff;border:1.4px solid var(--line-strong);font-weight:800;color:var(--ink-secondary);">
+              運算優先順序口訣：<code>()</code> 括號最先 → <code>**</code> 次方 → <code>* / // %</code> → <code>+ -</code> → 比較 <code>== &gt; &lt;</code> → <code>not / and / or</code>
+            </div>
+          </div>
+        </div>`;
+
+      const TABLES = {
+        arith: `<table class="ref-table">
+          <thead><tr><th>符號</th><th>名稱</th><th>範例與結果</th><th>重點提醒</th></tr></thead>
+          <tbody>
+            <tr><td><code>+</code></td><td>加法 / 串接</td><td><code>3 + 5 → 8</code>；<code>"a"+"b" → "ab"</code></td><td>數字相加、字串相黏</td></tr>
+            <tr><td><code>-</code></td><td>減法</td><td><code>10 - 4 → 6</code></td><td>只限數字</td></tr>
+            <tr><td><code>*</code></td><td>乘法 / 重複</td><td><code>3 * 4 → 12</code>；<code>"=" * 5 → "====="</code></td><td>文字乘整數可重複</td></tr>
+            <tr><td><code>/</code></td><td>一般除法</td><td><code>10 / 2 → 5.0</code></td><td><strong>永遠回傳 float 小數！</strong></td></tr>
+            <tr><td><code>//</code></td><td>整除（取商）</td><td><code>17 // 5 → 3</code></td><td>算「最多買幾包、幾小時」</td></tr>
+            <tr><td><code>%</code></td><td>取餘數</td><td><code>17 % 5 → 2</code></td><td>算「剩幾元、奇偶數 <code>% 2</code>」</td></tr>
+            <tr><td><code>**</code></td><td>次方</td><td><code>2 ** 3 → 8</code></td><td>兩個星號，不是 <code>^</code>！</td></tr>
+          </tbody></table>`,
+        assign: `<table class="ref-table">
+          <thead><tr><th>符號</th><th>範例</th><th>等價完整寫法</th><th>常見用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>=</code></td><td><code>hp = 100</code></td><td>把右邊放進左邊變數</td><td>建立或覆蓋變數</td></tr>
+            <tr><td><code>+=</code></td><td><code>score += 10</code></td><td><code>score = score + 10</code></td><td>得分累加、存錢累積</td></tr>
+            <tr><td><code>-=</code></td><td><code>hp -= 25</code></td><td><code>hp = hp - 25</code></td><td>扣血、扣款</td></tr>
+            <tr><td><code>*=</code></td><td><code>cells *= 2</code></td><td><code>cells = cells * 2</code></td><td>細菌倍增、複利相乘</td></tr>
+            <tr><td><code>/=</code></td><td><code>half /= 2</code></td><td><code>half = half / 2</code></td><td>折半縮減</td></tr>
+          </tbody></table>`,
+        cmp: `<table class="ref-table">
+          <thead><tr><th>符號</th><th>意思</th><th>範例與布林結果</th><th>新手最常搞混</th></tr></thead>
+          <tbody>
+            <tr><td><code>==</code></td><td>相等嗎？</td><td><code>5 == 5 → True</code></td><td><strong>兩個等號問相等；一個 = 是設值！</strong></td></tr>
+            <tr><td><code>!=</code></td><td>不相等嗎？</td><td><code>5 != 3 → True</code></td><td>驚嘆號加等號（也是 XOR 符號）</td></tr>
+            <tr><td><code>&gt;</code> / <code>&lt;</code></td><td>大於 / 小於</td><td><code>8 &gt; 10 → False</code></td><td>不包含相等邊界</td></tr>
+            <tr><td><code>&gt;=</code> / <code>&lt;=</code></td><td>大於等於 / 小於等於</td><td><code>60 &gt;= 60 → True</code></td><td>達標含邊界（如及格 >= 60）</td></tr>
+          </tbody></table>
+          <div style="margin-top:8px;padding:9px 12px;border-radius:10px;background:#fff1f2;border:1.3px solid #fda4af;font-weight:800;color:#9f1239;">重要觀念：所有比較符號的結果都一定是 <code>bool</code>（<code>True</code> 或 <code>False</code>）！</div>`,
+        punct: `<table class="ref-table">
+          <thead><tr><th>符號 / 關鍵字</th><th>角色</th><th>使用重點</th></tr></thead>
+          <tbody>
+            <tr><td><code>and</code> / <code>or</code> / <code>not</code></td><td>邏輯連接詞</td><td><code>and</code> 兩邊都要真；<code>or</code> 任一邊真即可；<code>not</code> 真假反轉</td></tr>
+            <tr><td><code>" "</code> / <code>' '</code></td><td>字串引號</td><td>成對出現（必須英文半形）</td></tr>
+            <tr><td><code>( )</code></td><td>括號</td><td>① 呼叫函式 <code>print()</code>；② 強制先算 <code>(45 + 10) * 2</code></td></tr>
+            <tr><td><code>:</code> ＋ 縮排</td><td>區塊開頭</td><td><code>if / elif / else / for / while / def</code> 句尾必加冒號，下一行縮排 4 格</td></tr>
+            <tr><td><code>#</code></td><td>註解</td><td><code>#</code> 右邊整行都是筆記，電腦不執行</td></tr>
+            <tr><td><code>[ ]</code> / <code>{ }</code></td><td>容器符號</td><td><code>[ ]</code> 清單 list；<code>{ }</code> 字典 dict 或 f-string 插值</td></tr>
+          </tbody></table>`,
+      };
+
+      const parseLiteral = (s) => {
+        const t = String(s || "").trim();
+        if (t === "True") return { val: true, type: "bool" };
+        if (t === "False") return { val: false, type: "bool" };
+        if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
+          return { val: t.slice(1, -1), type: "str" };
+        }
+        if (/^-?\d+$/.test(t)) return { val: parseInt(t, 10), type: "int" };
+        if (/^-?\d+\.\d+$/.test(t)) return { val: parseFloat(t), type: "float" };
+        return { val: t, type: "str" };
+      };
+
+      const evalExpr = () => {
+        const L = parseLiteral($("sym-l").value);
+        const R = parseLiteral($("sym-r").value);
+        const op = $("sym-op").value;
+        const out = $("sym-res");
+        const dispL = L.type === "str" ? JSON.stringify(L.val) : L.type === "bool" ? (L.val ? "True" : "False") : String(L.val);
+        const dispR = R.type === "str" ? JSON.stringify(R.val) : R.type === "bool" ? (R.val ? "True" : "False") : String(R.val);
+        const isNumL = L.type === "int" || L.type === "float" || L.type === "bool";
+        const isNumR = R.type === "int" || R.type === "float" || R.type === "bool";
+        const nL = Number(L.val), nR = Number(R.val);
+
+        let resDisp = "", resType = "", note = "", err = false;
+        if (op === "==") {
+          const eq = (L.type === "str" || R.type === "str") ? (L.type === R.type && L.val === R.val) : nL === nR;
+          resDisp = eq ? "True" : "False"; resType = "bool";
+          note = L.type !== R.type && String(L.val) === String(R.val) ? "注意！數字 10 和文字 \"10\" 型別不同，所以 == 是 False！" : "比較兩邊的值是否相等。";
+        } else if (op === "!=") {
+          const eq = (L.type === "str" || R.type === "str") ? (L.type === R.type && L.val === R.val) : nL === nR;
+          resDisp = !eq ? "True" : "False"; resType = "bool"; note = "兩邊不相等時為 True。";
+        } else if ([">", ">=", "<", "<="].includes(op)) {
+          if (L.type === "str" && R.type === "str") {
+            const ok = op === ">" ? L.val > R.val : op === ">=" ? L.val >= R.val : op === "<" ? L.val < R.val : L.val <= R.val;
+            resDisp = ok ? "True" : "False"; resType = "bool"; note = "字串比大小是依字母編碼順序逐字比較。";
+          } else if (isNumL && isNumR) {
+            const ok = op === ">" ? nL > nR : op === ">=" ? nL >= nR : op === "<" ? nL < nR : nL <= nR;
+            resDisp = ok ? "True" : "False"; resType = "bool"; note = "比較大小永遠回傳布林 True / False。";
+          } else {
+            err = true; resDisp = "TypeError"; resType = "Error"; note = "文字 (str) 和數字不能直接比大小！";
+          }
+        } else if (op === "+") {
+          if (L.type === "str" && R.type === "str") { resDisp = JSON.stringify(L.val + R.val); resType = "str"; note = "兩個字串相加會直接黏在一起（串接）！"; }
+          else if (isNumL && isNumR) { const v = nL + nR; resType = (L.type === "float" || R.type === "float") ? "float" : "int"; resDisp = resType === "float" && Number.isInteger(v) ? `${v}.0` : String(v); note = "兩個數字相加得到總和。"; }
+          else { err = true; resDisp = "TypeError"; resType = "Error"; note = "文字不能直接加上數字！請先用 int() 或 str() 轉型。"; }
+        } else if (op === "*") {
+          if (L.type === "str" && R.type === "int") { resDisp = JSON.stringify(L.val.repeat(Math.max(0, Math.min(20, R.val)))); resType = "str"; note = "字串乘以整數會把文字重複指定次數！"; }
+          else if (R.type === "str" && L.type === "int") { resDisp = JSON.stringify(R.val.repeat(Math.max(0, Math.min(20, L.val)))); resType = "str"; note = "整數乘以字串一樣會重複文字！"; }
+          else if (isNumL && isNumR) { const v = nL * nR; resType = (L.type === "float" || R.type === "float") ? "float" : "int"; resDisp = String(v); note = "兩個數字相乘。"; }
+          else { err = true; resDisp = "TypeError"; resType = "Error"; note = "字串只能乘以整數 int！"; }
+        } else if (!isNumL || !isNumR) {
+          err = true; resDisp = "TypeError"; resType = "Error"; note = `${op} 符號只能用在數字之間喔！`;
+        } else if (["/", "//", "%"].includes(op) && nR === 0) {
+          err = true; resDisp = "ZeroDivisionError"; resType = "Error"; note = "除數不能是 0，否則程式會當機！";
+        } else if (op === "-") {
+          const v = nL - nR; resType = (L.type === "float" || R.type === "float") ? "float" : "int"; resDisp = String(v); note = "數字相減。";
+        } else if (op === "/") {
+          const v = nL / nR; resType = "float"; resDisp = Number.isInteger(v) ? `${v}.0` : String(Number(v.toFixed(6))); note = "單斜線 / 一般除法，即使整除結果也一定是 float 小數！";
+        } else if (op === "//") {
+          const v = Math.floor(nL / nR); resType = (L.type === "float" || R.type === "float") ? "float" : "int"; resDisp = String(v); note = "雙斜線 // 取整數商（向下取整），常用於算買幾包、幾小時！";
+        } else if (op === "%") {
+          const v = ((nL % nR) + nR) % nR; resType = (L.type === "float" || R.type === "float") ? "float" : "int"; resDisp = String(v); note = "百分比 % 取餘數，常用於找零頭、判斷偶數 (% 2 == 0) 與時鐘繞回！";
+        } else if (op === "**") {
+          const v = Math.pow(nL, nR); resType = (L.type === "float" || R.type === "float" || nR < 0) ? "float" : "int"; resDisp = String(v); note = "雙星號 ** 是次方運算（例：2 ** 10 = 1024）！";
+        }
+
+        out.classList.toggle("has-error", err);
+        out.textContent = `算式：${dispL} (${L.type})  ${op}  ${dispR} (${R.type})\n結果：${resDisp}   [型別：${resType}]\n\n白話解說：${note}`;
+      };
+
+      const switchSym = (t) => {
+        symTab = t;
+        body.querySelectorAll("#sym-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.st === t));
+        $("sym-table-host").innerHTML = TABLES[t];
+      };
+      body.querySelectorAll("#sym-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchSym(b.dataset.st)));
+      $("sym-l").addEventListener("input", evalExpr);
+      $("sym-r").addEventListener("input", evalExpr);
+      $("sym-op").addEventListener("change", evalExpr);
+      body.querySelectorAll("#sym-quick .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          $("sym-l").value = b.dataset.ql;
+          $("sym-op").value = b.dataset.qo;
+          $("sym-r").value = b.dataset.qr;
+          evalExpr();
+        }),
+      );
+      switchSym("arith");
+      evalExpr();
       return;
     }
   }

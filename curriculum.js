@@ -271,6 +271,52 @@ print(layer3)`,
         { label: '第 3 層 "*****"', expr: 'layer3 == "*****"', expected: "True" }
       ]
     },
+    d07c: {
+      slide: 7, label: "挑戰 3｜外送帳單與括號陷阱",
+      difficulty: "思考",
+      concepts: ["變數設值", "() 括號優先", "字串乘法", "f-string"],
+      title: "括號放錯就少算錢！精準算出外送總帳單與對齊邊框",
+      desc: "點了 <code>qty = 3</code> 份義大利麵，每份原價 <code>item_price = 120</code> 元、每份都加焗烤 <code>addon = 15</code> 元；整筆訂單外送費 <code>delivery = 39</code> 元，再使用一張 <code>coupon = 50</code> 元折價券。請算出：① 餐點小計 <code>subtotal</code>（注意每份都要加焗烤！）；② 實付總額 <code>final_pay</code>；③ 用字串乘法做出 16 個 <code>\"-\"</code> 的分隔線 <code>banner</code> 並印出帳單！",
+      sampleIO: { output: "----------------\n餐點小計：405 元\n實付總額：394 元\n----------------" },
+      thinkChallenge: "如果不小心寫成 item_price + addon * qty，金額會少算多少元？為什麼？",
+      hint: "subtotal = (item_price + addon) * qty；final_pay = subtotal + delivery - coupon；banner = '-' * 16。",
+      starter: `item_price = 120   # 每份主餐原價
+addon = 15         # 每份加焗烤
+qty = 3            # 共點 3 份
+delivery = 39      # 整筆外送費（只收一次）
+coupon = 50        # 折價券（整筆折抵一次）
+
+# TODO 1：算出每份含焗烤後的餐點小計 subtotal（注意括號！）
+subtotal = 0
+# TODO 2：加上外送費、扣掉折價券，算出 final_pay
+final_pay = 0
+# TODO 3：用字串乘法做出 16 個 "-" 的分隔線 banner
+banner = ""
+
+print(banner)
+print(f"餐點小計：{subtotal} 元")
+print(f"實付總額：{final_pay} 元")
+print(banner)`,
+      solution: `item_price = 120
+addon = 15
+qty = 3
+delivery = 39
+coupon = 50
+
+subtotal = (item_price + addon) * qty
+final_pay = subtotal + delivery - coupon
+banner = "-" * 16
+
+print(banner)
+print(f"餐點小計：{subtotal} 元")
+print(f"實付總額：{final_pay} 元")
+print(banner)`,
+      tests: [
+        { label: "餐點小計 subtotal == 405", expr: "subtotal == 405", expected: "True" },
+        { label: "實付總額 final_pay == 394", expr: "final_pay == 394", expected: "True" },
+        { label: '分隔線 banner 為 16 個 "-"', expr: 'banner == "-" * 16', expected: "True" }
+      ]
+    },
 
     /* Slide 10 —  Variables, f-string & 6 Math Operators (NO def!) */
     d10a: {
@@ -326,6 +372,88 @@ print(quot, rem, pow10, us_hour)`,
         { label: "17 % 5 == 2", expr: "rem == 2", expected: "True" },
         { label: "2 ** 10 == 1024", expr: "pow10 == 1024", expected: "True" },
         { label: "(10 - 15) % 24 == 19（晚上 7 點）", expr: "us_hour == 19", expected: "True" }
+      ]
+    },
+    d10d: {
+      slide: 10, label: "思考挑戰｜純數學拆位與反轉",
+      difficulty: "進階思考",
+      concepts: ["// 整除", "% 取餘數", "十進位位值"],
+      title: "禁止轉字串！只用 // 和 % 拆出三位數的百、十、個位並反轉！",
+      desc: "已知三位數 <code>n = 739</code>。請<strong>不要使用字串或切片</strong>，純粹運用數學符號 <code>//</code>（整除）與 <code>%</code>（取餘數）算出：① 百位數 <code>hundreds</code>；② 十位數 <code>tens</code>；③ 個位數 <code>ones</code>；④ 數位反轉後的整數 <code>reversed_n</code>（應為 <code>937</code>）；⑤ 三位數總和 <code>digit_sum</code>（應為 <code>19</code>）。",
+      sampleIO: { input: "n = 739", output: "百位=7, 十位=3, 個位=9 | 反轉=937 | 總和=19" },
+      thinkChallenge: "想一想：怎麼把 739 先除以 10 變成 73，再對 10 取餘數，就能抓出正中間的十位數 3？如果是 4 位數 4826 怎麼改寫？",
+      hint: "hundreds = n // 100；tens = (n // 10) % 10；ones = n % 10；reversed_n = ones * 100 + tens * 10 + hundreds。",
+      starter: `n = 739   # 試著把公式寫成「換成任何三位數都會對」的寫法！
+
+# TODO：只能用 n、//、%、+、* 計算（不要直接手打 7、3、9 喔！）
+hundreds = 0
+tens = 0
+ones = 0
+reversed_n = 0
+digit_sum = 0
+
+print(f"百位={hundreds}, 十位={tens}, 個位={ones} | 反轉={reversed_n} | 總和={digit_sum}")`,
+      solution: `n = 739
+
+hundreds = n // 100
+tens = (n // 10) % 10
+ones = n % 10
+reversed_n = ones * 100 + tens * 10 + hundreds
+digit_sum = hundreds + tens + ones
+
+print(f"百位={hundreds}, 十位={tens}, 個位={ones} | 反轉={reversed_n} | 總和={digit_sum}")`,
+      tests: [
+        { label: "百位 hundreds == 7", expr: "hundreds == 7", expected: "True" },
+        { label: "十位 tens == 3", expr: "tens == 3", expected: "True" },
+        { label: "個位 ones == 9", expr: "ones == 9", expected: "True" },
+        { label: "反轉整數 reversed_n == 937 (且型別為 int)", expr: "isinstance(reversed_n, int) and reversed_n == 937", expected: "True" },
+        { label: "各位數總和 digit_sum == 19", expr: "digit_sum == 19", expected: "True" }
+      ]
+    },
+    d10e: {
+      slide: 10, label: "思考挑戰｜時分秒與最少硬幣",
+      difficulty: "進階思考",
+      concepts: ["// 整除", "% 餘數接力", "貪婪換零錢"],
+      title: "連續 // 與 % 接力：秒數換算時分秒 ＋ 販賣機最少硬幣找零！",
+      desc: "完成兩道經典 <code>//</code> 與 <code>%</code> 接力拆解題：① 把 <code>total_sec = 3725</code> 秒換算成 <code>hr</code> 小時、<code>mn</code> 分、<code>sc</code> 秒；② 自動販賣機要找零 <code>change = 87</code> 元，手上有 50、10、5、1 元硬幣，由大到小算出最少各要幾枚 <code>c50, c10, c5, c1</code> 與總枚數 <code>total_coins</code>！",
+      sampleIO: { input: "total_sec = 3725, change = 87", output: "1 時 2 分 5 秒 | 50元x1, 10元x3, 5元x1, 1元x2 (共 7 枚)" },
+      thinkChallenge: "如果今天有個奇怪的國家硬幣面額是「1、3、4 元」，要找 6 元時，由大到小貪婪拿法（4+1+1=3 枚）還是最少的嗎？（思考：3+3 只要 2 枚！）",
+      hint: "hr = total_sec // 3600；rem_s = total_sec % 3600；mn = rem_s // 60；sc = rem_s % 60。找零也一樣用 r = change 一關一關 // 與 %！",
+      starter: `total_sec = 3725
+# TODO 1：換算成幾小時、幾分、幾秒
+hr = 0
+mn = 0
+sc = 0
+
+change = 87
+# TODO 2：由大到小算出最少需要幾枚 50 / 10 / 5 / 1 元硬幣
+c50 = 0
+c10 = 0
+c5 = 0
+c1 = 0
+total_coins = 0
+
+print(f"{hr} 時 {mn} 分 {sc} 秒 | 硬幣共 {total_coins} 枚")`,
+      solution: `total_sec = 3725
+hr = total_sec // 3600
+rem_s = total_sec % 3600
+mn = rem_s // 60
+sc = rem_s % 60
+
+change = 87
+c50 = change // 50
+r = change % 50
+c10 = r // 10
+r = r % 10
+c5 = r // 5
+c1 = r % 5
+total_coins = c50 + c10 + c5 + c1
+
+print(f"{hr} 時 {mn} 分 {sc} 秒 | 硬幣共 {total_coins} 枚")`,
+      tests: [
+        { label: "3725 秒 → 1 時 2 分 5 秒", expr: "(hr, mn, sc) == (1, 2, 5)", expected: "True" },
+        { label: "87 元 → 50元x1, 10元x3, 5元x1, 1元x2", expr: "(c50, c10, c5, c1) == (1, 3, 1, 2)", expected: "True" },
+        { label: "總硬幣數 total_coins == 7", expr: "total_coins == 7", expected: "True" }
       ]
     },
 
@@ -435,6 +563,79 @@ def sgn(x):
         { label: "59 → F", expr: "grade_level(59)", expected: '"F"' },
         { label: "105 → INVALID", expr: "grade_level(105)", expected: '"INVALID"' },
         { label: "-5 → INVALID", expr: "grade_level(-5)", expected: '"INVALID"' }
+      ]
+    },
+    d16c: {
+      slide: 16, label: "邏輯挑戰｜三角形合法與分類",
+      difficulty: "進階邏輯",
+      concepts: ["if / elif / else", "and / or", "sorted()", "畢氏定理"],
+      title: "嚴謹條件順序挑戰：輸入三邊長，精準判斷三角形類型！",
+      desc: "完成函式 <code>classify_triangle(a, b, c)</code>：① 先檢查任一邊 <code>&lt;= 0</code> 或「最短兩邊和 <code>&lt;=</code> 最長邊」→ 回傳 <code>\"無法構成\"</code>；② 三邊相等 → <code>\"正三角形\"</code>；③ 滿足畢氏定理 <code>x*x + y*y == z*z</code> → <code>\"直角三角形\"</code>；④ 任兩邊相等 → <code>\"等腰三角形\"</code>；⑤ 其餘 → <code>\"一般三角形\"</code>。",
+      sampleIO: { input: "(3, 4, 5) / (5, 5, 5) / (1, 2, 3)", output: '"直角三角形" / "正三角形" / "無法構成"' },
+      thinkChallenge: "為什麼必須把「無法構成」放在最上面第一行？如果把「等腰三角形」寫在「正三角形」前面，輸入 (5, 5, 5) 會發生什麼悲劇？",
+      hint: "先用 x, y, z = sorted([a, b, c]) 把三邊從小排到大！這樣檢查合法只要看 x <= 0 or x + y <= z，直角只要看 x*x + y*y == z*z！",
+      starter: `def classify_triangle(a, b, c):
+    # 小提示：先用 x, y, z = sorted([a, b, c]) 把三邊由小到大排好！
+    # 1. 檢查合法性 (x <= 0 或 x + y <= z) -> "無法構成"
+    # 2. 正三角形 -> "正三角形"
+    # 3. 直角三角形 (x*x + y*y == z*z) -> "直角三角形"
+    # 4. 等腰三角形 -> "等腰三角形"
+    # 5. 其餘 -> "一般三角形"
+    return ""`,
+      solution: `def classify_triangle(a, b, c):
+    x, y, z = sorted([a, b, c])
+    if x <= 0 or x + y <= z:
+        return "無法構成"
+    elif x == y == z:
+        return "正三角形"
+    elif x * x + y * y == z * z:
+        return "直角三角形"
+    elif x == y or y == z:
+        return "等腰三角形"
+    else:
+        return "一般三角形"`,
+      tests: [
+        { label: "(1, 2, 3) 兩邊和沒大於第三邊 → 無法構成", expr: 'classify_triangle(1, 2, 3)', expected: '"無法構成"' },
+        { label: "(-3, 4, 5) 含負數邊長 → 無法構成", expr: 'classify_triangle(-3, 4, 5)', expected: '"無法構成"' },
+        { label: "(6, 6, 6) → 正三角形", expr: 'classify_triangle(6, 6, 6)', expected: '"正三角形"' },
+        { label: "(5, 3, 4) 亂序輸入 → 直角三角形", expr: 'classify_triangle(5, 3, 4)', expected: '"直角三角形"' },
+        { label: "(5, 5, 8) → 等腰三角形", expr: 'classify_triangle(5, 5, 8)', expected: '"等腰三角形"' },
+        { label: "(4, 5, 6) → 一般三角形", expr: 'classify_triangle(4, 5, 6)', expected: '"一般三角形"' }
+      ]
+    },
+    d16d: {
+      slide: 16, label: "生活挑戰｜累進停車費計費器",
+      difficulty: "進階邏輯",
+      concepts: ["邊界防呆", "無條件進位", "上限封頂"],
+      title: "真實百貨停車計費器：30 分鐘免費、未滿一小時算一小時、上限 240 元！",
+      desc: "完成函式 <code>parking_fee(mins)</code> 計算停車費（單位：元）：① 若 <code>mins &lt; 0</code> 回傳 <code>-1</code>（異常輸入防呆）；② <code>mins &lt;= 30</code> 分鐘內免費，回傳 <code>0</code>；③ 超過 30 分鐘後，總時長每小時 <code>40</code> 元，<strong>未滿 1 小時以 1 小時計算</strong>（例：31 分鐘算 1 小時 40 元、61 分鐘算 2 小時 80 元）；④ 當日最高上限 <code>240</code> 元（超過 240 一律只收 240）！",
+      sampleIO: { input: "mins = 30 / 31 / 61 / 600", output: "0 / 40 / 80 / 240" },
+      thinkChallenge: "想一想：不用 import math，為什麼整數算式 (mins + 59) // 60 剛好就能做到「60 分鐘得 1、61 分鐘得 2」的無條件進位？",
+      hint: "if mins < 0: return -1；elif mins <= 30: return 0；else: hours = (mins + 59) // 60；fee = hours * 40；return min(240, fee)！",
+      starter: `def parking_fee(mins):
+    # 規則 1：負數回傳 -1
+    # 規則 2：30 分鐘（含）以內免費 (0 元)
+    # 規則 3：超過 30 分鐘，每小時 40 元（未滿 1 小時進位成 1 小時！）
+    # 規則 4：當日上限 240 元
+    return 0`,
+      solution: `def parking_fee(mins):
+    if mins < 0:
+        return -1
+    elif mins <= 30:
+        return 0
+    else:
+        hours = (mins + 59) // 60
+        fee = hours * 40
+        if fee > 240:
+            return 240
+        return fee`,
+      tests: [
+        { label: "防呆：-10 分鐘 → -1", expr: "parking_fee(-10)", expected: "-1" },
+        { label: "邊界：剛好 30 分鐘 → 0 元", expr: "parking_fee(30)", expected: "0" },
+        { label: "剛過門檻：31 分鐘 → 40 元", expr: "parking_fee(31)", expected: "40" },
+        { label: "剛好整點：60 分鐘 → 40 元", expr: "parking_fee(60)", expected: "40" },
+        { label: "進位測試：61 分鐘 → 80 元", expr: "parking_fee(61)", expected: "80" },
+        { label: "當日封頂：500 分鐘 → 240 元", expr: "parking_fee(500)", expected: "240" }
       ]
     },
 

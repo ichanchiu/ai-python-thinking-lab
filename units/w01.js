@@ -260,6 +260,18 @@
         },
       },
 
+      /* ===== Lesson 1 Python 基礎觀念起手式（先搞懂 print / input / 引號 / 註解再實作！） ===== */
+      {
+        id: "w01-io-basics",
+        layout: "io-basics-lab",
+        navTitle: "Python 起手式：print()、input() 與程式輸入輸出邏輯",
+        kicker: "Python 基礎必修 · 先把輸入輸出與基本規則講清楚再寫程式",
+        title: "寫程式前必懂的第一課：<span class='grad-text'><code>print()</code>、<code>input()</code>、引號、註解與轉型邏輯！</span>",
+        chip: "基礎語法教學台",
+        chipKind: "teach",
+        teacherNote: "非常重要的一頁！上課先帶學生看懂 3 個分頁：① print() 怎麼用逗號、+、f-string、引號與 # 註解（右邊可直接改字按試跑！）；② input() 執行時會停住等鍵盤輸入且永遠回傳字串 str，現場輸入 100 比較沒轉型 \"100100\" vs 有轉型 200；③ 新手最常遇見的 4 種紅字怎麼秒懂除錯！",
+      },
+
       /* ===== Lesson 1 課末實作與 AI 討論區（程式碼填空實跑 ＋ 互動 input() 小程式！） ===== */
       {
         id: "w01-code-fill",
@@ -308,14 +320,25 @@
         imageAlt: "陽光下筆記本與黃銅圓規",
         micro: {
           id: "m01_hello",
-          title: "Lesson 1 手打 1：print() 名片與星號圖",
+          title: "Lesson 1 手打 1：print() 名片、f-string 與星號裝飾",
           predictQ: "動手敲之前先猜猜看：執行 <code>print(\"Hi!\" * 3)</code> 會印出什麼？",
           predictOpts: ["Hi!3", "Hi!Hi!Hi!", "會報錯不能乘"],
           predictCorrect: 1,
           predictExplain: "在 Python 裡，「文字 * 整數」會自動把文字重複指定次數，拿來畫分隔線超方便！",
-          mission: "在右邊親手敲 3 行：① 印出你的暱稱與一個喜歡的興趣（例如生物、理財、音樂）；② 用 <code>\"=\" * 20</code> 畫出一條分隔線；③ 用 <code>\"*\" * 5</code> 畫出星號裝飾，按下執行！",
-          starter: `# 換你親手敲 3 行打造專屬名片：\n# 1. 印出你的暱稱與興趣\n\n# 2. 用 "=" * 20 畫一條漂亮的分隔線\n\n# 3. 用 "*" * 5 畫星號裝飾\n`,
-          exampleCode: `print("嗨！我是數位創造者，喜歡音樂與生物！")\nprint("=" * 20)\nprint("  *")\nprint(" " + "*" * 3)\nprint("*" * 5)`,
+          concepts: ["print()", "變數設值 =", "字串乘法 *", "f-string"],
+          steps: [
+            "建立兩個變數：<code>name = \"你的暱稱\"</code>、<code>hobby = \"喜歡的興趣\"</code>（文字要加引號）。",
+            "印出一條 20 格分隔線：<code>print(\"=\" * 20)</code>。",
+            "用 f-string 印出自介：<code>print(f\"嗨！我是 {name}，我喜歡 {hobby}！\")</code>。",
+            "再印出 1 層到 3 層的星號裝飾（例如 <code>print(\"*\" * 5)</code>）與結尾分隔線。",
+          ],
+          sampleIO: {
+            output: "====================\n嗨！我是小明，我喜歡籃球與音樂！\n  *\n ***\n*****\n====================",
+          },
+          challenge: "不改變數值，試著用 <code>sep=\" | \"</code> 在同一行 <code>print(name, hobby, sep=\" | \")</code> 印出漂亮格式，或改用 <code>input()</code> 讓使用者自己輸入暱稱！",
+          mission: "照步驟建立變數並用 print() 與字串乘法印出完整名片。",
+          starter: `# 照左側 4 步驟親手完成專屬名片：\n# Step 1：建立 name 與 hobby 兩個字串變數\n\n# Step 2：印出 "=" * 20 分隔線\n\n# Step 3：用 f-string 印出你的自我介紹\n\n# Step 4：用 "*" * n 印出星號裝飾\n`,
+          exampleCode: `name = "小明"\nhobby = "籃球與音樂"\nprint("=" * 20)\nprint(f"嗨！我是 {name}，我喜歡 {hobby}！")\nprint("  *")\nprint(" " + "*" * 3)\nprint("*" * 5)\nprint("=" * 20)`,
           mustContain: ["print", "*"],
         },
       },
@@ -341,7 +364,19 @@
             { label: "幾杯", value: "3", width: 52 },
             { label: "付現(元)", value: "300", width: 64 },
           ],
-          mission: "上方已經準備好互動 <code>input()</code> 輸入欄位（也可以勾選「改用即時彈窗輸入」自己打！）。請算出 <code>total = 65 * cups</code> 與 <code>change = paid - total</code>，親手印出一張漂亮的手搖飲發票收據！",
+          concepts: ["input()", "int() 轉型", "算術 * 與 -", "print() f-string"],
+          steps: [
+            "上方已提供 3 個輸入（分別讀入 <code>drink</code>、<code>cups</code>、<code>paid</code>；注意數字已包 <code>int()</code>）。",
+            "計算總金額：<code>total = price * cups</code>（單價每杯 65 元）。",
+            "計算應找零：<code>change = paid - total</code>。",
+            "印出上下 <code>\"=\" * 22</code> 邊框，以及包含「品項、杯數、應付總額、實付、找零」的完整收據！",
+          ],
+          sampleIO: {
+            input: "珍珠鮮奶茶 / 3 / 300",
+            output: "======================\n品項：珍珠鮮奶茶 x 3 杯\n應付總額：195 元\n實付：300 元｜應找零：105 元\n======================",
+          },
+          challenge: "進階思考：如果今天「買滿 3 杯每杯折 5 元」，或是客人付的錢不夠（<code>paid &lt; total</code>），你的程式會印出什麼？試著在空白筆記本加上 <code>if</code> 處理付不夠錢的狀況！",
+          mission: "算出 total 與 change 並印出完整手搖飲收據。",
           starter: `# 互動手搖飲小收銀機（試試改動上方輸入欄位再執行！）：\ndrink = input("請問要點什麼飲料？")\ncups = int(input("要買幾杯？"))\npaid = int(input("實付金額（元）？"))\nprice = 65\n\n# TODO：親手算出 total（總金額）與 change（應找零），印出一張完整收據！\n`,
           exampleCode: `drink = input("請問要點什麼飲料？")\ncups = int(input("要買幾杯？"))\npaid = int(input("實付金額（元）？"))\nprice = 65\ntotal = price * cups\nchange = paid - total\nprint("=" * 22)\nprint("品項：", drink, "x", cups, "杯")\nprint("應付總額：", total, "元")\nprint("實付：", paid, "元｜應找零：", change, "元")\nprint("=" * 22)`,
           mustContain: ["input(", "total", "change", "print("],
@@ -402,7 +437,7 @@
         title: "小試身手過關：<span class='grad-text'>名句印出與三層星號金字塔</span>",
         chip: "自動批改實作",
         chipKind: "student",
-        drillIds: ["d07a", "d07b"],
+        drillIds: ["d07a", "d07b", "d07c"],
       },
     ],
     assignment: {

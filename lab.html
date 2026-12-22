@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <title>Python 空白互動筆記本（Colab 風格）｜Telearn 得能教育</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
+  <link rel="stylesheet" href="/styles.css?v=15" />
+  <link rel="stylesheet" href="/lab.css?v=1" />
+</head>
+<body data-page="lab" data-font="md">
+  <!-- ===== Colab-Style Top Bar ===== -->
+  <header class="lab-topbar">
+    <div class="lab-top-left">
+      <a href="/course" class="brand-mark" style="text-decoration:none;">
+        <span class="brand-orb">PY</span>
+        <span>Telearn Python 筆記本</span>
+      </a>
+      <input type="text" id="nb-title" class="nb-title-input" value="未命名筆記本.ipynb" aria-label="筆記本名稱" />
+      <span class="lab-badge" id="lab-kernel-pill">
+        <span class="lab-dot" id="lab-kernel-dot"></span>
+        <span id="lab-kernel-text">Python 核心準備中…</span>
+      </span>
+    </div>
+
+    <div class="lab-top-right">
+      <a href="/course" class="lab-nav-link">返回投影片</a>
+      <a href="/assignments" class="lab-nav-link">課後作業</a>
+      <div class="lab-font-ctrl" title="調整程式碼字體大小">
+        <button type="button" class="lab-btn lab-btn-ghost" id="lab-font-dec">A-</button>
+        <button type="button" class="lab-btn lab-btn-ghost" id="lab-font-inc">A+</button>
+      </div>
+      <button type="button" class="lab-btn lab-btn-ghost" id="lab-toggle-panel">變數監看 / 語法小抄</button>
+      <span class="lab-save-hint" id="lab-save-hint">自動存於本機</span>
+    </div>
+  </header>
+
+  <!-- ===== Action Toolbar (Just like Colab!) ===== -->
+  <div class="lab-toolbar">
+    <div class="lab-toolbar-group">
+      <button type="button" class="lab-btn lab-btn-primary" id="btn-add-code">+ 程式碼</button>
+      <button type="button" class="lab-btn" id="btn-add-note">+ 文字筆記</button>
+      <span class="lab-sep"></span>
+      <button type="button" class="lab-btn lab-btn-mint" id="btn-run-all" title="從上到下依序執行所有程式碼格">▶ 全部執行</button>
+      <button type="button" class="lab-btn" id="btn-clear-outputs">清除全部輸出</button>
+      <button type="button" class="lab-btn lab-btn-warn" id="btn-restart-kernel" title="清空所有記憶中的變數，重新開始">重啟核心（清變數）</button>
+    </div>
+
+    <div class="lab-toolbar-group">
+      <button type="button" class="lab-btn" id="btn-new-blank" title="開啟全新完全空白的筆記本">新建空白</button>
+      <button type="button" class="lab-btn" id="btn-download-py">下載 .py</button>
+      <button type="button" class="lab-btn" id="btn-download-ipynb">下載 .ipynb</button>
+      <label class="lab-btn" style="cursor:pointer;">
+        匯入檔案
+        <input type="file" id="input-import-file" accept=".py,.ipynb,.txt" hidden />
+      </label>
+    </div>
+  </div>
+
+  <!-- ===== Main Workspace: Multi-Cell Notebook + Collapsible Inspector Drawer ===== -->
+  <div class="lab-workspace" id="lab-workspace">
+    <main class="lab-sheet-col">
+      <div class="lab-shortcut-tip">
+        <span>快捷鍵：<code>Shift + Enter</code> 執行目前儲存格並跳到下一格 ｜ <code>Ctrl / Cmd + Enter</code> 原地執行 ｜ 跨格共享變數記憶體（同 Google Colab）</span>
+        <span id="lab-var-count-mini">目前變數：0 個</span>
+      </div>
+
+      <div class="lab-cells" id="lab-cells"></div>
+
+      <div class="lab-bottom-add">
+        <button type="button" class="lab-btn lab-btn-primary" id="btn-bottom-add-code">+ 新增空白程式碼格</button>
+        <button type="button" class="lab-btn" id="btn-bottom-add-note">+ 新增筆記格</button>
+      </div>
+    </main>
+
+    <!-- Collapsible Right Inspector: Live Variables Table + Syntax Quick Cheat Sheet -->
+    <aside class="lab-drawer" id="lab-drawer" aria-label="變數監看與基礎語法速查">
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab active" data-dtab="vars">即時變數監看</button>
+        <button type="button" class="drawer-tab" data-dtab="cheat">基礎符號與語法表</button>
+      </div>
+
+      <div class="drawer-pane" id="drawer-pane-vars">
+        <div class="drawer-pane-head">
+          <strong>目前記憶體中的變數</strong>
+          <button type="button" class="lab-btn lab-btn-sm" id="btn-refresh-vars">重新整理</button>
+        </div>
+        <p class="drawer-desc">每次執行程式碼後，這裡會即時列出所有變數的「名稱、資料型別、目前內容」，上課追蹤超方便。</p>
+        <div id="lab-vars-list" class="vars-list">
+          <div class="vars-empty">尚未建立任何變數。在左側寫一行 <code>x = 10</code> 並按 <code>Shift + Enter</code> 試試看！</div>
+        </div>
+      </div>
+
+      <div class="drawer-pane" id="drawer-pane-cheat" hidden>
+        <div class="cheat-section">
+          <h4>1. 輸入與輸出（I/O）</h4>
+          <table class="cheat-table">
+            <tr><td><code>print(a, b)</code></td><td>印出內容（逗號自動加空格）</td></tr>
+            <tr><td><code>print(f"值={x}")</code></td><td>f-string 直接把變數塞進文字</td></tr>
+            <tr><td><code>s = input("問句")</code></td><td>等待鍵盤輸入（永遠回傳 <code>str</code>）</td></tr>
+            <tr><td><code>n = int(input())</code></td><td>讀入並立刻轉成整數 <code>int</code></td></tr>
+            <tr><td><code># 註解文字</code></td><td>寫給人看的筆記，電腦自動略過</td></tr>
+          </table>
+        </div>
+        <div class="cheat-section">
+          <h4>2. 四大基本變數型別</h4>
+          <table class="cheat-table">
+            <tr><td><code>int</code> 整數</td><td><code>0</code>, <code>42</code>, <code>-7</code>（計數、金額）</td></tr>
+            <tr><td><code>float</code> 浮點數</td><td><code>3.14</code>, <code>-0.5</code>（有小數點）</td></tr>
+            <tr><td><code>str</code> 字串</td><td><code>"Hi"</code>, <code>'100'</code>（有引號就是文字）</td></tr>
+            <tr><td><code>bool</code> 布林</td><td><code>True</code>, <code>False</code>（首字必大寫）</td></tr>
+            <tr><td><code>type(x)</code></td><td>查詢變數 <code>x</code> 的資料型別</td></tr>
+          </table>
+        </div>
+        <div class="cheat-section">
+          <h4>3. 算術與指定符號</h4>
+          <table class="cheat-table">
+            <tr><td><code>+  -  *  /</code></td><td>加減乘除（<code>/</code> 永遠得到小數）</td></tr>
+            <tr><td><code>//</code> 與 <code>%</code></td><td><code>17 // 5 → 3</code>（整除商）、<code>17 % 5 → 2</code>（餘數）</td></tr>
+            <tr><td><code>**</code></td><td>次方：<code>2 ** 3 → 8</code></td></tr>
+            <tr><td><code>=  +=  -=</code></td><td>設為（右邊算完放入左邊變數）</td></tr>
+          </table>
+        </div>
+        <div class="cheat-section">
+          <h4>4. 比較與邏輯符號</h4>
+          <table class="cheat-table">
+            <tr><td><code>==</code> 與 <code>!=</code></td><td>相等嗎？／不相等嗎？（回傳 True/False）</td></tr>
+            <tr><td><code>&gt;  &lt;  &gt;=  &lt;=</code></td><td>大於、小於、大於等於、小於等於</td></tr>
+            <tr><td><code>and / or / not</code></td><td>且（都要真）／或（任一真）／否定反轉</td></tr>
+          </table>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="lab-toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js" defer></script>
+  <script src="/course-shell.js?v=5" defer></script>
+  <script src="/lab.js?v=1" defer></script>
+</body>
+</html>

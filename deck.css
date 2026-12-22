@@ -1771,6 +1771,107 @@ body[data-page="course"] .deck-sidebar .nav-group-title {
   font-weight: 800;
 }
 
+/* ===== Foundational Reference Tables & Structured Exercise Specs ===== */
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.4px solid var(--line-strong);
+  font-size: calc(14.8px * var(--fs-scale));
+}
+.ref-table th,
+.ref-table td {
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+}
+.ref-table th {
+  background: #f4f1fc;
+  color: #3b2278;
+  font-weight: 900;
+}
+.ref-table tr:last-child td {
+  border-bottom: none;
+}
+.ref-table code {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  background: #f3effb;
+  color: #5b21b6;
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
+.mc-concepts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.mc-concept-pill {
+  font-family: var(--font-mono);
+  font-size: calc(13.8px * var(--fs-scale));
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 1px solid rgba(124, 58, 237, 0.24);
+}
+.mc-steps {
+  margin: 6px 0 8px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mc-steps li {
+  font-size: calc(15px * var(--fs-scale));
+  line-height: 1.55;
+  color: var(--ink);
+  font-weight: 600;
+}
+.mc-io-box {
+  margin-top: 6px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #1e1b33;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: calc(14px * var(--fs-scale));
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.mc-io-box strong {
+  color: #ffd57e;
+}
+.mc-challenge-box {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #f5f0ff, #fff5eb);
+  border: 1.4px solid rgba(124, 58, 237, 0.28);
+  font-size: calc(14.5px * var(--fs-scale));
+  line-height: 1.55;
+  color: #3b2278;
+}
+.mc-challenge-box strong {
+  color: #c2410c;
+}
+#iob-stage .CodeMirror {
+  height: 155px;
+  min-height: 140px;
+}
+#iob-stage .console-box {
+  min-height: 64px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
 @media (max-width: 900px) {
   .pipe-track {
     grid-template-columns: 1fr;

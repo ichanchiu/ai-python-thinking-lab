@@ -1,0 +1,790 @@
+// Colab-Style Multi-Cell Interactive Python Notebook Engine (Pyodide Shared Kernel!)
+(function (global) {
+  "use strict";
+
+  const STORAGE_KEY = "telearn_colab_notebook_v1";
+  const HANDOFF_KEY = "telearn_lab_handoff_code";
+  const FONT_STEPS = ["sm", "md", "lg", "xl"];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) =>
+    String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  let pyodide = null;
+  let pyReadyPromise = null;
+  let execCounter = 0;
+  let fontIdx = 1; // md (16px)
+  let notebook = {
+    title: "未命名筆記本.ipynb",
+    cells: [],
+  };
+  const editors = new Map(); // cellId -> CodeMirror instance
+
+  function uid() {
+    return "c_" + Math.random().toString(36).slice(2, 9);
+  }
+
+  function showToast(msg) {
+    const el = $("lab-toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function setKernelStatus(mode, text) {
+    const pill = $("lab-kernel-pill");
+    const txt = $("lab-kernel-text");
+    if (!pill || !txt) return;
+    pill.className = `lab-badge ${mode}`;
+    txt.textContent = text;
+  }
+
+  function saveNotebook() {
+    notebook.title = ($("nb-title")?.value || "未命名筆記本.ipynb").trim() || "未命名筆記本.ipynb";
+    try {
+      const payload = {
+        title: notebook.title,
+        cells: notebook.cells.map((c) => ({
+          id: c.id,
+          type: c.type,
+          source: c.source,
+          stdin: c.stdin || "",
+          showStdin: Boolean(c.showStdin),
+        })),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      if ($("lab-save-hint")) {
+        $("lab-save-hint").textContent = `已儲存 ${new Date().toLocaleTimeString("zh-TW", { hour12: false })}`;
+      }
+    } catch {}
+  }
+
+  function loadInitialNotebook() {
+    // Check if user clicked "Open in Blank Python Notebook" from a course slide!
+    let handoff = null;
+    try {
+      const raw = sessionStorage.getItem(HANDOFF_KEY);
+      if (raw) {
+        handoff = JSON.parse(raw);
+        sessionStorage.removeItem(HANDOFF_KEY);
+      }
+    } catch {}
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.cells) && parsed.cells.length > 0) {
+          notebook.title = parsed.title || "未命名筆記本.ipynb";
+          notebook.cells = parsed.cells.map((c) => ({
+            id: c.id || uid(),
+            type: c.type === "note" ? "note" : "code",
+            source: String(c.source || ""),
+            stdin: String(c.stdin || ""),
+            showStdin: Boolean(c.showStdin),
+            output: null,
+            execCount: null,
+            durationMs: null,
+            editingNote: false,
+          }));
+        }
+      }
+    } catch {}
+
+    if (notebook.cells.length === 0) {
+      // Completely blank notebook — just like opening a fresh Colab!
+      notebook.cells = [
+        {
+          id: uid(),
+          type: "code",
+          source: "",
+          stdin: "",
+          showStdin: false,
+          output: null,
+          execCount: null,
+          durationMs: null,
+        },
+      ];
+    }
+
+    if (handoff && handoff.code) {
+      // Append a new code cell with the handed-off code and focus it
+      const newCell = {
+        id: uid(),
+        type: "code",
+        source: String(handoff.code),
+        stdin: Array.isArray(handoff.inputs) ? handoff.inputs.join("\n") : "",
+        showStdin: Array.isArray(handoff.inputs) && handoff.inputs.length > 0,
+        output: null,
+        execCount: null,
+        durationMs: null,
+      };
+      if (notebook.cells.length === 1 && !notebook.cells[0].source.trim()) {
+        notebook.cells = [newCell];
+      } else {
+        notebook.cells.push(newCell);
+      }
+      if (handoff.title) notebook.title = `${handoff.title}.ipynb`;
+      saveNotebook();
+    }
+
+    if ($("nb-title")) $("nb-title").value = notebook.title;
+  }
+
+  async function ensurePyodide() {
+    if (pyodide) return pyodide;
+    if (pyReadyPromise) return pyReadyPromise;
+    setKernelStatus("busy", "Python 核心載入中…");
+    pyReadyPromise = (async () => {
+      if (typeof global.loadPyodide !== "function") {
+        throw new Error("Pyodide 引擎尚未載入，請確認網路連線後重新整理頁面。");
+      }
+      pyodide = await global.loadPyodide({
+        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.25.1/full/",
+      });
+      await initKernelHelpers();
+      setKernelStatus("ready", "Python 核心就緒（瀏覽器本機運算）");
+      return pyodide;
+    })();
+    return pyReadyPromise;
+  }
+
+  async function initKernelHelpers() {
+    await pyodide.runPythonAsync(`
+import sys, io, ast, json, builtins, traceback
+
+_tl_ns = {}
+
+def _tl_reset_kernel():
+    global _tl_ns
+    _tl_ns = {}
+
+def _tl_exec_cell(code_str, preset_inputs_json):
+    global _tl_ns
+    preset = json.loads(preset_inputs_json)
+    buf = io.StringIO()
+    expr_repr = None
+    err_text = None
+
+    def _cell_input(prompt_text=""):
+        p = str(prompt_text) if prompt_text is not None else ""
+        if preset:
+            val = str(preset.pop(0))
+        else:
+            from js import window
+            ans = window.prompt(p if p else "Python input() 請輸入資料：", "")
+            if ans is None:
+                raise EOFError("你取消了輸入視窗（input 已中止）")
+            val = str(ans)
+        buf.write(p + val + "\\n")
+        return val
+
+    old_stdout = sys.stdout
+    old_stderr = sys.stderr
+    old_input = builtins.input
+    sys.stdout = buf
+    sys.stderr = buf
+    builtins.input = _cell_input
+    try:
+        tree = ast.parse(code_str, mode="exec")
+        # Just like Jupyter / Google Colab: if the last statement is a bare expression, display its value!
+        last_expr = None
+        if tree.body and isinstance(tree.body[-1], ast.Expr):
+            last_expr = ast.Expression(body=tree.body.pop().value)
+        if tree.body:
+            exec(compile(tree, "<notebook>", "exec"), _tl_ns)
+        if last_expr is not None:
+            val = eval(compile(last_expr, "<notebook>", "eval"), _tl_ns)
+            if val is not None:
+                expr_repr = repr(val)
+    except Exception:
+        err_text = traceback.format_exc()
+    finally:
+        sys.stdout = old_stdout
+        sys.stderr = old_stderr
+        builtins.input = old_input
+
+    return json.dumps({
+        "stdout": buf.getvalue(),
+        "expr": expr_repr,
+        "error": err_text,
+    })
+
+def _tl_inspect_vars():
+    rows = []
+    for k, v in _tl_ns.items():
+        if k.startswith("__") or callable(v) or isinstance(v, type(sys)):
+            continue
+        tname = type(v).__name__
+        try:
+            r = repr(v)
+            if len(r) > 120:
+                r = r[:117] + "..."
+        except Exception:
+            r = "<object>"
+        rows.append({"name": k, "type": tname, "value": r})
+    return json.dumps(rows)
+`);
+  }
+
+  function friendlyErrorHint(tb) {
+    if (!tb) return "";
+    if (tb.includes("SyntaxError")) {
+      return "語法小提醒：檢查是不是漏了冒號 (:)、括號沒成對，或不小心打到中文全形引號／括號！";
+    }
+    if (tb.includes("IndentationError")) {
+      return "縮排小提醒：if / elif / else / for / while / def 冒號下一行必須向右縮排 4 個空白喔！";
+    }
+    if (tb.includes("NameError")) {
+      return "名稱小提醒：是不是拼錯變數／函式名（大小寫有分！），或是還沒先執行宣告變數的那一格？";
+    }
+    if (tb.includes("TypeError")) {
+      return "型別小提醒：文字 (str) 和數字 (int/float) 不能直接加減！記得先用 int() 或 str() 轉型。";
+    }
+    if (tb.includes("ValueError")) {
+      return "數值小提醒：int() 或 float() 只能轉換純數字文字，不能把英文字母或空白轉成數字喔！";
+    }
+    if (tb.includes("ZeroDivisionError")) {
+      return "數學小提醒：除以 0 會當機！計算除法前先檢查除數是不是 0。";
+    }
+    return "";
+  }
+
+  async function refreshVariables() {
+    const listEl = $("lab-vars-list");
+    const mini = $("lab-var-count-mini");
+    if (!pyodide || !listEl) return;
+    try {
+      const raw = await pyodide.runPythonAsync("_tl_inspect_vars()");
+      const rows = JSON.parse(raw);
+      if (mini) mini.textContent = `目前變數：${rows.length} 個`;
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="vars-empty">目前記憶體是空的。在左側寫一行 <code>x = 10</code> 並按 <code>Shift + Enter</code> 試試看！</div>`;
+        return;
+      }
+      listEl.innerHTML = rows
+        .map(
+          (r) => `<div class="var-row">
+            <div class="var-row-top">
+              <span class="var-row-name">${esc(r.name)}</span>
+              <span class="var-row-type t-${esc(r.type)}">${esc(r.type)}</span>
+            </div>
+            <div class="var-row-val">${esc(r.value)}</div>
+          </div>`,
+        )
+        .join("");
+    } catch {}
+  }
+
+  async function runCellById(cellId, jumpNext = false) {
+    const idx = notebook.cells.findIndex((c) => c.id === cellId);
+    if (idx < 0) return;
+    const cell = notebook.cells[idx];
+    if (cell.type !== "code") return;
+
+    const ed = editors.get(cellId);
+    if (ed) cell.source = ed.getValue();
+    saveNotebook();
+
+    const cardEl = document.querySelector(`.nb-cell[data-cid="${cellId}"]`);
+    const runBtn = cardEl?.querySelector(".nb-run-btn");
+    const outEl = cardEl?.querySelector(".nb-output");
+    const metaEl = cardEl?.querySelector(".nb-exec-meta");
+
+    if (cardEl) cardEl.classList.add("is-running");
+    if (runBtn) {
+      runBtn.disabled = true;
+      runBtn.textContent = "執行中…";
+    }
+
+    const t0 = performance.now();
+    try {
+      await ensurePyodide();
+      setKernelStatus("busy", "執行程式碼中…");
+      const presetLines = cell.showStdin && cell.stdin.trim()
+        ? cell.stdin.replace(/\r\n/g, "\n").split("\n")
+        : [];
+      pyodide.globals.set("_tl_tmp_code", cell.source);
+      pyodide.globals.set("_tl_tmp_inputs", JSON.stringify(presetLines));
+      const rawRes = await pyodide.runPythonAsync("_tl_exec_cell(_tl_tmp_code, _tl_tmp_inputs)");
+      const res = JSON.parse(rawRes);
+      const ms = Math.max(1, Math.round(performance.now() - t0));
+
+      execCounter += 1;
+      cell.execCount = execCounter;
+      cell.durationMs = ms;
+      cell.output = res;
+
+      renderCellOutput(cell, outEl, metaEl, runBtn);
+      setKernelStatus("ready", "Python 核心就緒（瀏覽器本機運算）");
+      await refreshVariables();
+    } catch (err) {
+      cell.output = { stdout: "", expr: null, error: String(err.message || err) };
+      renderCellOutput(cell, outEl, metaEl, runBtn);
+      setKernelStatus("err", "執行時發生錯誤");
+    } finally {
+      if (cardEl) cardEl.classList.remove("is-running");
+      if (runBtn) {
+        runBtn.disabled = false;
+        runBtn.textContent = cell.execCount ? `▶ [${cell.execCount}]` : "▶ 執行";
+      }
+    }
+
+    if (jumpNext) {
+      const nextCode = notebook.cells.slice(idx + 1).find((c) => c.type === "code");
+      if (nextCode) {
+        const nextEd = editors.get(nextCode.id);
+        if (nextEd) nextEd.focus();
+      } else {
+        addCell("code", idx + 1, "", true);
+      }
+    }
+  }
+
+  function renderCellOutput(cell, outEl, metaEl, runBtn) {
+    if (runBtn && cell.execCount) runBtn.textContent = `▶ [${cell.execCount}]`;
+    if (metaEl && cell.durationMs != null) {
+      metaEl.textContent = `${(cell.durationMs / 1000).toFixed(2)}s`;
+    }
+    if (!outEl) return;
+    const o = cell.output;
+    if (!o) {
+      outEl.hidden = true;
+      outEl.classList.remove("has-error");
+      outEl.innerHTML = "";
+      return;
+    }
+
+    if (o.error) {
+      const hint = friendlyErrorHint(o.error);
+      outEl.hidden = false;
+      outEl.classList.add("has-error");
+      outEl.innerHTML =
+        (o.stdout ? `<div style="margin-bottom:8px;color:#334155;">${esc(o.stdout)}</div>` : "") +
+        (hint ? `<div style="font-family:var(--font-sans);font-weight:800;margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #fda4af;color:#9f1239;">${esc(hint)}</div>` : "") +
+        `<div>${esc(o.error.trim())}</div>`;
+      return;
+    }
+
+    outEl.classList.remove("has-error");
+    const hasStdout = Boolean(o.stdout && o.stdout.length > 0);
+    const hasExpr = o.expr !== null && o.expr !== undefined;
+    if (!hasStdout && !hasExpr) {
+      outEl.hidden = false;
+      outEl.innerHTML = `<span class="nb-out-tag">完成</span><span style="color:#64748b;">執行成功（無文字輸出；若要顯示結果請用 print() 或在最後一行寫出變數名稱）</span>`;
+      return;
+    }
+
+    let html = "";
+    if (hasStdout) html += `<div>${esc(o.stdout.replace(/\n$/, ""))}</div>`;
+    if (hasExpr) {
+      html += `<div class="nb-out-expr"><span class="nb-out-tag">Out[${cell.execCount || ""}]</span>${esc(o.expr)}</div>`;
+    }
+    outEl.hidden = false;
+    outEl.innerHTML = html;
+  }
+
+  function renderSimpleMarkdown(md) {
+    const safe = esc(md || "（點擊此處輸入筆記內容…）");
+    return safe
+      .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+      .replace(/^## (.+)$/gm, "<h2>$1</h2>")
+      .replace(/^# (.+)$/gm, "<h1>$1</h1>")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\n/g, "<br />");
+  }
+
+  function renderNotebook(focusId = null) {
+    const host = $("lab-cells");
+    if (!host) return;
+    editors.clear();
+    host.innerHTML = "";
+
+    notebook.cells.forEach((cell, idx) => {
+      const card = document.createElement("section");
+      card.className = "nb-cell";
+      card.dataset.cid = cell.id;
+
+      if (cell.type === "code") {
+        card.innerHTML = `
+          <div class="nb-cell-bar">
+            <div class="nb-cell-left">
+              <button type="button" class="nb-run-btn" data-act="run" title="執行此格 (Shift + Enter)">${cell.execCount ? `▶ [${cell.execCount}]` : "▶ 執行"}</button>
+              <span class="nb-exec-meta">${cell.durationMs != null ? `${(cell.durationMs / 1000).toFixed(2)}s` : `儲存格 #${idx + 1}`}</span>
+            </div>
+            <div class="nb-cell-actions">
+              <button type="button" class="nb-mini-btn" data-act="toggle-stdin" title="預先填寫多行 input() 測資">${cell.showStdin ? "隱藏測資框" : "+ 預設 input() 測資"}</button>
+              <button type="button" class="nb-mini-btn" data-act="add-below">+ 下方加格</button>
+              <button type="button" class="nb-mini-btn" data-act="up" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="nb-mini-btn" data-act="down" ${idx === notebook.cells.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" class="nb-mini-btn" data-act="clear-out">清輸出</button>
+              <button type="button" class="nb-mini-btn danger" data-act="del">刪除</button>
+            </div>
+          </div>
+          <div class="nb-stdin-wrap" ${cell.showStdin ? "" : "hidden"}>
+            <label>預設 input() 輸入資料（每行對應一次 input()；留空則改跳出即時輸入視窗）：</label>
+            <textarea class="nb-stdin-ta" placeholder="例如：\n珍珠奶茶\n3">${esc(cell.stdin || "")}</textarea>
+          </div>
+          <div class="nb-code-wrap"><textarea class="nb-cm-src"></textarea></div>
+          <div class="nb-output" hidden></div>`;
+
+        host.appendChild(card);
+
+        const ta = card.querySelector(".nb-cm-src");
+        ta.value = cell.source;
+
+        let cm = null;
+        if (typeof global.CodeMirror === "function") {
+          cm = global.CodeMirror.fromTextArea(ta, {
+            mode: "python",
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            indentWithTabs: false,
+            matchBrackets: true,
+            autoCloseBrackets: true,
+            viewportMargin: Infinity,
+            extraKeys: {
+              "Shift-Enter": () => { runCellById(cell.id, true); },
+              "Ctrl-Enter": () => { runCellById(cell.id, false); },
+              "Cmd-Enter": () => { runCellById(cell.id, false); },
+              Tab: (inst) => {
+                if (inst.somethingSelected()) inst.indentSelection("add");
+                else inst.replaceSelection("    ", "end");
+              },
+            },
+          });
+          cm.on("change", () => {
+            cell.source = cm.getValue();
+            saveNotebook();
+          });
+          cm.on("focus", () => {
+            document.querySelectorAll(".nb-cell.is-focused").forEach((n) => n.classList.remove("is-focused"));
+            card.classList.add("is-focused");
+          });
+          editors.set(cell.id, cm);
+        }
+
+        const stdinTa = card.querySelector(".nb-stdin-ta");
+        stdinTa.addEventListener("input", () => {
+          cell.stdin = stdinTa.value;
+          saveNotebook();
+        });
+
+        card.querySelector('[data-act="run"]').addEventListener("click", () => runCellById(cell.id, false));
+        card.querySelector('[data-act="toggle-stdin"]').addEventListener("click", (e) => {
+          cell.showStdin = !cell.showStdin;
+          card.querySelector(".nb-stdin-wrap").hidden = !cell.showStdin;
+          e.currentTarget.textContent = cell.showStdin ? "隱藏測資框" : "+ 預設 input() 測資";
+          saveNotebook();
+        });
+        card.querySelector('[data-act="add-below"]').addEventListener("click", () => addCell("code", idx + 1, "", true));
+        card.querySelector('[data-act="up"]').addEventListener("click", () => moveCell(idx, -1));
+        card.querySelector('[data-act="down"]').addEventListener("click", () => moveCell(idx, 1));
+        card.querySelector('[data-act="clear-out"]').addEventListener("click", () => {
+          cell.output = null;
+          renderCellOutput(cell, card.querySelector(".nb-output"), card.querySelector(".nb-exec-meta"), card.querySelector(".nb-run-btn"));
+        });
+        card.querySelector('[data-act="del"]').addEventListener("click", () => deleteCell(idx));
+
+        if (cell.output) {
+          renderCellOutput(cell, card.querySelector(".nb-output"), card.querySelector(".nb-exec-meta"), card.querySelector(".nb-run-btn"));
+        }
+        if (focusId === cell.id && cm) {
+          setTimeout(() => cm.focus(), 40);
+        }
+      } else {
+        // Markdown / Teaching Note Cell
+        card.innerHTML = `
+          <div class="nb-cell-bar">
+            <div class="nb-cell-left">
+              <strong style="font-size:13px;color:var(--violet);">文字筆記格</strong>
+            </div>
+            <div class="nb-cell-actions">
+              <button type="button" class="nb-mini-btn" data-act="toggle-edit">${cell.editingNote ? "完成預覽" : "編輯筆記"}</button>
+              <button type="button" class="nb-mini-btn" data-act="up" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="nb-mini-btn" data-act="down" ${idx === notebook.cells.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" class="nb-mini-btn danger" data-act="del">刪除</button>
+            </div>
+          </div>
+          ${
+            cell.editingNote
+              ? `<textarea class="nb-note-edit" placeholder="支援簡單標題 (#)、粗體 (**文字**) 與行內程式碼 (\`print()\`)…">${esc(cell.source)}</textarea>`
+              : `<div class="nb-note-view" title="點擊即可編輯筆記">${renderSimpleMarkdown(cell.source)}</div>`
+          }`;
+        host.appendChild(card);
+
+        if (cell.editingNote) {
+          const nta = card.querySelector(".nb-note-edit");
+          nta.addEventListener("input", () => {
+            cell.source = nta.value;
+            saveNotebook();
+          });
+          if (focusId === cell.id) setTimeout(() => nta.focus(), 30);
+        } else {
+          card.querySelector(".nb-note-view").addEventListener("click", () => {
+            cell.editingNote = true;
+            renderNotebook(cell.id);
+          });
+        }
+        card.querySelector('[data-act="toggle-edit"]').addEventListener("click", () => {
+          cell.editingNote = !cell.editingNote;
+          renderNotebook(cell.editingNote ? cell.id : null);
+        });
+        card.querySelector('[data-act="up"]').addEventListener("click", () => moveCell(idx, -1));
+        card.querySelector('[data-act="down"]').addEventListener("click", () => moveCell(idx, 1));
+        card.querySelector('[data-act="del"]').addEventListener("click", () => deleteCell(idx));
+      }
+    });
+  }
+
+  function addCell(type, atIndex, source = "", focus = true) {
+    const newCell = {
+      id: uid(),
+      type,
+      source,
+      stdin: "",
+      showStdin: false,
+      output: null,
+      execCount: null,
+      durationMs: null,
+      editingNote: type === "note",
+    };
+    notebook.cells.splice(atIndex, 0, newCell);
+    saveNotebook();
+    renderNotebook(focus ? newCell.id : null);
+  }
+
+  function moveCell(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= notebook.cells.length) return;
+    const [item] = notebook.cells.splice(idx, 1);
+    notebook.cells.splice(target, 0, item);
+    saveNotebook();
+    renderNotebook();
+  }
+
+  function deleteCell(idx) {
+    if (notebook.cells.length <= 1) {
+      notebook.cells[0].source = "";
+      notebook.cells[0].output = null;
+      notebook.cells[0].execCount = null;
+      saveNotebook();
+      renderNotebook(notebook.cells[0].id);
+      return;
+    }
+    notebook.cells.splice(idx, 1);
+    saveNotebook();
+    renderNotebook();
+  }
+
+  async function runAllCells() {
+    for (const c of notebook.cells) {
+      if (c.type === "code") {
+        await runCellById(c.id, false);
+        if (c.output && c.output.error) {
+          showToast("偵測到錯誤，已停止後續儲存格執行。");
+          break;
+        }
+      }
+    }
+  }
+
+  async function restartKernel() {
+    if (!pyodide) {
+      showToast("Python 核心尚未啟動，目前沒有變數。");
+      return;
+    }
+    await pyodide.runPythonAsync("_tl_reset_kernel()");
+    execCounter = 0;
+    notebook.cells.forEach((c) => {
+      c.execCount = null;
+      c.durationMs = null;
+    });
+    renderNotebook();
+    await refreshVariables();
+    showToast("已重啟 Python 核心並清空所有記憶體變數！");
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportPy() {
+    const base = notebook.title.replace(/\.ipynb$|\.py$/i, "") || "notebook";
+    const body = notebook.cells
+      .map((c, i) =>
+        c.type === "code"
+          ? `# %% [Cell ${i + 1}]\n${c.source}`
+          : `# %% [Note ${i + 1}]\n` + c.source.split("\n").map((l) => `# ${l}`).join("\n"),
+      )
+      .join("\n\n");
+    downloadFile(`${base}.py`, body + "\n", "text/x-python;charset=utf-8");
+    showToast(`已下載 ${base}.py`);
+  }
+
+  function exportIpynb() {
+    const base = notebook.title.replace(/\.ipynb$|\.py$/i, "") || "notebook";
+    const ipynb = {
+      nbformat: 4,
+      nbformat_minor: 5,
+      metadata: {
+        kernelspec: { display_name: "Python 3", language: "python", name: "python3" },
+        language_info: { name: "python" },
+      },
+      cells: notebook.cells.map((c) => ({
+        cell_type: c.type === "note" ? "markdown" : "code",
+        metadata: {},
+        source: c.source ? c.source.split("\n").map((l, i, arr) => (i < arr.length - 1 ? l + "\n" : l)) : [],
+        ...(c.type === "code" ? { execution_count: c.execCount || null, outputs: [] } : {}),
+      })),
+    };
+    downloadFile(`${base}.ipynb`, JSON.stringify(ipynb, null, 2), "application/json;charset=utf-8");
+    showToast(`已下載 ${base}.ipynb（相容 Google Colab / Jupyter）`);
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      if (file.name.endsWith(".ipynb")) {
+        try {
+          const nb = JSON.parse(text);
+          if (Array.isArray(nb.cells) && nb.cells.length) {
+            notebook.title = file.name;
+            notebook.cells = nb.cells.map((c) => ({
+              id: uid(),
+              type: c.cell_type === "markdown" ? "note" : "code",
+              source: Array.isArray(c.source) ? c.source.join("") : String(c.source || ""),
+              stdin: "",
+              showStdin: false,
+              output: null,
+              execCount: null,
+              durationMs: null,
+              editingNote: false,
+            }));
+            $("nb-title").value = notebook.title;
+            saveNotebook();
+            renderNotebook();
+            showToast(`已匯入 ${file.name}（共 ${notebook.cells.length} 格）`);
+            return;
+          }
+        } catch {
+          showToast("無法解析 .ipynb 檔案，請確認格式正確。");
+          return;
+        }
+      }
+      // Plain .py / .txt import
+      notebook.title = file.name;
+      notebook.cells = [
+        {
+          id: uid(),
+          type: "code",
+          source: text,
+          stdin: "",
+          showStdin: false,
+          output: null,
+          execCount: null,
+          durationMs: null,
+        },
+      ];
+      $("nb-title").value = notebook.title;
+      saveNotebook();
+      renderNotebook();
+      showToast(`已匯入 ${file.name}`);
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function applyFont() {
+    document.body.setAttribute("data-font", FONT_STEPS[fontIdx]);
+    editors.forEach((cm) => cm.refresh());
+  }
+
+  function boot() {
+    loadInitialNotebook();
+    renderNotebook(notebook.cells[0]?.id);
+
+    $("nb-title").addEventListener("input", saveNotebook);
+    $("btn-add-code").addEventListener("click", () => addCell("code", notebook.cells.length, "", true));
+    $("btn-bottom-add-code").addEventListener("click", () => addCell("code", notebook.cells.length, "", true));
+    $("btn-add-note").addEventListener("click", () => addCell("note", notebook.cells.length, "## 課堂筆記\n", true));
+    $("btn-bottom-add-note").addEventListener("click", () => addCell("note", notebook.cells.length, "## 課堂筆記\n", true));
+    $("btn-run-all").addEventListener("click", runAllCells);
+    $("btn-clear-outputs").addEventListener("click", () => {
+      notebook.cells.forEach((c) => { c.output = null; });
+      renderNotebook();
+      showToast("已清除所有輸出結果");
+    });
+    $("btn-restart-kernel").addEventListener("click", restartKernel);
+    $("btn-new-blank").addEventListener("click", async () => {
+      if (notebook.cells.some((c) => c.source.trim()) && !global.confirm("確定要清空目前所有儲存格，開啟全新的空白筆記本嗎？")) {
+        return;
+      }
+      notebook.title = "未命名筆記本.ipynb";
+      $("nb-title").value = notebook.title;
+      notebook.cells = [
+        { id: uid(), type: "code", source: "", stdin: "", showStdin: false, output: null, execCount: null, durationMs: null },
+      ];
+      saveNotebook();
+      if (pyodide) await pyodide.runPythonAsync("_tl_reset_kernel()");
+      execCounter = 0;
+      renderNotebook(notebook.cells[0].id);
+      await refreshVariables();
+      showToast("已開啟全新空白筆記本！");
+    });
+
+    $("btn-download-py").addEventListener("click", exportPy);
+    $("btn-download-ipynb").addEventListener("click", exportIpynb);
+    $("input-import-file").addEventListener("change", (e) => {
+      handleImportFile(e.target.files?.[0]);
+      e.target.value = "";
+    });
+
+    $("lab-font-dec").addEventListener("click", () => {
+      fontIdx = Math.max(0, fontIdx - 1);
+      applyFont();
+    });
+    $("lab-font-inc").addEventListener("click", () => {
+      fontIdx = Math.min(FONT_STEPS.length - 1, fontIdx + 1);
+      applyFont();
+    });
+    $("lab-toggle-panel").addEventListener("click", () => {
+      $("lab-workspace").classList.toggle("drawer-hidden");
+      setTimeout(() => editors.forEach((cm) => cm.refresh()), 60);
+    });
+    $("btn-refresh-vars").addEventListener("click", refreshVariables);
+
+    document.querySelectorAll(".drawer-tab").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.dtab;
+        document.querySelectorAll(".drawer-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        $("drawer-pane-vars").hidden = key !== "vars";
+        $("drawer-pane-cheat").hidden = key !== "cheat";
+      }),
+    );
+
+    // Preload Pyodide in background so first run is instant!
+    ensurePyodide().catch((err) => {
+      setKernelStatus("err", "Pyodide 載入失敗，請重整");
+      console.error(err);
+    });
+  }
+
+  global.addEventListener("DOMContentLoaded", boot);
+})(window);
