@@ -1862,14 +1862,78 @@ body[data-page="course"] .deck-sidebar .nav-group-title {
 .mc-challenge-box strong {
   color: #c2410c;
 }
-#iob-stage .CodeMirror {
-  height: 155px;
-  min-height: 140px;
+#iob-stage .CodeMirror,
+#dbc-stage .CodeMirror,
+#lpl-stage .CodeMirror,
+#ctl-stage .CodeMirror,
+#fsl-stage .CodeMirror {
+  height: 158px;
+  min-height: 142px;
 }
-#iob-stage .console-box {
+#iob-stage .console-box,
+#dbc-stage .console-box,
+#lpl-stage .console-box,
+#ctl-stage .console-box,
+#fsl-stage .console-box {
   min-height: 64px;
-  max-height: 120px;
+  max-height: 126px;
   overflow-y: auto;
+}
+.indent-xray {
+  background: #1b182d;
+  color: #f1f5f9;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-family: var(--font-mono);
+  font-size: calc(14.6px * var(--fs-scale));
+  line-height: 1.8;
+  border: 1.5px solid rgba(167, 139, 250, 0.35);
+}
+.indent-xray .ix-line {
+  display: flex;
+  align-items: center;
+  white-space: pre;
+}
+.indent-xray .ix-tab {
+  display: inline-block;
+  width: 34px;
+  border-left: 2px dashed rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.11);
+  margin-right: 4px;
+  text-align: center;
+  font-size: 11px;
+  color: #7dd3fc;
+  border-radius: 3px;
+}
+.indent-xray .ix-tab.t2 {
+  border-left-color: rgba(251, 191, 36, 0.7);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde68a;
+}
+.indent-xray .ix-err {
+  background: rgba(244, 63, 94, 0.28);
+  border-radius: 4px;
+  padding: 0 6px;
+  color: #fecdd3;
+}
+.scope-room-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.scope-room {
+  border-radius: 13px;
+  padding: 12px 14px;
+  border: 1.8px solid var(--line-strong);
+  background: #ffffff;
+}
+.scope-room.global-room {
+  border-color: var(--sky);
+  background: #f0f9ff;
+}
+.scope-room.local-room {
+  border-color: var(--violet);
+  background: #f5f3ff;
 }
 
 @media (max-width: 900px) {

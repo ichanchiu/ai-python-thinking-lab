@@ -743,25 +743,50 @@ async function handleSession(context) {
     });
   }
 
-  // PUT /api/session — save synced student learning progress
+  // PUT /api/session — save synced student learning progress (supports full state OR non-destructive patch)
   assertSameOrigin(context.request);
   const user = await requireAuthenticatedUser(context.request, db, { requireApproved: true });
   const body = await readJsonBody(context.request, MAX_STATE_BYTES);
 
-  if (!body.state || typeof body.state !== "object" || Array.isArray(body.state)) {
+  const hasPatch = body.patch && typeof body.patch === "object" && !Array.isArray(body.patch);
+  const hasState = body.state && typeof body.state === "object" && !Array.isArray(body.state);
+  if (!hasPatch && !hasState) {
     throw new ApiError(400, "invalid_state", "同步狀態格式不正確。");
-  }
-
-  const stateJson = JSON.stringify(body.state);
-  if (new TextEncoder().encode(stateJson).length > MAX_STATE_BYTES) {
-    throw new ApiError(413, "state_too_large", "學習進度資料超過 512 KiB 上限。");
   }
 
   const now = nowSec();
   const existing = await db
-    .prepare("SELECT revision FROM lp_course_state WHERE user_id = ?1")
+    .prepare("SELECT state_json, revision FROM lp_course_state WHERE user_id = ?1")
     .bind(user.user_id)
     .first();
+
+  let prevState = {};
+  if (existing && existing.state_json) {
+    try {
+      const parsed = JSON.parse(existing.state_json);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) prevState = parsed;
+    } catch {}
+  }
+
+  let nextState;
+  if (hasPatch) {
+    nextState = { ...prevState, ...body.patch };
+  } else {
+    nextState = { ...body.state };
+    // Never let a stale /course tab overwrite a newer /lab colabNotebook!
+    if (prevState.colabNotebook) {
+      const prevT = Date.parse(prevState.colabNotebook.updatedAt || "") || 0;
+      const inT = Date.parse(nextState.colabNotebook?.updatedAt || "") || 0;
+      if (!nextState.colabNotebook || prevT > inT) {
+        nextState.colabNotebook = prevState.colabNotebook;
+      }
+    }
+  }
+
+  const stateJson = JSON.stringify(nextState);
+  if (new TextEncoder().encode(stateJson).length > MAX_STATE_BYTES) {
+    throw new ApiError(413, "state_too_large", "學習進度資料超過 512 KiB 上限。");
+  }
 
   let nextRevision = 1;
   if (existing) {

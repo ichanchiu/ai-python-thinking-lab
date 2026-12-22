@@ -1230,6 +1230,183 @@ def freefall_speed(t):
         { label: "自由落體 5 秒速度 → 49.0 m/s", expr: "freefall_speed(5)", expected: "49.0" },
         { label: "負秒數防呆 → None", expr: "freefall_speed(-1)", expected: "None" }
       ]
+    },
+
+    /* L4 Thinking Challenge 1 — Longest Streak Counter */
+    d24c: {
+      slide: 24, ch: 4, label: "思考挑戰｜連續達標最長天數（Longest Streak）",
+      title: "追蹤每日運動紀錄：計算「連續達標 >= goal」的最長連勝天數！",
+      desc: "完成 <code>longest_streak(mins_list, goal)</code>：走訪每日運動分鐘數清單，只要當天 <code>&gt;= goal</code> 就讓目前連勝 <code>cur += 1</code> 並更新歷史最高 <code>best</code>；否則把 <code>cur</code> 歸零！回傳 <code>best</code>。",
+      hint: "迴圈外先設 cur = 0, best = 0；迴圈內若 m >= goal: cur += 1; if cur > best: best = cur；else: cur = 0。",
+      starter: `def longest_streak(mins_list, goal):
+    cur = 0
+    best = 0
+    # TODO：用 for 迴圈走訪 mins_list，維護目前連勝 cur 與最高紀錄 best！
+    return best`,
+      solution: `def longest_streak(mins_list, goal):
+    cur = 0
+    best = 0
+    for m in mins_list:
+        if m >= goal:
+            cur += 1
+            if cur > best:
+                best = cur
+        else:
+            cur = 0
+    return best`,
+      tests: [
+        { label: "[30, 45, 20, 35, 40, 50, 10] (goal=30) → 3 天", expr: "longest_streak([30, 45, 20, 35, 40, 50, 10], 30)", expected: "3" },
+        { label: "全部達標 [40, 30, 60, 30] → 4 天", expr: "longest_streak([40, 30, 60, 30], 30)", expected: "4" },
+        { label: "完全沒達標 [10, 20, 29] → 0 天", expr: "longest_streak([10, 20, 29], 30)", expected: "0" },
+        { label: "最後一天才創最高 [30, 0, 30, 30] → 2 天", expr: "longest_streak([30, 0, 30, 30], 30)", expected: "2" },
+        { label: "空清單防呆 [] → 0", expr: "longest_streak([], 30)", expected: "0" }
+      ]
+    },
+
+    /* L4 AI Code Review Challenge — Fix AI's Buggy Prime Checker */
+    d24d: {
+      slide: 24, ch: 4, label: "AI 程式碼審查｜修復 AI 寫錯的質數判斷器",
+      title: "抓出 AI 迴圈裡藏的 2 個致命漏洞（為什麼 9 跟 1 都被誤判成質數？）",
+      desc: "下面 AI 寫的 <code>is_prime(n)</code> 犯了 2 個經典錯：① 沒攔截 <code>n &lt;= 1</code>；② 在迴圈裡放了 <code>else: return True</code>，導致只測完 2 沒整除就直接宣布 9 是質數！請修好讓 6 組測資全過！",
+      hint: "先寫 if n <= 1: return False；迴圈內只有發現 n % i == 0 才 return False，必須「等整個迴圈跑完都沒被整除」才能在迴圈外 return True！",
+      starter: `# AI 寫壞的版本（藏了 2 個迴圈邏輯 Bug！請逐行審查並修復）：
+def is_prime(n):
+    for i in range(2, n):
+        if n % i == 0:
+            return False
+        else:
+            return True
+    return True`,
+      solution: `def is_prime(n):
+    if n <= 1:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True`,
+      tests: [
+        { label: "邊界防呆：n = 1 不是質數 → False", expr: "is_prime(1)", expected: "False" },
+        { label: "邊界防呆：n = 0 與負數 → False", expr: "is_prime(0) or is_prime(-7)", expected: "False" },
+        { label: "最小質數：n = 2 → True", expr: "is_prime(2)", expected: "True" },
+        { label: "抓出 AI 漏洞：9 = 3x3 不是質數 → False", expr: "is_prime(9)", expected: "False" },
+        { label: "合數檢查：25 不是質數 → False", expr: "is_prime(25)", expected: "False" },
+        { label: "較大質數：97 是質數 → True", expr: "is_prime(97)", expected: "True" }
+      ]
+    },
+
+    /* L5 Thinking Challenge 1 — Merge Two Shopping Carts Safely */
+    d36d: {
+      slide: 36, ch: 5, label: "思考挑戰｜雙購物車字典合併與異常過濾",
+      title: "合併兩份購物車字典：同商品數量相加，並過濾數量 <= 0 的異常項目！",
+      desc: "完成 <code>merge_carts(cart_a, cart_b)</code>：回傳一個新字典，將兩車同一品項的數量相加（不破壞原本的 <code>cart_a</code> 與 <code>cart_b</code>），且最後只保留數量 <code>&gt; 0</code> 的商品！",
+      hint: "先建 merged = {}，分別走訪 cart_a.items() 與 cart_b.items()，用 merged[k] = merged.get(k, 0) + v 累加，最後回傳 {k: v for k, v in merged.items() if v > 0}！",
+      starter: `def merge_carts(cart_a, cart_b):
+    merged = {}
+    # TODO：累加 cart_a 與 cart_b 的商品數量，並過濾掉 <= 0 的異常品項！
+    return merged`,
+      solution: `def merge_carts(cart_a, cart_b):
+    merged = {}
+    for cart in (cart_a, cart_b):
+        for k, v in cart.items():
+            merged[k] = merged.get(k, 0) + v
+    return {k: v for k, v in merged.items() if v > 0}`,
+      tests: [
+        { label: "重複品項正確相加", expr: 'merge_carts({"紅茶": 2, "奶茶": 1}, {"奶茶": 3, "綠茶": 2})', expected: '{"紅茶": 2, "奶茶": 4, "綠茶": 2}' },
+        { label: "過濾退貨抵銷變 0 的項目", expr: 'merge_carts({"蛋糕": 2, "餅乾": 1}, {"蛋糕": -2})', expected: '{"餅乾": 1}' },
+        { label: "全為負數異常項目 → {}", expr: 'merge_carts({"A": -1}, {"B": 0})', expected: "{}" },
+        { label: "單邊空車正常合併", expr: 'merge_carts({}, {"咖啡": 2})', expected: '{"咖啡": 2}' },
+        { label: "不破壞原本輸入字典", expr: '(lambda a, b: (merge_carts(a, b), a == {"茶": 1})[1])({"茶": 1}, {"茶": 2})', expected: "True" }
+      ]
+    },
+
+    /* L5 AI Code Review Challenge — Fix AI's Mutate-While-Iterating Bug */
+    d36e: {
+      slide: 36, ch: 5, label: "AI 程式碼審查｜修復 AI「邊走訪邊 remove」跳格漏刪 Bug",
+      title: "抓出 Python 清單最陰險的 Bug：為什麼連續兩個不及格會漏刪第二個？",
+      desc: "下面 AI 寫的 <code>keep_passing(scores)</code> 在 <code>for s in scores:</code> 裡直接 <code>scores.remove(s)</code>，導致清單索引往前擠、<strong>跳過下一個元素漏刪</strong>，還會破壞原清單！請改用新清單安全過濾，只保留 <code>&gt;= 60</code> 的分數。",
+      hint: "絕不在走訪清單時直接 remove()！改建空清單 result = []，符合 s >= 60 就 result.append(s) 並 return result！",
+      starter: `# AI 寫壞的版本（輸入 [50, 40, 80] 會漏刪 40！請修復且不可破壞原清單）：
+def keep_passing(scores):
+    for s in scores:
+        if s < 60:
+            scores.remove(s)
+    return scores`,
+      solution: `def keep_passing(scores):
+    result = []
+    for s in scores:
+        if s >= 60:
+            result.append(s)
+    return result`,
+      tests: [
+        { label: "抓出 AI 漏洞：連續不及格 [50, 40, 80, 30, 20, 90] → [80, 90]", expr: "keep_passing([50, 40, 80, 30, 20, 90])", expected: "[80, 90]" },
+        { label: "邊界剛好 60 分應保留：[59, 60, 61] → [60, 61]", expr: "keep_passing([59, 60, 61])", expected: "[60, 61]" },
+        { label: "全員不及格 [10, 20, 30] → []", expr: "keep_passing([10, 20, 30])", expected: "[]" },
+        { label: "空清單防呆 [] → []", expr: "keep_passing([])", expected: "[]" },
+        { label: "不可破壞原本輸入清單", expr: "(lambda arr: (keep_passing(arr), arr == [50, 40, 80])[1])([50, 40, 80])", expected: "True" }
+      ]
+    },
+
+    /* L6 Thinking Challenge 1 — Password Strength Auditor Function */
+    d41b: {
+      slide: 41, ch: 6, label: "思考挑戰｜強密碼 5 項體檢評分函式",
+      title: "寫出專業模組函式：檢查密碼 5 大安全條件並回傳等級與缺失項目！",
+      desc: "完成 <code>check_password(pwd)</code>，檢查 5 項規則：① 長度 <code>&gt;= 8</code>（缺寫 <code>\"太短\"</code>）；② 含大寫（缺寫 <code>\"缺大寫\"</code>）；③ 含小寫（缺寫 <code>\"缺小寫\"</code>）；④ 含數字（缺寫 <code>\"缺數字\"</code>）；⑤ 不含空白（有空白寫 <code>\"含空白\"</code>）。依達標數 <code>score</code>（0~5）分級：5 分 <code>\"強\"</code>、3~4 分 <code>\"中\"</code>、0~2 分 <code>\"弱\"</code>，回傳 <code>{\"score\": score, \"level\": level, \"missing\": missing}</code>。",
+      hint: "可用 any(c.isupper() for c in pwd) 檢查大小寫與數字；用 \" \" in pwd 檢查是否含空白；score = 5 - len(missing)。",
+      starter: `def check_password(pwd):
+    missing = []
+    # TODO：依序檢查 5 項規則，沒過就把對應提示放進 missing，最後算出 score 與 level！
+    return {"score": 0, "level": "弱", "missing": missing}`,
+      solution: `def check_password(pwd):
+    missing = []
+    if len(pwd) < 8:
+        missing.append("太短")
+    if not any(c.isupper() for c in pwd):
+        missing.append("缺大寫")
+    if not any(c.islower() for c in pwd):
+        missing.append("缺小寫")
+    if not any(c.isdigit() for c in pwd):
+        missing.append("缺數字")
+    if " " in pwd:
+        missing.append("含空白")
+    score = 5 - len(missing)
+    level = "強" if score == 5 else ("中" if score >= 3 else "弱")
+    return {"score": score, "level": level, "missing": missing}`,
+      tests: [
+        { label: '"Telearn2026" → 5 分強密碼無缺項', expr: 'check_password("Telearn2026")', expected: '{"score": 5, "level": "強", "missing": []}' },
+        { label: '"abc123" → 太短＋缺大寫（3 分中）', expr: 'check_password("abc123")', expected: '{"score": 3, "level": "中", "missing": ["太短", "缺大寫"]}' },
+        { label: '"12345" → 2 分弱密碼', expr: 'check_password("12345")["level"] == "弱" and check_password("12345")["score"] == 2', expected: "True" },
+        { label: '含空白 "Abcd 1234" → 抓出 "含空白"（4 分中）', expr: 'check_password("Abcd 1234")', expected: '{"score": 4, "level": "中", "missing": ["含空白"]}' },
+        { label: '空字串 "" → 1 分弱（未含空白得 1 分，其餘 4 項皆缺）', expr: 'check_password("")["score"] == 1 and check_password("")["level"] == "弱"', expected: "True" }
+      ]
+    },
+
+    /* L6 AI Code Review Challenge — Fix AI's Checkout & Shipping Logic */
+    d41c: {
+      slide: 41, ch: 6, label: "AI 程式碼審查｜修復 AI 寫錯的電商結帳與免運函式",
+      title: "逐行審查 AI 電商收銀模組：找出 3 個悄悄讓公司賠錢或客訴的漏洞！",
+      desc: "規格：① <code>items</code> 空清單或含 <code>&lt; 0</code> 價格回傳 <code>-1</code>；② VIP 享商品總價 9 折（取整數 <code>round</code>）；③ **折後金額**滿 <code>&gt;= 1000</code> 免運，否則加收運費 <code>60</code> 元！下面 AI 的草稿錯了 3 處（沒擋負數、用折前算免運、把 <code>&gt;=</code> 寫成 <code>&gt;</code>），請徹底修好！",
+      hint: "先檢查 if not items or any(p < 0 for p in items): return -1；算 subtotal = round(sum(items) * 0.9) if is_vip else sum(items)；再看 subtotal >= 1000 決定 shipping = 0 或 60。",
+      starter: `# AI 寫壞的電商結帳模組（藏了 3 個規格漏洞！請審查並修補）：
+def calc_checkout(items, is_vip=False):
+    raw = sum(items)
+    shipping = 0 if raw > 1000 else 60
+    subtotal = round(raw * 0.9) if is_vip else raw
+    return subtotal + shipping`,
+      solution: `def calc_checkout(items, is_vip=False):
+    if not items or any(p < 0 for p in items):
+        return -1
+    raw = sum(items)
+    subtotal = round(raw * 0.9) if is_vip else raw
+    shipping = 0 if subtotal >= 1000 else 60
+    return subtotal + shipping`,
+      tests: [
+        { label: "漏洞 1：空清單防呆 [] → -1", expr: "calc_checkout([])", expected: "-1" },
+        { label: "漏洞 1：含負數價格 [500, -100] → -1", expr: "calc_checkout([500, -100])", expected: "-1" },
+        { label: "漏洞 2：壓線剛好 1000 元應免運 → 1000", expr: "calc_checkout([600, 400], False)", expected: "1000" },
+        { label: "漏洞 3：1050 元 VIP 打 9 折變 945（未滿千要運費 60）→ 1005", expr: "calc_checkout([1050], True)", expected: "1005" },
+        { label: "VIP 折後仍滿千：[1200] → 1080（免運）", expr: "calc_checkout([1200], True)", expected: "1080" },
+        { label: "一般客未滿千：[300, 200] → 560", expr: "calc_checkout([300, 200], False)", expected: "560" }
+      ]
     }
   };
 

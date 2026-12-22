@@ -17,13 +17,85 @@
 
   let pyodide = null;
   let pyReadyPromise = null;
+  let mplLoaded = false;
+  let cloudReady = false;
+  let cloudSyncTimer = null;
   let execCounter = 0;
   let fontIdx = 1; // md (16px)
   let notebook = {
     title: "未命名筆記本.ipynb",
+    updatedAt: null,
     cells: [],
   };
   const editors = new Map(); // cellId -> CodeMirror instance
+
+  const TEMPLATES = {
+    blank: {
+      title: "未命名筆記本.ipynb",
+      cells: [{ type: "code", source: "" }],
+    },
+    compound_chart: {
+      title: "複利雪球折線圖.ipynb",
+      cells: [
+        {
+          type: "note",
+          source: "## 20 年複利雪球視覺實驗\n比較「每年存 24,000 元純存錢」vs「年化 7% 複利滾存」，按 `Shift + Enter` 立刻畫出折線圖！",
+        },
+        {
+          type: "code",
+          source: `years = list(range(1, 21))\nannual_save = 24000\n\nmoney = 0\ncompound = []\nfor y in years:\n    money = (money + annual_save) * 1.07\n    compound.append(round(money))\n\nprint(f"第 20 年總本金：{annual_save * 20:,} 元")\nprint(f"第 20 年複利累積：{compound[-1]:,} 元")\nplot_line(years, compound, title="每年存 24,000 元 × 7% 複利 20 年成長曲線", xlabel="第幾年", ylabel="累積金額 (元)")`,
+        },
+      ],
+    },
+    budget_chart: {
+      title: "本週記帳長條圖.ipynb",
+      cells: [
+        {
+          type: "note",
+          source: "## 生活理財：用字典整理花費並一秒畫出長條圖\n直接把 `dict` 傳進 `plot_bar(spend)` 就能自動繪製長條圖！",
+        },
+        {
+          type: "code",
+          source: `spend = {"餐費": 680, "飲料": 260, "交通": 180, "文具": 120, "娛樂": 350}\ntotal = sum(spend.values())\ntop = max(spend, key=spend.get)\n\nprint(f"本週總支出：{total} 元｜最大開銷：{top}（{spend[top]} 元）")\nplot_bar(spend, title="本週各項花費統計（元）", ylabel="金額 (元)")`,
+        },
+      ],
+    },
+    scatter_chart: {
+      title: "數據散佈圖實驗.ipynb",
+      cells: [
+        {
+          type: "code",
+          source: `# 觀察「讀書小時數」與「測驗分數」之間的關係\nhours = [1, 2, 2.5, 3, 4, 5, 5.5, 6, 7, 8]\nscores = [54, 62, 66, 71, 76, 82, 85, 88, 93, 96]\n\nplot_scatter(hours, scores, title="考前讀書時數 vs 測驗分數散佈圖", xlabel="讀書時數 (小時)", ylabel="測驗分數")`,
+        },
+      ],
+    },
+    tdd_assert: {
+      title: "先寫assert驗收測資.ipynb",
+      cells: [
+        {
+          type: "note",
+          source: "## AI 時代工程師工作法：先寫規格與 `assert` 測資，再寫程式（或驗收 AI 程式碼）",
+        },
+        {
+          type: "code",
+          source: `# 步驟 1：先寫出函式骨架（尚未實作或貼入 AI 寫的草稿）\ndef parking_fee(mins):\n    if mins < 0:\n        return -1\n    if mins <= 30:\n        return 0\n    hours = (mins + 59) // 60\n    return min(240, hours * 40)\n\n# 步驟 2：寫下 5 組邊界與魔鬼測資（全部通過才算過關！）\nassert parking_fee(-5) == -1\nassert parking_fee(30) == 0\nassert parking_fee(31) == 40\nassert parking_fee(61) == 80\nassert parking_fee(500) == 240\nprint("5 組 assert 驗收測資全數綠燈通過！")`,
+        },
+      ],
+    },
+    three_modules: {
+      title: "三模組迷你專題骨架.ipynb",
+      cells: [
+        {
+          type: "note",
+          source: "## 三模組系統架構骨架\n`check_input`（守門員防呆） → `solve_core`（純邏輯計算） → `render_output`（清楚輸出／畫圖）",
+        },
+        {
+          type: "code",
+          source: `def check_input(scores):\n    if not scores:\n        return None, "成績清單不能是空的！"\n    clean = [s for s in scores if 0 <= s <= 100]\n    if not clean:\n        return None, "沒有 0~100 之間的合法成績！"\n    return clean, None\n\ndef solve_core(clean):\n    return {\n        "count": len(clean),\n        "avg": round(sum(clean) / len(clean), 1),\n        "max": max(clean),\n        "min": min(clean),\n    }\n\ndef render_output(res):\n    print(f"有效筆數：{res['count']}｜平均：{res['avg']}｜最高：{res['max']}｜最低：{res['min']}")\n\nraw = [92, 85, -10, 76, 105, 88]\nclean, err = check_input(raw)\nif err:\n    print("攔截：", err)\nelse:\n    render_output(solve_core(clean))`,
+        },
+      ],
+    },
+  };
 
   function uid() {
     return "c_" + Math.random().toString(36).slice(2, 9);
@@ -46,27 +118,80 @@
     txt.textContent = text;
   }
 
-  function saveNotebook() {
-    notebook.title = ($("nb-title")?.value || "未命名筆記本.ipynb").trim() || "未命名筆記本.ipynb";
-    try {
-      const payload = {
-        title: notebook.title,
-        cells: notebook.cells.map((c) => ({
-          id: c.id,
-          type: c.type,
-          source: c.source,
-          stdin: c.stdin || "",
-          showStdin: Boolean(c.showStdin),
-        })),
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      if ($("lab-save-hint")) {
-        $("lab-save-hint").textContent = `已儲存 ${new Date().toLocaleTimeString("zh-TW", { hour12: false })}`;
-      }
-    } catch {}
+  function setSyncHint(cls, text) {
+    const el = $("lab-save-hint");
+    if (!el) return;
+    el.className = `lab-save-pill ${cls || ""}`.trim();
+    el.textContent = text;
   }
 
-  function loadInitialNotebook() {
+  function buildNotebookPayload() {
+    notebook.title = ($("nb-title")?.value || "未命名筆記本.ipynb").trim() || "未命名筆記本.ipynb";
+    notebook.updatedAt = new Date().toISOString();
+    return {
+      title: notebook.title,
+      updatedAt: notebook.updatedAt,
+      cells: notebook.cells.map((c) => ({
+        id: c.id,
+        type: c.type,
+        source: c.source,
+        stdin: c.stdin || "",
+        showStdin: Boolean(c.showStdin),
+      })),
+    };
+  }
+
+  async function flushCloudSync(payload) {
+    if (!cloudReady || !global.LPShell || !global.LPShell.patchCloudState) return;
+    setSyncHint("is-syncing", "雲端同步中…");
+    try {
+      const res = await global.LPShell.patchCloudState({ colabNotebook: payload });
+      const t = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+      if (res && res.synced) {
+        setSyncHint("is-synced", `雲端已同步 ${t}`);
+      } else {
+        setSyncHint("", `本機已存 ${t}`);
+      }
+    } catch {
+      setSyncHint("is-err", "同步稍後重試");
+    }
+  }
+
+  function saveNotebook(immediateCloud = false) {
+    const payload = buildNotebookPayload();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {}
+    const t = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+    if (!cloudReady) {
+      setSyncHint("", `本機已存 ${t}`);
+      return;
+    }
+    setSyncHint("is-syncing", "準備同步雲端…");
+    clearTimeout(cloudSyncTimer);
+    if (immediateCloud) {
+      flushCloudSync(payload);
+    } else {
+      cloudSyncTimer = setTimeout(() => flushCloudSync(payload), 1200);
+    }
+  }
+
+  function normalizeCells(rawCells) {
+    if (!Array.isArray(rawCells) || !rawCells.length) return [];
+    return rawCells.map((c) => ({
+      id: c.id || uid(),
+      type: c.type === "note" ? "note" : "code",
+      source: String(c.source || ""),
+      stdin: String(c.stdin || ""),
+      showStdin: Boolean(c.showStdin),
+      output: null,
+      execCount: null,
+      durationMs: null,
+      editingNote: false,
+    }));
+  }
+
+  function loadInitialNotebook(cloudNb = null) {
     // Check if user clicked "Open in Blank Python Notebook" from a course slide!
     let handoff = null;
     try {
@@ -77,26 +202,32 @@
       }
     } catch {}
 
+    let localNb = null;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.cells) && parsed.cells.length > 0) {
-          notebook.title = parsed.title || "未命名筆記本.ipynb";
-          notebook.cells = parsed.cells.map((c) => ({
-            id: c.id || uid(),
-            type: c.type === "note" ? "note" : "code",
-            source: String(c.source || ""),
-            stdin: String(c.stdin || ""),
-            showStdin: Boolean(c.showStdin),
-            output: null,
-            execCount: null,
-            durationMs: null,
-            editingNote: false,
-          }));
+          localNb = parsed;
         }
       }
     } catch {}
+
+    // Pick whichever saved copy (cloud D1 vs local browser) is newer!
+    let chosen = localNb;
+    if (cloudNb && Array.isArray(cloudNb.cells) && cloudNb.cells.length > 0) {
+      const lt = Date.parse(localNb?.updatedAt || "") || 0;
+      const ct = Date.parse(cloudNb.updatedAt || "") || 0;
+      if (!localNb || ct >= lt) {
+        chosen = cloudNb;
+      }
+    }
+
+    if (chosen) {
+      notebook.title = chosen.title || "未命名筆記本.ipynb";
+      notebook.updatedAt = chosen.updatedAt || null;
+      notebook.cells = normalizeCells(chosen.cells);
+    }
 
     if (notebook.cells.length === 0) {
       // Completely blank notebook — just like opening a fresh Colab!
@@ -115,7 +246,6 @@
     }
 
     if (handoff && handoff.code) {
-      // Append a new code cell with the handed-off code and focus it
       const newCell = {
         id: uid(),
         type: "code",
@@ -132,7 +262,7 @@
         notebook.cells.push(newCell);
       }
       if (handoff.title) notebook.title = `${handoff.title}.ipynb`;
-      saveNotebook();
+      saveNotebook(true);
     }
 
     if ($("nb-title")) $("nb-title").value = notebook.title;
@@ -160,14 +290,93 @@
     await pyodide.runPythonAsync(`
 import sys, io, ast, json, builtins, traceback
 
-_tl_ns = {}
+_tl_chart_queue = []
+
+def _tl_plot_line(x_or_y, y=None, title="折線圖", xlabel="", ylabel="", color="#7c3aed"):
+    if y is None:
+        ys = [float(v) for v in x_or_y]
+        xs = [str(i + 1) for i in range(len(ys))]
+    else:
+        xs = [str(v) for v in x_or_y]
+        ys = [float(v) for v in y]
+    n = min(len(xs), len(ys))
+    _tl_chart_queue.append({
+        "kind": "line",
+        "title": str(title),
+        "xlabel": str(xlabel),
+        "ylabel": str(ylabel),
+        "color": str(color),
+        "labels": xs[:n],
+        "values": ys[:n],
+    })
+
+def _tl_plot_bar(labels_or_dict, values=None, title="長條圖", xlabel="", ylabel="", color="#0ea5e9"):
+    if isinstance(labels_or_dict, dict) and values is None:
+        xs = [str(k) for k in labels_or_dict.keys()]
+        ys = [float(v) for v in labels_or_dict.values()]
+    else:
+        xs = [str(v) for v in labels_or_dict]
+        ys = [float(v) for v in (values or [])]
+    n = min(len(xs), len(ys))
+    _tl_chart_queue.append({
+        "kind": "bar",
+        "title": str(title),
+        "xlabel": str(xlabel),
+        "ylabel": str(ylabel),
+        "color": str(color),
+        "labels": xs[:n],
+        "values": ys[:n],
+    })
+
+def _tl_plot_scatter(x, y, title="散佈圖", xlabel="", ylabel="", color="#f43f8e"):
+    xs = [float(v) for v in x]
+    ys = [float(v) for v in y]
+    n = min(len(xs), len(ys))
+    _tl_chart_queue.append({
+        "kind": "scatter",
+        "title": str(title),
+        "xlabel": str(xlabel),
+        "ylabel": str(ylabel),
+        "color": str(color),
+        "xs": xs[:n],
+        "ys": ys[:n],
+    })
+
+_TL_HELPERS = {
+    "plot_line": _tl_plot_line,
+    "plot_bar": _tl_plot_bar,
+    "plot_scatter": _tl_plot_scatter,
+}
+_tl_ns = dict(_TL_HELPERS)
 
 def _tl_reset_kernel():
     global _tl_ns
-    _tl_ns = {}
+    _tl_ns = dict(_TL_HELPERS)
+
+def _tl_setup_matplotlib_hook():
+    import base64
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    def _captured_show(*args, **kwargs):
+        for fignum in plt.get_fignums():
+            fig = plt.figure(fignum)
+            b = io.BytesIO()
+            fig.savefig(b, format="png", dpi=135, bbox_inches="tight", facecolor="white")
+            b64 = base64.b64encode(b.getvalue()).decode("ascii")
+            _tl_chart_queue.append({
+                "kind": "png",
+                "title": "Matplotlib 視覺圖表",
+                "dataUrl": "data:image/png;base64," + b64,
+            })
+        plt.close("all")
+
+    plt.show = _captured_show
 
 def _tl_exec_cell(code_str, preset_inputs_json):
-    global _tl_ns
+    global _tl_ns, _tl_chart_queue
+    _tl_chart_queue = []
     preset = json.loads(preset_inputs_json)
     buf = io.StringIO()
     expr_repr = None
@@ -215,12 +424,13 @@ def _tl_exec_cell(code_str, preset_inputs_json):
         "stdout": buf.getvalue(),
         "expr": expr_repr,
         "error": err_text,
+        "charts": _tl_chart_queue,
     })
 
 def _tl_inspect_vars():
     rows = []
     for k, v in _tl_ns.items():
-        if k.startswith("__") or callable(v) or isinstance(v, type(sys)):
+        if k.startswith("__") or k in _TL_HELPERS or callable(v) or isinstance(v, type(sys)):
             continue
         tname = type(v).__name__
         try:
@@ -307,6 +517,12 @@ def _tl_inspect_vars():
     const t0 = performance.now();
     try {
       await ensurePyodide();
+      if (/\bmatplotlib\b/.test(cell.source) && !mplLoaded) {
+        setKernelStatus("busy", "首次載入 matplotlib 繪圖套件中（約數秒）…");
+        await pyodide.loadPackage("matplotlib");
+        await pyodide.runPythonAsync("_tl_setup_matplotlib_hook()");
+        mplLoaded = true;
+      }
       setKernelStatus("busy", "執行程式碼中…");
       const presetLines = cell.showStdin && cell.stdin.trim()
         ? cell.stdin.replace(/\r\n/g, "\n").split("\n")
@@ -348,6 +564,139 @@ def _tl_inspect_vars():
     }
   }
 
+  function fmtNum(v) {
+    if (!Number.isFinite(v)) return "0";
+    if (Math.abs(v) >= 10000) return Math.round(v).toLocaleString("en-US");
+    return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(2)));
+  }
+
+  function buildChartSvg(ch) {
+    const W = 680, H = 300;
+    const padL = 68, padR = 24, padT = 26, padB = 50;
+    const cw = W - padL - padR;
+    const chH = H - padT - padB;
+    const col = ch.color || "#7c3aed";
+
+    if (ch.kind === "bar") {
+      const vals = ch.values || [];
+      const labels = ch.labels || [];
+      if (!vals.length) return "";
+      const minV = Math.min(0, ...vals);
+      const maxV = Math.max(...vals, minV + 1);
+      const range = maxV - minV || 1;
+      const zeroY = padT + chH * (maxV / range);
+      const step = cw / vals.length;
+      const bw = Math.min(54, Math.max(14, step * 0.6));
+      let grid = "";
+      for (let g = 0; g <= 4; g++) {
+        const yv = minV + (range * g) / 4;
+        const gy = padT + chH - (chH * g) / 4;
+        grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2e8f0" stroke-dasharray="4 4"/>`;
+        grid += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" font-size="11.5" fill="#64748b" font-family="JetBrains Mono,monospace">${esc(fmtNum(yv))}</text>`;
+      }
+      const bars = vals
+        .map((v, i) => {
+          const cx = padL + step * i + step / 2;
+          const vy = padT + chH * ((maxV - v) / range);
+          const top = Math.min(vy, zeroY);
+          const bh = Math.max(2, Math.abs(zeroY - vy));
+          const lbl = String(labels[i] ?? i + 1);
+          const shortLbl = lbl.length > 9 ? lbl.slice(0, 8) + "…" : lbl;
+          return `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="6" fill="${esc(col)}" fill-opacity="0.88"><title>${esc(lbl)}: ${esc(fmtNum(v))}</title></rect>
+            <text x="${cx}" y="${top - 6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b" font-family="JetBrains Mono,monospace">${esc(fmtNum(v))}</text>
+            <text x="${cx}" y="${H - padB + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${esc(shortLbl)}</text>`;
+        })
+        .join("");
+      return `<svg class="nb-chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <rect width="${W}" height="${H}" fill="#ffffff"/>
+        ${grid}
+        <line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#94a3b8" stroke-width="1.5"/>
+        ${bars}
+        ${ch.xlabel ? `<text x="${padL + cw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">${esc(ch.xlabel)}</text>` : ""}
+        ${ch.ylabel ? `<text x="16" y="${padT + chH / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 16 ${padT + chH / 2})">${esc(ch.ylabel)}</text>` : ""}
+      </svg>`;
+    }
+
+    if (ch.kind === "line") {
+      const vals = ch.values || [];
+      const labels = ch.labels || [];
+      if (!vals.length) return "";
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const lo = minV === maxV ? minV - 1 : minV - (maxV - minV) * 0.08;
+      const hi = minV === maxV ? maxV + 1 : maxV + (maxV - minV) * 0.1;
+      const range = hi - lo || 1;
+      let grid = "";
+      for (let g = 0; g <= 4; g++) {
+        const yv = lo + (range * g) / 4;
+        const gy = padT + chH - (chH * g) / 4;
+        grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2e8f0" stroke-dasharray="4 4"/>`;
+        grid += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" font-size="11.5" fill="#64748b" font-family="JetBrains Mono,monospace">${esc(fmtNum(yv))}</text>`;
+      }
+      const pts = vals.map((v, i) => {
+        const x = vals.length === 1 ? padL + cw / 2 : padL + (cw * i) / (vals.length - 1);
+        const y = padT + chH - ((v - lo) / range) * chH;
+        return { x, y, v, l: labels[i] ?? i + 1 };
+      });
+      const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const area = `${padL},${padT + chH} ${poly} ${pts[pts.length - 1].x.toFixed(1)},${padT + chH}`;
+      const skip = Math.max(1, Math.ceil(pts.length / 10));
+      const dots = pts
+        .map((p, i) => {
+          const showLbl = i % skip === 0 || i === pts.length - 1;
+          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#fff" stroke="${esc(col)}" stroke-width="2.4"><title>${esc(p.l)}: ${esc(fmtNum(p.v))}</title></circle>` +
+            (showLbl ? `<text x="${p.x.toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">${esc(String(p.l))}</text>` : "");
+        })
+        .join("");
+      return `<svg class="nb-chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <rect width="${W}" height="${H}" fill="#ffffff"/>
+        ${grid}
+        <polygon points="${area}" fill="${esc(col)}" fill-opacity="0.11"/>
+        <polyline points="${poly}" fill="none" stroke="${esc(col)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        ${dots}
+        ${ch.xlabel ? `<text x="${padL + cw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">${esc(ch.xlabel)}</text>` : ""}
+        ${ch.ylabel ? `<text x="16" y="${padT + chH / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 16 ${padT + chH / 2})">${esc(ch.ylabel)}</text>` : ""}
+      </svg>`;
+    }
+
+    if (ch.kind === "scatter") {
+      const xs = ch.xs || [];
+      const ys = ch.ys || [];
+      if (!xs.length) return "";
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const rx = (maxX - minX) || 1;
+      const ry = (maxY - minY) || 1;
+      const xLo = minX - rx * 0.08, xHi = maxX + rx * 0.08;
+      const yLo = minY - ry * 0.08, yHi = maxY + ry * 0.1;
+      let grid = "";
+      for (let g = 0; g <= 4; g++) {
+        const yv = yLo + ((yHi - yLo) * g) / 4;
+        const gy = padT + chH - (chH * g) / 4;
+        grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2e8f0" stroke-dasharray="4 4"/>`;
+        grid += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" font-size="11.5" fill="#64748b" font-family="JetBrains Mono,monospace">${esc(fmtNum(yv))}</text>`;
+        const xv = xLo + ((xHi - xLo) * g) / 4;
+        const gx = padL + (cw * g) / 4;
+        grid += `<text x="${gx}" y="${H - padB + 18}" text-anchor="middle" font-size="11.5" fill="#64748b" font-family="JetBrains Mono,monospace">${esc(fmtNum(xv))}</text>`;
+      }
+      const dots = xs
+        .map((xVal, i) => {
+          const px = padL + ((xVal - xLo) / (xHi - xLo)) * cw;
+          const py = padT + chH - ((ys[i] - yLo) / (yHi - yLo)) * chH;
+          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${esc(col)}" fill-opacity="0.82" stroke="#fff" stroke-width="1.5"><title>(${esc(fmtNum(xVal))}, ${esc(fmtNum(ys[i]))})</title></circle>`;
+        })
+        .join("");
+      return `<svg class="nb-chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <rect width="${W}" height="${H}" fill="#ffffff"/>
+        ${grid}
+        ${dots}
+        ${ch.xlabel ? `<text x="${padL + cw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">${esc(ch.xlabel)}</text>` : ""}
+        ${ch.ylabel ? `<text x="16" y="${padT + chH / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 16 ${padT + chH / 2})">${esc(ch.ylabel)}</text>` : ""}
+      </svg>`;
+    }
+    return "";
+  }
+
   function renderCellOutput(cell, outEl, metaEl, runBtn) {
     if (runBtn && cell.execCount) runBtn.textContent = `▶ [${cell.execCount}]`;
     if (metaEl && cell.durationMs != null) {
@@ -376,9 +725,10 @@ def _tl_inspect_vars():
     outEl.classList.remove("has-error");
     const hasStdout = Boolean(o.stdout && o.stdout.length > 0);
     const hasExpr = o.expr !== null && o.expr !== undefined;
-    if (!hasStdout && !hasExpr) {
+    const charts = Array.isArray(o.charts) ? o.charts : [];
+    if (!hasStdout && !hasExpr && !charts.length) {
       outEl.hidden = false;
-      outEl.innerHTML = `<span class="nb-out-tag">完成</span><span style="color:#64748b;">執行成功（無文字輸出；若要顯示結果請用 print() 或在最後一行寫出變數名稱）</span>`;
+      outEl.innerHTML = `<span class="nb-out-tag">完成</span><span style="color:#64748b;">執行成功（無文字輸出；若要顯示結果請用 print()、畫圖函式 plot_line/plot_bar，或在最後一行寫出變數名稱）</span>`;
       return;
     }
 
@@ -387,8 +737,35 @@ def _tl_inspect_vars():
     if (hasExpr) {
       html += `<div class="nb-out-expr"><span class="nb-out-tag">Out[${cell.execCount || ""}]</span>${esc(o.expr)}</div>`;
     }
+    if (charts.length) {
+      html += `<div class="nb-charts">` +
+        charts
+          .map((ch, ci) => {
+            if (ch.kind === "png" && ch.dataUrl) {
+              return `<div class="nb-chart-card">
+                <div class="nb-chart-head"><span>${esc(ch.title || "Matplotlib 圖表")}</span><a class="nb-mini-btn" style="text-decoration:none;" href="${ch.dataUrl}" download="chart-${ci + 1}.png">下載 PNG</a></div>
+                <div class="nb-chart-body"><img class="nb-chart-img" src="${ch.dataUrl}" alt="${esc(ch.title || "圖表")}" /></div>
+              </div>`;
+            }
+            const svg = buildChartSvg(ch);
+            return `<div class="nb-chart-card">
+              <div class="nb-chart-head"><span>${esc(ch.title || "視覺圖表")}</span><button type="button" class="nb-mini-btn nb-dl-svg" data-ci="${ci}">下載 SVG</button></div>
+              <div class="nb-chart-body">${svg}</div>
+            </div>`;
+          })
+          .join("") +
+        `</div>`;
+    }
     outEl.hidden = false;
     outEl.innerHTML = html;
+    outEl.querySelectorAll(".nb-dl-svg").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const card = btn.closest(".nb-chart-card");
+        const svgEl = card?.querySelector("svg");
+        if (!svgEl) return;
+        downloadFile(`telearn-chart-${Number(btn.dataset.ci) + 1}.svg`, svgEl.outerHTML, "image/svg+xml;charset=utf-8");
+      }),
+    );
   }
 
   function renderSimpleMarkdown(md) {
@@ -716,11 +1093,64 @@ def _tl_inspect_vars():
     editors.forEach((cm) => cm.refresh());
   }
 
-  function boot() {
-    loadInitialNotebook();
+  async function applyTemplate(key) {
+    const tpl = TEMPLATES[key];
+    if (!tpl) return;
+    if (notebook.cells.some((c) => c.source.trim()) && !global.confirm(`確定要切換成「${tpl.title}」範本嗎？（會取代目前畫面內容）`)) {
+      return;
+    }
+    notebook.title = tpl.title;
+    $("nb-title").value = notebook.title;
+    notebook.cells = tpl.cells.map((c) => ({
+      id: uid(),
+      type: c.type === "note" ? "note" : "code",
+      source: c.source,
+      stdin: "",
+      showStdin: false,
+      output: null,
+      execCount: null,
+      durationMs: null,
+      editingNote: false,
+    }));
+    saveNotebook(true);
+    if (pyodide) await pyodide.runPythonAsync("_tl_reset_kernel()");
+    execCounter = 0;
+    renderNotebook(notebook.cells.find((c) => c.type === "code")?.id || notebook.cells[0]?.id);
+    await refreshVariables();
+    showToast(`已載入範本：${tpl.title}`);
+  }
+
+  async function boot() {
+    // Initialize D1 cloud session if online, degrading seamlessly to local-only offline
+    let cloudNb = null;
+    if (global.LPShell && global.LPShell.init) {
+      try {
+        const { capabilities, session } = await global.LPShell.init();
+        if (capabilities.available && session.authenticated && (session.accessStatus === "approved" || session.isInstructor)) {
+          cloudReady = true;
+          cloudNb = session.state?.colabNotebook || null;
+          setSyncHint("is-synced", "雲端帳號已連線");
+        } else {
+          setSyncHint("", "本機離線模式");
+        }
+      } catch {
+        setSyncHint("", "本機離線模式");
+      }
+    }
+
+    loadInitialNotebook(cloudNb);
     renderNotebook(notebook.cells[0]?.id);
 
-    $("nb-title").addEventListener("input", saveNotebook);
+    $("nb-title").addEventListener("input", () => saveNotebook(false));
+    $("lab-save-hint").addEventListener("click", () => {
+      if (!cloudReady) {
+        saveNotebook(false);
+        showToast("已儲存至本機瀏覽器！");
+      } else {
+        saveNotebook(true);
+        showToast("正在立即同步筆記本至雲端帳號…");
+      }
+    });
     $("btn-add-code").addEventListener("click", () => addCell("code", notebook.cells.length, "", true));
     $("btn-bottom-add-code").addEventListener("click", () => addCell("code", notebook.cells.length, "", true));
     $("btn-add-note").addEventListener("click", () => addCell("note", notebook.cells.length, "## 課堂筆記\n", true));
@@ -732,22 +1162,14 @@ def _tl_inspect_vars():
       showToast("已清除所有輸出結果");
     });
     $("btn-restart-kernel").addEventListener("click", restartKernel);
-    $("btn-new-blank").addEventListener("click", async () => {
-      if (notebook.cells.some((c) => c.source.trim()) && !global.confirm("確定要清空目前所有儲存格，開啟全新的空白筆記本嗎？")) {
-        return;
-      }
-      notebook.title = "未命名筆記本.ipynb";
-      $("nb-title").value = notebook.title;
-      notebook.cells = [
-        { id: uid(), type: "code", source: "", stdin: "", showStdin: false, output: null, execCount: null, durationMs: null },
-      ];
-      saveNotebook();
-      if (pyodide) await pyodide.runPythonAsync("_tl_reset_kernel()");
-      execCounter = 0;
-      renderNotebook(notebook.cells[0].id);
-      await refreshVariables();
-      showToast("已開啟全新空白筆記本！");
-    });
+    $("btn-new-blank").addEventListener("click", () => applyTemplate("blank"));
+    if ($("select-template")) {
+      $("select-template").addEventListener("change", (e) => {
+        const val = e.target.value;
+        e.target.value = "";
+        if (val) applyTemplate(val);
+      });
+    }
 
     $("btn-download-py").addEventListener("click", exportPy);
     $("btn-download-ipynb").addEventListener("click", exportIpynb);

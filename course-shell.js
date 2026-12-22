@@ -167,6 +167,30 @@
     }
   }
 
+  async function patchCloudState(patchObj) {
+    if (!capabilities.available || !sessionData.authenticated || sessionData.accessStatus !== "approved") {
+      return { synced: false };
+    }
+    syncStatus = "syncing";
+    emit();
+    try {
+      const res = await apiJson("/api/session", {
+        method: "PUT",
+        body: JSON.stringify({ patch: patchObj }),
+      });
+      sessionData.state = { ...(sessionData.state || {}), ...patchObj };
+      sessionData.revision = Number(res.revision || sessionData.revision + 1);
+      sessionData.updatedAt = res.updatedAt || Math.floor(Date.now() / 1000);
+      syncStatus = "synced";
+      emit();
+      return { synced: true, revision: sessionData.revision, updatedAt: sessionData.updatedAt };
+    } catch (err) {
+      syncStatus = "error";
+      emit();
+      throw err;
+    }
+  }
+
   async function submitFormalWork(payload) {
     if (!capabilities.available || !sessionData.authenticated) {
       throw new Error("目前為本機離線模式，請在線上登入後再正式繳交。");
@@ -332,6 +356,7 @@
     getSyncStatus: () => syncStatus,
     apiJson,
     saveCloudState,
+    patchCloudState,
     submitFormalWork,
     signOut,
     startGoogleSignIn,

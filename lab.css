@@ -94,10 +94,48 @@ body[data-page="lab"][data-font="xl"] { --lab-fs: 20px; }
   display: inline-flex;
   gap: 4px;
 }
-.lab-save-hint {
+.lab-save-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.3px solid var(--line-strong);
+  background: #f8fafc;
+  color: var(--ink-secondary);
+  font-family: inherit;
   font-size: 12.5px;
-  font-weight: 700;
-  color: var(--muted);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+.lab-save-pill.is-synced {
+  background: #ecfdf5;
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #047857;
+}
+.lab-save-pill.is-syncing {
+  background: #f5f3ff;
+  border-color: rgba(124, 58, 237, 0.35);
+  color: #6d28d9;
+}
+.lab-save-pill.is-err {
+  background: #fff1f2;
+  border-color: #fda4af;
+  color: #be123c;
+}
+.lab-tpl-select {
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1.5px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lab-tpl-select:hover,
+.lab-tpl-select:focus {
+  outline: none;
+  border-color: var(--violet);
 }
 
 /* Toolbar */
@@ -423,6 +461,52 @@ body[data-page="lab"][data-font="xl"] { --lab-fs: 20px; }
   padding: 1px 7px;
   border-radius: 5px;
   margin-right: 8px;
+}
+
+/* Inline Visual Charts inside Notebook Output */
+.nb-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+.nb-chart-card {
+  border: 1.4px solid var(--line-strong);
+  border-radius: 13px;
+  background: #ffffff;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+.nb-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  background: #faf8fe;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #2d214e;
+}
+.nb-chart-body {
+  padding: 10px 14px 12px;
+  display: flex;
+  justify-content: center;
+}
+.nb-chart-svg {
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  display: block;
+}
+.nb-chart-img {
+  max-width: 100%;
+  max-height: 440px;
+  height: auto;
+  border-radius: 8px;
+  display: block;
 }
 
 /* Note / Markdown Cell */

@@ -80,6 +80,17 @@
         chipKind: "quiz",
       },
       {
+        id: "w03-debug-clinic",
+        layout: "debug-clinic-lab",
+        labId: "lab_w03_debug_clinic",
+        navTitle: "基礎必修：縮排鐵律 × 紅字除錯診所（6 大真實 Bug 親手修！）",
+        kicker: "Lesson 3 新手關鍵防卡關 · 縮排 X 光視窗 ＋ 看懂 Traceback 紅字",
+        title: "別再怕整片紅字：<span class='grad-text'>縮排 4 鐵律 × 紅字除錯診所（6 題實修！）</span>",
+        chip: "紅字除錯診所",
+        chipKind: "student",
+        teacherNote: "強烈推薦帶學生花 5 分鐘跑這頁！新手在 if / for / def 最常卡關的其實不是邏輯，而是忘記冒號 :、縮排不齊、或是看到 Traceback 就放棄。先用分頁 1 的「縮排 X 光鏡」講清 4 格規則與讀紅字 3 步法，再切到分頁 2 讓學生親手修好 3～6 隻真蟲，之後寫程式卡關率會大幅下降！",
+      },
+      {
         id: "w03-trace-bug",
         layout: "trace",
         navTitle: "條件分流追蹤 ＋ 點行抓 Bug 偵探",

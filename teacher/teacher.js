@@ -341,11 +341,34 @@
             .join("")
         : `<p style="font-size:13px;color:var(--lp-ink-muted);">尚無電腦互動填空紀錄。</p>`;
 
+      const nb = state.colabNotebook;
+      const nbCells = Array.isArray(nb?.cells) ? nb.cells.filter((c) => String(c.source || "").trim()) : [];
+      const nbUpdated = nb?.updatedAt ? new Date(nb.updatedAt).toLocaleString("zh-TW", { hour12: false }) : "—";
+      const colabHtml = nbCells.length
+        ? `<div style="padding:11px 13px;border-radius:12px;background:#f8faff;border:1px solid #cbd5e1;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:12.5px;">
+              <strong>${esc(nb.title || "未命名筆記本.ipynb")}（共 ${nbCells.length} 格有內容）</strong>
+              <span style="color:var(--lp-ink-muted);font-family:var(--lp-mono);">同步時間：${esc(nbUpdated)}</span>
+            </div>
+            ${nbCells
+              .slice(0, 10)
+              .map(
+                (c, i) => `<div style="margin-bottom:8px;">
+                  <span class="lp-badge approved">${c.type === "note" ? `筆記格 #${i + 1}` : `程式碼格 #${i + 1}`}</span>
+                  <pre class="t-code-pre" style="margin-top:4px;">${esc(c.source)}</pre>
+                </div>`,
+              )
+              .join("")}
+          </div>`
+        : `<p style="font-size:13px;color:var(--lp-ink-muted);margin:0 0 14px;">尚無雲端同步的 /lab Python 筆記本內容。</p>`;
+
       $("insp-body").innerHTML = `
         <div class="t-grid-2" style="margin-bottom:14px;">
           <div>
             <h3 style="margin:0 0 8px;font-size:15px;">課後作業與 AI 協作審查紀錄</h3>
             ${subsHtml}
+            <h3 style="margin:14px 0 8px;font-size:15px;">Python 空白筆記本（/lab 雲端同步）</h3>
+            ${colabHtml}
             <h3 style="margin:14px 0 8px;font-size:15px;">投影片思考問答與專題藍圖</h3>
             ${qaHtml}
             <h3 style="margin:14px 0 8px;font-size:15px;">Bebras 思考挑戰筆記</h3>

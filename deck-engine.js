@@ -311,6 +311,14 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
   }
 
   function mergeIncomingState(localS, cloudS) {
+    const localNb = localS?.colabNotebook || null;
+    const cloudNb = cloudS?.colabNotebook || null;
+    let colabNotebook = cloudNb || localNb || null;
+    if (localNb && cloudNb) {
+      const lt = Date.parse(localNb.updatedAt || "") || 0;
+      const ct = Date.parse(cloudNb.updatedAt || "") || 0;
+      colabNotebook = lt > ct ? localNb : cloudNb;
+    }
     const merged = {
       version: 3,
       xp: Math.max(Number(localS?.xp || 0), Number(cloudS?.xp || 0)),
@@ -322,6 +330,7 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       labs: { ...(localS?.labs || {}), ...(cloudS?.labs || {}) },
       assignments: { ...(localS?.assignments || {}), ...(cloudS?.assignments || {}) },
       wrongBook: Array.from(new Set([...(localS?.wrongBook || []), ...(cloudS?.wrongBook || [])])),
+      ...(colabNotebook ? { colabNotebook } : {}),
     };
     // Remove solved checks from wrongBook
     merged.wrongBook = merged.wrongBook.filter((id) => !merged.checks[id]?.correct);
@@ -8695,13 +8704,566 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
       evalExpr();
       return;
     }
+
+    // ===== Foundational Studio: Indentation Rules + Interactive Red-Error Debug Clinic =====
+    if (slide.layout === "debug-clinic-lab") {
+      const CASES = [
+        {
+          id: "indent",
+          errType: "IndentationError",
+          label: "1. 縮排錯誤",
+          symptom: "if 冒號下一行沒有向右縮排 4 格，Python 不知道哪幾行屬於 if 區塊！",
+          hint: "在第 3 行的 print(...) 前面補上 4 個空白（按一下 Tab 鍵）。",
+          expect: "及格過關",
+          buggy: `score = 85\nif score >= 60:\nprint("及格過關")\nprint("程式結束")`,
+        },
+        {
+          id: "colon",
+          errType: "SyntaxError",
+          label: "2. 漏寫冒號 :",
+          symptom: "寫完 if / elif / else / for / while / def 條件，句尾忘了英文冒號 :！",
+          hint: "在第 2 行 if price >= 500 後面加上英文半形冒號 :。",
+          expect: "免運費",
+          buggy: `price = 620\nif price >= 500\n    print("免運費")`,
+        },
+        {
+          id: "name",
+          errType: "NameError",
+          label: "3. 拼錯大小寫",
+          symptom: "Python 嚴格區分大小寫！宣告 price（小寫），下面卻寫成 Price（大寫）。",
+          hint: "把第 3 行的 Price 改成小寫 price。",
+          expect: "180",
+          buggy: `price = 60\ncups = 3\ntotal = Price * cups\nprint("總金額：", total)`,
+        },
+        {
+          id: "type",
+          errType: "TypeError",
+          label: "4. 文字加數字",
+          symptom: '變數 money 是字串 "100"（就像 input() 讀進來的），不能直接加整數 50！',
+          hint: "把第 2 行改成 total = int(money) + 50。",
+          expect: "150",
+          buggy: `money = "100"\ntotal = money + 50\nprint("結帳合計：", total)`,
+        },
+        {
+          id: "zero",
+          errType: "ZeroDivisionError",
+          label: "5. 除以零當機",
+          symptom: "清單是空的（count = 0）還直接做 total / count，立刻引爆除以零！",
+          hint: "先加一行 if count == 0: avg = 0，否則再算 total / count。",
+          expect: "平均分：0",
+          buggy: `total = 0\ncount = 0\navg = total / count\nprint(f"平均分：{avg}")`,
+        },
+        {
+          id: "index",
+          errType: "IndexError",
+          label: "6. 索引超出範圍",
+          symptom: "清單有 3 個項目，索引是 0、1、2！寫成 items[3] 會衝出邊界報錯。",
+          hint: "把 items[3] 改成 items[2] 或 items[-1]（最後一項）。",
+          expect: "珍珠奶茶",
+          buggy: `items = ["紅茶", "綠茶", "珍珠奶茶"]\nprint("最後一項：", items[3])`,
+        },
+      ];
+
+      let activeTab = "rules";
+      let activeCase = 0;
+      let xrayBad = false;
+      const solvedSet = new Set();
+
+      body.innerHTML = `
+        <div class="pill-bar" id="dbc-tabs">
+          <button type="button" class="pill-btn active" data-dbt="rules">1. 縮排 4 鐵律 × 看懂紅字 Traceback 3 步驟</button>
+          <button type="button" class="pill-btn" data-dbt="clinic">2. 紅字除錯診所（6 大真實 Bug 親手修！）</button>
+        </div>
+        <div id="dbc-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountRules = () => {
+        $("dbc-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:10px;">
+              <div class="card-h">新手必背：縮排鐵律 ＋ Traceback 紅字 3 步讀法</div>
+              <table class="ref-table">
+                <thead><tr><th>規則</th><th>關鍵重點</th></tr></thead>
+                <tbody>
+                  <tr><td><code>:</code> 句尾冒號</td><td><code>if / elif / else / for / while / def</code> 句尾一定要有英文冒號 <code>:</code>。</td></tr>
+                  <tr><td><code>4 格空白</code></td><td>冒號下一行自動向右縮排 4 格（按 <code>Tab</code>）；同層指令必須左邊對齊。</td></tr>
+                  <tr><td>取消縮排</td><td>退回原本左邊，就代表「這段區塊結束了」，回到主程式往下跑。</td></tr>
+                  <tr><td>讀紅字口訣</td><td>看到整片英文紅字別慌！<strong>① 先看最後一行（錯誤名稱）→ ② 找 <code>line N</code> 行號 → ③ 檢查該行或上一行！</strong></td></tr>
+                </tbody>
+              </table>
+              <div style="padding:9px 12px;border-radius:10px;background:#ecfdf5;border:1.3px solid rgba(16,185,129,0.35);font-weight:800;color:#065f46;">
+                口訣：<strong>紅字不是在罵你，而是電腦給你的「破案線索地圖」！</strong>
+              </div>
+            </div>
+            <div class="w-card sky" style="gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="card-h" style="margin:0;">縮排 X 光透視鏡（看出區塊層級！）</div>
+                <button type="button" class="btn btn-sm" id="dbc-xray-toggle">${xrayBad ? "切回正確 4 格縮排" : "模擬錯誤縮排（看地雷）"}</button>
+              </div>
+              <div class="indent-xray" id="dbc-xray-box"></div>
+              <div class="w-card peach" style="padding:10px 12px;gap:4px;">
+                <strong>Traceback 破案示範：</strong>
+                <div style="font-family:var(--font-mono);font-size:calc(13.5px * var(--fs-scale));color:#9f1239;line-height:1.55;">
+                  File "&lt;main&gt;", <strong>line 3</strong><br />
+                  &nbsp;&nbsp;print("及格過關")<br />
+                  <strong>IndentationError</strong>: expected an indented block after 'if' on line 2
+                </div>
+                <div style="font-size:calc(14px * var(--fs-scale));color:var(--ink-secondary);font-weight:700;">
+                  解讀：① 最後一行寫 <code>IndentationError</code>（縮排錯）→ ② 第 3 行在 line 2 的 <code>if</code> 下方缺少縮排！
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        const drawXray = () => {
+          const box = $("dbc-xray-box");
+          if (!box) return;
+          if (!xrayBad) {
+            box.innerHTML = `
+              <div class="ix-line"><span>score = 92</span></div>
+              <div class="ix-line"><span>if score >= 60:</span>  <span style="color:#6ee7b7;"># ← 冒號開啟第 1 層區塊</span></div>
+              <div class="ix-line"><span class="ix-tab">4格</span><span>print("恭喜及格！")</span></div>
+              <div class="ix-line"><span class="ix-tab">4格</span><span>if score >= 90:</span>  <span style="color:#fde68a;"># ← 再開第 2 層（共 8 格）</span></div>
+              <div class="ix-line"><span class="ix-tab">4格</span><span class="ix-tab t2">8格</span><span>print("加發榮譽獎狀！")</span></div>
+              <div class="ix-line"><span>print("成績結算完畢")</span>  <span style="color:#94a3b8;"># ← 退回 0 格，不論及格都執行</span></div>`;
+          } else {
+            box.innerHTML = `
+              <div class="ix-line"><span>score = 92</span></div>
+              <div class="ix-line"><span>if score >= 60:</span></div>
+              <div class="ix-line"><span class="ix-err">print("恭喜及格！")</span>  <span style="color:#fda4af;">← 沒縮排！IndentationError!</span></div>
+              <div class="ix-line"><span class="ix-tab">4格</span><span class="ix-err">  print("多按了2格")</span>  <span style="color:#fda4af;">← 同層沒對齊也報錯！</span></div>
+              <div class="ix-line"><span>print("成績結算完畢")</span></div>`;
+          }
+        };
+        drawXray();
+        $("dbc-xray-toggle").addEventListener("click", () => {
+          xrayBad = !xrayBad;
+          $("dbc-xray-toggle").textContent = xrayBad ? "切回正確 4 格縮排" : "模擬錯誤縮排（看地雷）";
+          drawXray();
+        });
+      };
+
+      const mountClinic = () => {
+        const c = CASES[activeCase];
+        $("dbc-stage").innerHTML = `
+          <div class="pill-bar" id="dbc-cases" style="margin-bottom:2px;">
+            ${CASES.map((it, idx) => `<button type="button" class="pill-btn ${idx === activeCase ? "active" : ""}" data-ci="${idx}">${solvedSet.has(it.id) ? "[已修復] " : ""}${esc(it.label)}</button>`).join("")}
+          </div>
+          <div class="split-2">
+            <div class="w-card" style="gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="chip" style="background:#ffe4e6;color:#be123c;border-color:#fda4af;">病例：${esc(c.errType)}</span>
+                <span style="font-weight:800;color:var(--mint);">已修復進度：${solvedSet.size} / ${CASES.length} 題</span>
+              </div>
+              <div class="card-h" style="margin:0;">病徵說明</div>
+              <p class="card-p" style="margin:0;">${esc(c.symptom)}</p>
+              <div class="mc-io-box"><strong>修復後預期輸出應包含：</strong> ${esc(c.expect)}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="dbc-hint-btn">查看除錯提示</button>
+                <button type="button" class="btn btn-sm" id="dbc-reset-btn">重設回有 Bug 版本</button>
+              </div>
+              <div id="dbc-hint-box" hidden style="padding:9px 12px;border-radius:10px;background:#fefce8;border:1.3px solid #fde047;color:#854d0e;font-weight:700;font-size:calc(14.5px * var(--fs-scale));">
+                診斷線索：${esc(c.hint)}
+              </div>
+            </div>
+            <div class="w-card peach" style="gap:8px;">
+              <div class="card-h" style="margin:0;">手術台：先跑一次看紅字，再親手修好它！</div>
+              <textarea class="code-input" id="dbc-ta"></textarea>
+              <div class="toolbar">
+                <button type="button" class="btn btn-primary" id="dbc-run">執行並檢查修復 ▶</button>
+                <button type="button" class="btn btn-sm" id="dbc-colab" style="background:#eef6ff;border-color:#bfdbfe;color:#1d4ed8;">在空白筆記本開啟 ↗</button>
+              </div>
+              <div class="console-box" id="dbc-out" style="margin:0;">先按「執行並檢查修復 ▶」親眼看一次紅字 Traceback，再用 3 步口訣修好它！</div>
+            </div>
+          </div>`;
+
+        const ed = mountCodeMirror($("dbc-ta"), c.buggy);
+        $("dbc-hint-btn").addEventListener("click", () => {
+          $("dbc-hint-box").hidden = !$("dbc-hint-box").hidden;
+        });
+        $("dbc-reset-btn").addEventListener("click", () => ed.set(c.buggy));
+        $("dbc-colab").addEventListener("click", () => openInColabLab(ed.get(), `除錯診所_${c.errType}`, []));
+        $("dbc-run").addEventListener("click", async () => {
+          const out = $("dbc-out");
+          out.textContent = "執行與診斷中…";
+          try {
+            const res = await runPythonScript(ed.get(), []);
+            if (res.error) {
+              out.classList.add("has-error");
+              out.textContent = friendlyPyError(res.error);
+            } else {
+              out.classList.remove("has-error");
+              const txt = (res.stdout || "").trim();
+              if (txt.includes(c.expect)) {
+                solvedSet.add(c.id);
+                out.textContent = `${txt}\n\n[修復成功！] 你已經抓出並修好 ${c.errType}（累計 ${solvedSet.size}/${CASES.length} 題）！`;
+                if (slide.labId && solvedSet.size >= 3) {
+                  recordLab(slide.labId, slide._unitId, "紅字除錯診所修復實戰", ed.get(), true);
+                }
+                body.querySelectorAll("#dbc-cases .pill-btn").forEach((b, idx) => {
+                  const it = CASES[idx];
+                  b.textContent = `${solvedSet.has(it.id) ? "[已修復] " : ""}${it.label}`;
+                });
+              } else {
+                out.textContent = `${txt || "（無輸出）"}\n\n程式沒有紅字了，但輸出還沒包含「${c.expect}」，再檢查一下喔！`;
+              }
+            }
+          } catch (e) {
+            out.classList.add("has-error");
+            out.textContent = String(e.message || e);
+          }
+        });
+        body.querySelectorAll("#dbc-cases .pill-btn").forEach((b) =>
+          b.addEventListener("click", () => {
+            activeCase = Number(b.dataset.ci);
+            mountClinic();
+          }),
+        );
+      };
+
+      const switchDbc = (t) => {
+        activeTab = t;
+        body.querySelectorAll("#dbc-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.dbt === t));
+        if (t === "rules") mountRules();
+        else mountClinic();
+      };
+      body.querySelectorAll("#dbc-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchDbc(b.dataset.dbt)));
+      switchDbc("rules");
+      return;
+    }
+
+    // ===== Foundational Studio: Lesson 4 Four Universal Loop Patterns + Infinite Loop Safety =====
+    if (slide.layout === "loop-patterns-lab") {
+      const PRESETS = [
+        {
+          label: "1. 累加器 total +=",
+          code: `prices = [65, 120, 45, 80]\ntotal = 0              # 必在迴圈外先歸零！\nfor p in prices:\n    total += p\nprint("總消費金額：", total, "元")`,
+        },
+        {
+          label: "2. 計數器 cnt += 1",
+          code: `scores = [58, 92, 74, 45, 88, 60]\npassed = 0\nfor s in scores:\n    if s >= 60:\n        passed += 1\nprint(f"全班 {len(scores)} 人，共有 {passed} 人及格！")`,
+        },
+        {
+          label: "3. 擂台找最大 best",
+          code: `temps = [24, 31, 29, 35, 28]\nbest = temps[0]        # 先讓第一位站上擂台！\nfor t in temps:\n    if t > best:\n        best = t\nprint("本週最高溫：", best, "度")`,
+        },
+        {
+          label: "4. 條件收集 append",
+          code: `nums = [12, 55, 8, 91, 42, 67]\nbig = []               # 先準備空籃子！\nfor n in nums:\n    if n >= 50:\n        big.append(n)\nprint("大於等於 50 的數：", big)`,
+        },
+      ];
+
+      body.innerHTML = `
+        <div class="pill-bar" id="lpl-tabs">
+          <button type="button" class="pill-btn active" data-lpt="patterns">1. 迴圈四大萬用公式（90% 題目都靠這四招！）</button>
+          <button type="button" class="pill-btn" data-lpt="safety">2. for vs while 選型 ＋ 無窮迴圈 3 大防呆煞車</button>
+        </div>
+        <div id="lpl-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountPatterns = () => {
+        $("lpl-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:8px;">
+              <div class="card-h">背熟這 4 種套路，寫迴圈不再一片空白！</div>
+              <table class="ref-table">
+                <thead><tr><th>萬用套路</th><th>迴圈外初始值</th><th>迴圈內核心動作</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>1. 累加器（Sum）</strong></td><td><code>total = 0</code></td><td><code>total += x</code>（把每一筆加上去）</td></tr>
+                  <tr><td><strong>2. 計數器（Count）</strong></td><td><code>cnt = 0</code></td><td><code>if 條件: cnt += 1</code>（數符合幾個）</td></tr>
+                  <tr><td><strong>3. 擂台找極值</strong></td><td><code>best = arr[0]</code></td><td><code>if x &gt; best: best = x</code>（挑戰成功換衛冕者）</td></tr>
+                  <tr><td><strong>4. 條件收集（Filter）</strong></td><td><code>res = []</code></td><td><code>if 條件: res.append(x)</code>（挑進新清單）</td></tr>
+                </tbody>
+              </table>
+              <div style="padding:9px 12px;border-radius:10px;background:#fefce8;border:1.3px solid #fde047;color:#854d0e;font-weight:800;">
+                最常犯錯：<strong>絕對不能把 <code>total = 0</code> 或 <code>res = []</code> 寫在迴圈裡面</strong>，否則每一輪都會被歸零重來！
+              </div>
+            </div>
+            <div class="w-card sky" style="gap:8px;">
+              <div class="card-h" style="margin:0;">四大套路即時實驗台（點按鈕切換、隨手改數字跑！）</div>
+              <div class="pill-bar" id="lpl-presets">
+                ${PRESETS.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-pi="${i}">${esc(p.label)}</button>`).join("")}
+              </div>
+              <textarea class="code-input" id="lpl-ta"></textarea>
+              <div class="toolbar">
+                <button type="button" class="btn btn-primary" id="lpl-run">立即執行試跑 ▶</button>
+                <button type="button" class="btn btn-sm" id="lpl-colab" style="background:#eef6ff;border-color:#bfdbfe;color:#1d4ed8;">在空白筆記本繼續玩 ↗</button>
+              </div>
+              <div class="console-box" id="lpl-out" style="margin:0;">點選任一萬用套路並按「立即執行試跑 ▶」！</div>
+            </div>
+          </div>`;
+
+        const ed = mountCodeMirror($("lpl-ta"), PRESETS[0].code);
+        body.querySelectorAll("#lpl-presets .pill-btn").forEach((b) =>
+          b.addEventListener("click", () => {
+            ed.set(PRESETS[Number(b.dataset.pi)].code);
+            body.querySelectorAll("#lpl-presets .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          }),
+        );
+        $("lpl-colab").addEventListener("click", () => openInColabLab(ed.get(), "迴圈四大套路練習", []));
+        $("lpl-run").addEventListener("click", async () => {
+          const out = $("lpl-out");
+          out.textContent = "執行中…";
+          try {
+            const res = await runPythonScript(ed.get(), []);
+            out.classList.toggle("has-error", Boolean(res.error));
+            out.textContent = res.error ? friendlyPyError(res.error) : (res.stdout || "（無輸出）");
+          } catch (e) {
+            out.classList.add("has-error");
+            out.textContent = String(e.message || e);
+          }
+        });
+      };
+
+      const mountSafety = () => {
+        $("lpl-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:10px;">
+              <div class="card-h">什麼時候用 <code>for</code>？什麼時候用 <code>while</code>？</div>
+              <table class="ref-table">
+                <thead><tr><th>比較項目</th><th><code>for</code> 迴圈</th><th><code>while</code> 迴圈</th></tr></thead>
+                <tbody>
+                  <tr><td>適用時機</td><td><strong>次數已知</strong>，或要逐一走訪清單／字串</td><td><strong>不知道要跑幾輪</strong>，只知道「停止條件」</td></tr>
+                  <tr><td>生活範例</td><td>印 10 年複利明細、掃描全班 30 份考卷</td><td>密碼打錯就重問、存錢直到滿 10 萬元</td></tr>
+                  <tr><td>安全度</td><td>跑完序列自動結束，幾乎不會無窮迴圈</td><td><strong>必須手動更新條件變數</strong>，否則會卡死！</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="w-card peach" style="gap:10px;">
+              <div class="card-h">無窮迴圈 3 大地雷與煞車解法</div>
+              <table class="ref-table">
+                <thead><tr><th>地雷寫法（會卡死！）</th><th>原因</th><th>正確煞車修正</th></tr></thead>
+                <tbody>
+                  <tr><td><code>n = 1; while n &lt;= 5: print(n)</code></td><td>忘了寫 <code>n += 1</code>，<code>n</code> 永遠是 1</td><td>迴圈尾端補上 <code>n += 1</code></td></tr>
+                  <tr><td><code>n = 5; while n &gt; 0: n += 1</code></td><td>越加越大，永遠大於 0</td><td>倒數應改為 <code>n -= 1</code></td></tr>
+                  <tr><td><code>while True: ...</code> 沒設出口</td><td>永遠為真且沒有 <code>break</code></td><td>加上 <code>if 達標: break</code> 或上限步數</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      };
+
+      const switchLp = (t) => {
+        body.querySelectorAll("#lpl-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.lpt === t));
+        if (t === "patterns") mountPatterns();
+        else mountSafety();
+      };
+      body.querySelectorAll("#lpl-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchLp(b.dataset.lpt)));
+      switchLp("patterns");
+      return;
+    }
+
+    // ===== Foundational Studio: Lesson 5 String / List / Dict Essential Toolkit =====
+    if (slide.layout === "container-toolkit-lab") {
+      const TABS = {
+        str: {
+          heading: "字串 str 必背 6 大清洗招式（處理使用者輸入必用！）",
+          table: `<table class="ref-table">
+            <thead><tr><th>方法 / 寫法</th><th>功能</th><th>範例與結果</th></tr></thead>
+            <tbody>
+              <tr><td><code>s.strip()</code></td><td>砍掉頭尾多餘空白</td><td><code>"  hi  ".strip() → "hi"</code></td></tr>
+              <tr><td><code>s.lower()</code> / <code>upper()</code></td><td>統一轉小寫／大寫</td><td><code>"Yes".lower() → "yes"</code></td></tr>
+              <tr><td><code>s.split()</code></td><td>依空白（或符號）切成清單</td><td><code>"10 20 30".split() → ["10","20","30"]</code></td></tr>
+              <tr><td><code>",".join(lst)</code></td><td>把字串清單接回一句</td><td><code>"-".join(["A","B"]) → "A-B"</code></td></tr>
+              <tr><td><code>s.replace(a, b)</code></td><td>取代指定文字</td><td><code>"1,200".replace(",","") → "1200"</code></td></tr>
+              <tr><td><code>"茶" in s</code></td><td>檢查是否包含某段字</td><td><code>"茶" in "珍珠奶茶" → True</code></td></tr>
+            </tbody></table>`,
+          code: `raw = "   Python, AI, Logic   "\nclean = raw.strip().lower()\ntags = [t.strip() for t in clean.split(",")]\nprint("清洗後清單：", tags)\nprint("重新串接：", " | ".join(tags))\nprint("有含 ai 嗎？", "ai" in tags)`,
+        },
+        list: {
+          heading: "列表 list 必背 7 大操作（有順序的資料書架）",
+          table: `<table class="ref-table">
+            <thead><tr><th>方法 / 寫法</th><th>功能</th><th>範例與重點</th></tr></thead>
+            <tbody>
+              <tr><td><code>len(arr)</code></td><td>查清單有幾筆資料</td><td><code>len([10, 20, 30]) → 3</code></td></tr>
+              <tr><td><code>arr.append(x)</code></td><td>把 <code>x</code> 加到最尾端</td><td>最常用！會直接修改原清單</td></tr>
+              <tr><td><code>arr.insert(i, x)</code></td><td>插入到索引 <code>i</code> 的位置</td><td><code>arr.insert(0, "第一")</code></td></tr>
+              <tr><td><code>arr.pop()</code></td><td>取出並刪除最後一項</td><td>也可寫 <code>arr.pop(0)</code> 取第一項</td></tr>
+              <tr><td><code>arr.remove(x)</code></td><td>刪除第一個值等於 <code>x</code> 的項目</td><td>若找不到會報 <code>ValueError</code></td></tr>
+              <tr><td><code>sum / max / min</code></td><td>一秒算總和、最大、最小</td><td>只適用數字清單</td></tr>
+              <tr><td><code>sorted(arr)</code></td><td>回傳排好的新清單</td><td>不破壞原本 <code>arr</code> 的順序！</td></tr>
+            </tbody></table>`,
+          code: `scores = [78, 95, 62, 88]\nscores.append(100)\nprint("目前共有：", len(scores), "筆")\nprint("最高／最低／總和：", max(scores), min(scores), sum(scores))\nprint("由高到低排好（不改原本）：", sorted(scores, reverse=True))\nprint("原清單順序仍在：", scores)`,
+        },
+        dict: {
+          heading: "字典 dict 必背 5 大操作（用名字／鍵值秒查資料）",
+          table: `<table class="ref-table">
+            <thead><tr><th>方法 / 寫法</th><th>功能</th><th>範例與防呆重點</th></tr></thead>
+            <tbody>
+              <tr><td><code>d[key]</code></td><td>直接取值或新增／覆寫</td><td>鍵不存在時會報 <code>KeyError</code>！</td></tr>
+              <tr><td><code>d.get(key, 0)</code></td><td><strong>安全取值</strong>（找不到回傳預設值）</td><td>絕不當機，詞頻統計必用！</td></tr>
+              <tr><td><code>key in d</code></td><td>先問這個鍵存不存在</td><td><code>if "紅茶" in menu:</code></td></tr>
+              <tr><td><code>d.items()</code></td><td>同時走訪鍵與值</td><td><code>for k, v in d.items():</code></td></tr>
+              <tr><td>詞頻一行神招</td><td>有就加 1，沒有就從 0 加 1</td><td><code>c[w] = c.get(w, 0) + 1</code></td></tr>
+            </tbody></table>`,
+          code: `menu = {"紅茶": 35, "鮮奶茶": 60, "綠茶": 35}\norders = ["紅茶", "鮮奶茶", "紅茶", "烏龍茶"]\ncounts = {}\nfor item in orders:\n    price = menu.get(item, 0)\n    if price > 0:\n        counts[item] = counts.get(item, 0) + 1\n    else:\n        print("菜單無此品項（已安全跳過）：", item)\nprint("統計結果：", counts)`,
+        },
+      };
+
+      body.innerHTML = `
+        <div class="pill-bar" id="ctl-tabs">
+          <button type="button" class="pill-btn active" data-ctt="str">1. 字串 str 清洗工具</button>
+          <button type="button" class="pill-btn" data-ctt="list">2. 列表 list 操作工具</button>
+          <button type="button" class="pill-btn" data-ctt="dict">3. 字典 dict 安全查表</button>
+        </div>
+        <div id="ctl-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;">
+          <div class="split-2">
+            <div class="w-card" style="gap:8px;">
+              <div class="card-h" id="ctl-head"></div>
+              <div id="ctl-table"></div>
+            </div>
+            <div class="w-card sky" style="gap:8px;">
+              <div class="card-h" style="margin:0;">隨切隨跑實驗台（切換分頁自動載入對應範例！）</div>
+              <textarea class="code-input" id="ctl-ta"></textarea>
+              <div class="toolbar">
+                <button type="button" class="btn btn-primary" id="ctl-run">立即執行試跑 ▶</button>
+                <button type="button" class="btn btn-sm" id="ctl-colab" style="background:#eef6ff;border-color:#bfdbfe;color:#1d4ed8;">在空白筆記本繼續玩 ↗</button>
+              </div>
+              <div class="console-box" id="ctl-out" style="margin:0;">按「立即執行試跑 ▶」親眼看這些內建工具怎麼省掉大量迴圈！</div>
+            </div>
+          </div>
+        </div>`;
+
+      const ed = mountCodeMirror($("ctl-ta"), TABS.str.code);
+      const switchCt = (key) => {
+        const t = TABS[key];
+        body.querySelectorAll("#ctl-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.ctt === key));
+        $("ctl-head").textContent = t.heading;
+        $("ctl-table").innerHTML = t.table;
+        ed.set(t.code);
+        $("ctl-out").classList.remove("has-error");
+        $("ctl-out").textContent = "按「立即執行試跑 ▶」測試這組工具！";
+      };
+      body.querySelectorAll("#ctl-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchCt(b.dataset.ctt)));
+      $("ctl-colab").addEventListener("click", () => openInColabLab(ed.get(), "容器常用工具練習", []));
+      $("ctl-run").addEventListener("click", async () => {
+        const out = $("ctl-out");
+        out.textContent = "執行中…";
+        try {
+          const res = await runPythonScript(ed.get(), []);
+          out.classList.toggle("has-error", Boolean(res.error));
+          out.textContent = res.error ? friendlyPyError(res.error) : (res.stdout || "（無輸出）");
+        } catch (e) {
+          out.classList.add("has-error");
+          out.textContent = String(e.message || e);
+        }
+      });
+      switchCt("str");
+      return;
+    }
+
+    // ===== Foundational Studio: Lesson 6 Function Anatomy + Local vs Global Scope =====
+    if (slide.layout === "func-scope-lab") {
+      const PRESETS = [
+        {
+          label: "1. 預設參數 rate=0.9",
+          code: `def discount(price, rate=0.9):\n    return round(price * rate)\n\nprint("沒寫折扣 → 自動 9 折：", discount(1000))\nprint("特別給 VIP 8 折：", discount(1000, 0.8))`,
+        },
+        {
+          label: "2. 一次回傳多個值",
+          code: `def min_max(nums):\n    if not nums:\n        return (None, None)   # 守門員提前結束！\n    return min(nums), max(nums)\n\nlo, hi = min_max([72, 95, 64, 88])\nprint(f"最低分={lo}，最高分={hi}")`,
+        },
+        {
+          label: "3. Scope 區域 vs 回傳接住",
+          code: `score = 60\n\ndef add_bonus_wrong(s):\n    s = s + 10          # 只改到房間內的分身，沒 return！\n\ndef add_bonus_right(s):\n    return s + 10       # 把新結果送出門！\n\nadd_bonus_wrong(score)\nprint("沒接回傳，原 score 仍是：", score)\nscore = add_bonus_right(score)\nprint("接住 return 後，score 變成：", score)`,
+        },
+      ];
+
+      body.innerHTML = `
+        <div class="pill-bar" id="fsl-tabs">
+          <button type="button" class="pill-btn active" data-fst="anatomy">1. 函式進階 5 大招（預設參數、多重回傳、守門員）</button>
+          <button type="button" class="pill-btn" data-fst="scope">2. 新手最大謎題：區域變數（Local）vs 全域變數（Global）</button>
+        </div>
+        <div id="fsl-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountAnatomy = () => {
+        $("fsl-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:8px;">
+              <div class="card-h">寫出乾淨好用的專業函式：5 大語法重點</div>
+              <table class="ref-table">
+                <thead><tr><th>觀念</th><th>寫法範例</th><th>為什麼好用？</th></tr></thead>
+                <tbody>
+                  <tr><td>預設參數</td><td><code>def pay(p, rate=0.9):</code></td><td>呼叫時可省略，沒傳就自動用 <code>0.9</code></td></tr>
+                  <tr><td>關鍵字參數</td><td><code>pay(rate=0.8, p=500)</code></td><td>寫出參數名就不怕順序搞混</td></tr>
+                  <tr><td>多重回傳</td><td><code>return lo, hi</code></td><td>一次回傳多個結果，呼叫端 <code>a, b = f()</code> 拆包</td></tr>
+                  <tr><td>提前防呆</td><td><code>if x &lt;= 0: return 0</code></td><td><code>return</code> 一執行立刻離開函式，擋掉壞資料</td></tr>
+                  <tr><td>純函式原則</td><td>輸入參數 → <code>return</code> 結果</td><td>不偷改外部變數，最好用 <code>assert</code> 測試！</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="w-card sky" style="gap:8px;">
+              <div class="card-h" style="margin:0;">函式語法即時試跑台</div>
+              <div class="pill-bar" id="fsl-presets">
+                ${PRESETS.map((p, i) => `<button type="button" class="pill-btn ${i === 0 ? "active" : ""}" data-pi="${i}">${esc(p.label)}</button>`).join("")}
+              </div>
+              <textarea class="code-input" id="fsl-ta"></textarea>
+              <div class="toolbar">
+                <button type="button" class="btn btn-primary" id="fsl-run">立即執行試跑 ▶</button>
+                <button type="button" class="btn btn-sm" id="fsl-colab" style="background:#eef6ff;border-color:#bfdbfe;color:#1d4ed8;">在空白筆記本繼續玩 ↗</button>
+              </div>
+              <div class="console-box" id="fsl-out" style="margin:0;">點選任一範例並按「立即執行試跑 ▶」觀察函式回傳與 Scope！</div>
+            </div>
+          </div>`;
+
+        const ed = mountCodeMirror($("fsl-ta"), PRESETS[0].code);
+        body.querySelectorAll("#fsl-presets .pill-btn").forEach((b) =>
+          b.addEventListener("click", () => {
+            ed.set(PRESETS[Number(b.dataset.pi)].code);
+            body.querySelectorAll("#fsl-presets .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          }),
+        );
+        $("fsl-colab").addEventListener("click", () => openInColabLab(ed.get(), "函式與Scope練習", []));
+        $("fsl-run").addEventListener("click", async () => {
+          const out = $("fsl-out");
+          out.textContent = "執行中…";
+          try {
+            const res = await runPythonScript(ed.get(), []);
+            out.classList.toggle("has-error", Boolean(res.error));
+            out.textContent = res.error ? friendlyPyError(res.error) : (res.stdout || "（無輸出）");
+          } catch (e) {
+            out.classList.add("has-error");
+            out.textContent = String(e.message || e);
+          }
+        });
+      };
+
+      const mountScope = () => {
+        $("fsl-stage").innerHTML = `
+          <div class="scope-room-grid">
+            <div class="scope-room global-room">
+              <div class="card-h" style="color:#0369a1;">主程式大廳（Global 全域空間）</div>
+              <p class="card-p">寫在所有 <code>def</code> 外面的變數（例如 <code>score = 60</code>）。整個程式結束前都一直存在大廳裡。</p>
+              ${renderCodeStatic(`score = 60          # 全域變數（住在大廳）\nscore = add_ten(score)  # 用「賦值 =」接住函式回傳值！`)}
+            </div>
+            <div class="scope-room local-room">
+              <div class="card-h" style="color:#6d28d9;">函式獨立房間（Local 區域空間）</div>
+              <p class="card-p">函式內部的參數與變數（例如 <code>temp</code>）只活在房間裡——<strong>函式一執行完，房間立刻清空消失！</strong></p>
+              ${renderCodeStatic(`def add_ten(s):\n    temp = s + 10   # 區域變數（出門就消失）\n    return temp     # 唯一合法通道：把成品交給大廳！`)}
+            </div>
+          </div>
+          <div class="w-card peach" style="gap:6px;">
+            <div class="card-h" style="margin:0;">為什麼工程師強烈禁止在函式裡亂改 Global 變數？</div>
+            <p class="card-p" style="margin:0;">
+              如果三個函式同時偷改同一個全域變數，出 Bug 時你根本查不出是誰改壞的！好習慣是：<strong>需要什麼資料就用「參數」傳進房間，算完就用 <code>return</code> 送出來，絕不走後門。</strong>（可切回「分頁 1 → 範例 3」親眼實跑對照！）
+            </p>
+          </div>`;
+      };
+
+      const switchFs = (t) => {
+        body.querySelectorAll("#fsl-tabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.fst === t));
+        if (t === "anatomy") mountAnatomy();
+        else mountScope();
+      };
+      body.querySelectorAll("#fsl-tabs .pill-btn").forEach((b) => b.addEventListener("click", () => switchFs(b.dataset.fst)));
+      switchFs("anatomy");
+      return;
+    }
   }
 
   // ===== Navigation & Progress Tracking =====
   function slideCategory(s) {
     if (["fill-lab", "code-fill-run", "info-literacy-lab", "logic-cards-lab", "liar-village-lab", "icebreaker-chat", "ai-try-sandbox", "ai-verify-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.codeFill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
-    if (["music-synth", "magic-studio", "wow-arcade", "var-playground", "ai-gate-play", "ai-loop-play", "ai-vision-play", "ai-tools-play", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash"].includes(s.layout)) return "lab";
+    if (["music-synth", "magic-studio", "wow-arcade", "var-playground", "ai-gate-play", "ai-loop-play", "ai-vision-play", "ai-tools-play", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash", "debug-clinic-lab"].includes(s.layout)) return "lab";
     return "concept";
   }
 
@@ -8717,6 +9279,9 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
     }
     if (s.layout === "ai-code-collab" && s.collab?.id) {
       return Boolean(state.labs[s.collab.id]?.passed);
+    }
+    if (s.labId && state.labs[s.labId]?.passed) {
+      return true;
     }
     if (s.layout === "code-fill-run" && s.codeFill?.id) {
       return Boolean(state.fills[s.codeFill.id]?.passed);

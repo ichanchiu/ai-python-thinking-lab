@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
   <link rel="stylesheet" href="/styles.css?v=15" />
-  <link rel="stylesheet" href="/lab.css?v=1" />
+  <link rel="stylesheet" href="/lab.css?v=2" />
 </head>
 <body data-page="lab" data-font="md">
   <!-- ===== Colab-Style Top Bar ===== -->
@@ -35,7 +35,7 @@
         <button type="button" class="lab-btn lab-btn-ghost" id="lab-font-inc">A+</button>
       </div>
       <button type="button" class="lab-btn lab-btn-ghost" id="lab-toggle-panel">變數監看 / 語法小抄</button>
-      <span class="lab-save-hint" id="lab-save-hint">自動存於本機</span>
+      <button type="button" class="lab-save-pill" id="lab-save-hint" title="點擊立即同步至雲端帳號">檢查同步狀態…</button>
     </div>
   </header>
 
@@ -52,6 +52,15 @@
 
     <div class="lab-toolbar-group">
       <button type="button" class="lab-btn" id="btn-new-blank" title="開啟全新完全空白的筆記本">新建空白</button>
+      <select id="select-template" class="lab-tpl-select" aria-label="從範本新建筆記本">
+        <option value="">從範本新建</option>
+        <option value="blank">完全空白筆記本</option>
+        <option value="compound_chart">複利雪球折線圖（plot_line）</option>
+        <option value="budget_chart">本週記帳長條圖（plot_bar）</option>
+        <option value="scatter_chart">身高體重散佈圖（plot_scatter）</option>
+        <option value="tdd_assert">assert 先寫測資再寫程式骨架</option>
+        <option value="three_modules">三模組系統架構骨架</option>
+      </select>
       <button type="button" class="lab-btn" id="btn-download-py">下載 .py</button>
       <button type="button" class="lab-btn" id="btn-download-ipynb">下載 .ipynb</button>
       <label class="lab-btn" style="cursor:pointer;">
@@ -133,6 +142,15 @@
             <tr><td><code>and / or / not</code></td><td>且（都要真）／或（任一真）／否定反轉</td></tr>
           </table>
         </div>
+        <div class="cheat-section">
+          <h4>5. 一行畫圖（零等待即時圖表！）</h4>
+          <table class="cheat-table">
+            <tr><td><code>plot_line(x, y)</code></td><td>折線圖（也可只傳 <code>plot_line(y)</code>）</td></tr>
+            <tr><td><code>plot_bar(k, v)</code></td><td>長條圖（也可直接傳字典 <code>plot_bar(d)</code>）</td></tr>
+            <tr><td><code>plot_scatter(x, y)</code></td><td>兩組數據散佈圖</td></tr>
+            <tr><td><code>plt.show()</code></td><td>亦自動支援 <code>import matplotlib.pyplot as plt</code></td></tr>
+          </table>
+        </div>
       </div>
     </aside>
   </div>
@@ -144,7 +162,7 @@
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js" defer></script>
-  <script src="/course-shell.js?v=5" defer></script>
-  <script src="/lab.js?v=1" defer></script>
+  <script src="/course-shell.js?v=6" defer></script>
+  <script src="/lab.js?v=2" defer></script>
 </body>
 </html>
