@@ -1866,18 +1866,63 @@ body[data-page="course"] .deck-sidebar .nav-group-title {
 #dbc-stage .CodeMirror,
 #lpl-stage .CodeMirror,
 #ctl-stage .CodeMirror,
-#fsl-stage .CodeMirror {
-  height: 158px;
-  min-height: 142px;
+#fsl-stage .CodeMirror,
+#pb-stage .CodeMirror {
+  height: 185px;
+  min-height: 165px;
 }
 #iob-stage .console-box,
 #dbc-stage .console-box,
 #lpl-stage .console-box,
 #ctl-stage .console-box,
-#fsl-stage .console-box {
-  min-height: 64px;
-  max-height: 126px;
+#fsl-stage .console-box,
+#pb-stage .console-box {
+  min-height: 68px;
+  max-height: 132px;
   overflow-y: auto;
+}
+.pb-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pb-roadmap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.pb-step-chip {
+  font-family: var(--font-mono);
+  font-size: calc(12.2px * var(--fs-scale));
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1.2px solid #e2e8f0;
+}
+.pb-step-chip.is-done {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+.pb-step-chip.is-cur {
+  background: #143d32;
+  color: #ffffff;
+  border-color: #143d32;
+}
+.pb-interact-tip {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #eef6f2;
+  border: 1.3px solid #b9d7ca;
+  font-size: calc(14.2px * var(--fs-scale));
+  line-height: 1.55;
+  color: #143d32;
+  font-weight: 700;
 }
 .indent-xray {
   background: #1b182d;

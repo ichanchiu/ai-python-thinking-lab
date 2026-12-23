@@ -250,6 +250,18 @@
         },
       },
       {
+        id: "w04-project-step",
+        layout: "project-builder",
+        projectStage: 3,
+        labId: "pb_stage_3",
+        navTitle: "專題主線 第 3 關｜用 for 迴圈讓作品從 1 筆自動跑 10 筆！",
+        kicker: "貫穿全課程 5 關親手造物主線 · Lesson 4（for 迴圈、計數與條件篩選）",
+        title: "親手打造妳的作品（第 3 / 5 關）：<span class='grad-text'>親手寫 <code>for</code> 迴圈批量篩選與計分！</span>",
+        chip: "專題主線 3/5",
+        chipKind: "project",
+        teacherNote: "讓學生親手把單一判斷升級成 for 迴圈批次處理（挑書單／篩合格色票／多題計分收集錯題／掃描 1~30 張找 150 元上限），真切體會不用複製貼上的自動化爽感！",
+      },
+      {
         id: "w04-ai-collab",
         layout: "ai-code-collab",
         navTitle: "練習 4：跟 AI 討論「通貨膨脹 2%」會吃掉多少購買力？",

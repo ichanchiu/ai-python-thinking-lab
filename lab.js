@@ -99,6 +99,9 @@
   };
 
   function getTemplateByKey(key) {
+    if (key && key.startsWith("builder_") && global.TE_PROJECTS?.buildFiveStageNotebook) {
+      return global.TE_PROJECTS.buildFiveStageNotebook(key.slice("builder_".length));
+    }
     if (TEMPLATES[key]) return TEMPLATES[key];
     if (global.TE_LAB_EXPORTERS?.STUDIO_TEMPLATES?.[key]) {
       return global.TE_LAB_EXPORTERS.STUDIO_TEMPLATES[key];

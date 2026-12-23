@@ -261,5 +261,11 @@
     document.querySelectorAll("[data-launch]").forEach((btn) =>
       btn.addEventListener("click", () => launchInLab(btn.dataset.launch)),
     );
+    document.querySelectorAll("[data-course-theme]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        try { localStorage.setItem("telearn_lp_project_theme", btn.dataset.courseTheme); } catch {}
+        global.location.href = "/course?unit=w02-variables-and-data";
+      }),
+    );
   });
 })(window);

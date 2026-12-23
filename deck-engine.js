@@ -192,7 +192,7 @@ print("__DEMO_SYNTH__" + json.dumps({"bpm": BPM, "wave": WAVE, "notes": MELODY})
     return pyPromise;
   }
 
-  async function runPythonScript(code, presetInputs) {
+  async function runPythonScript(code, presetInputs, assertCode = "") {
     const py = await ensurePyodide();
     const queue = Array.isArray(presetInputs) ? presetInputs.slice() : [];
     const jsInputFn = (promptText) => {
@@ -201,6 +201,7 @@ print("__DEMO_SYNTH__" + json.dumps({"bpm": BPM, "wave": WAVE, "notes": MELODY})
       return ans === null ? "" : String(ans);
     };
     py.globals.set("__USER_CODE__", code);
+    py.globals.set("__ASSERT_CODE__", String(assertCode || ""));
     py.globals.set("__JS_INPUT__", jsInputFn);
     const jsonOut = await py.runPythonAsync(`
 import sys, io, json, traceback
@@ -208,18 +209,37 @@ _buf = io.StringIO()
 _old = sys.stdout
 sys.stdout = _buf
 _err = ""
+_assert_err = ""
 def _browser_input(prompt_text=""):
     val = str(__JS_INPUT__(str(prompt_text)))
     print(f"{prompt_text}{val}")
     return val
-_ns = {"__name__": "__main__", "input": _browser_input}
+def _browser_contrast_ratio(hex1, hex2):
+    def _lum(h):
+        s = str(h).strip().lstrip("#")
+        if len(s) == 3:
+            s = "".join(c * 2 for c in s)
+        if len(s) != 6:
+            raise ValueError(f"色碼格式錯誤：{h}（請用如 #143d32 的 6 碼色碼）")
+        rgb = [int(s[i:i+2], 16) / 255.0 for i in (0, 2, 4)]
+        lin = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    l1, l2 = _lum(hex1), _lum(hex2)
+    return round((max(l1, l2) + 0.05) / (min(l1, l2) + 0.05), 2)
+_ns = {"__name__": "__main__", "input": _browser_input, "contrast_ratio": _browser_contrast_ratio}
 try:
     exec(__USER_CODE__, _ns)
 except Exception:
     _err = traceback.format_exc()
-finally:
-    sys.stdout = _old
-json.dumps({"stdout": _buf.getvalue(), "error": _err}, ensure_ascii=False)
+if not _err and __ASSERT_CODE__.strip():
+    try:
+        exec(__ASSERT_CODE__, _ns)
+    except AssertionError as ae:
+        _assert_err = str(ae) or "本關邏輯驗收尚未通過，請依步驟再檢查一次！"
+    except Exception as ex:
+        _assert_err = f"驗收時發生錯誤：{ex}"
+sys.stdout = _old
+json.dumps({"stdout": _buf.getvalue(), "error": _err, "assertError": _assert_err}, ensure_ascii=False)
 `);
     return JSON.parse(jsonOut);
   }
@@ -9257,13 +9277,147 @@ a != b    # False（互斥或 XOR：恰一個成立，不能都要！）`)}
       switchFs("anatomy");
       return;
     }
+
+    // ===== Guided 5-Stage Student-Authored Project Station (Lessons 2-6) =====
+    if (slide.layout === "project-builder") {
+      const P = global.TE_PROJECTS;
+      if (!P) {
+        body.innerHTML = `<div class="w-card">專題模組載入中，請重新整理頁面。</div>`;
+        return;
+      }
+      const stageNum = Number(slide.projectStage || 1);
+      let activeTheme = "bookshop";
+      try {
+        const savedTheme = localStorage.getItem("telearn_lp_project_theme");
+        if (savedTheme && P.STAGES[savedTheme]) activeTheme = savedTheme;
+      } catch {}
+
+      body.innerHTML = `
+        <div class="pb-top-bar">
+          <div class="pill-bar" id="pb-themes" style="margin:0;">
+            ${P.THEMES.map((t) => `<button type="button" class="pill-btn ${t.id === activeTheme ? "active" : ""}" data-pt="${esc(t.id)}">${esc(t.name)}</button>`).join("")}
+          </div>
+          <div class="pb-roadmap" id="pb-roadmap">
+            ${P.STAGE_META.map((m) => `<span class="pb-step-chip ${m.stage < stageNum ? "is-done" : m.stage === stageNum ? "is-cur" : ""}">${esc(m.label)}</span>`).join("")}
+          </div>
+        </div>
+        <div id="pb-stage" style="flex:1;display:flex;flex-direction:column;gap:10px;"></div>`;
+
+      const mountStage = () => {
+        const theme = P.THEMES.find((t) => t.id === activeTheme) || P.THEMES[0];
+        const cfg = P.STAGES[theme.id][stageNum];
+        const labKey = `${slide.labId || `pb_s${stageNum}`}_${theme.id}`;
+        const savedCode = state.labs[labKey]?.code || cfg.starter;
+        const alreadyPassed = Boolean(state.labs[slide.labId]?.passed || state.labs[labKey]?.passed);
+        const hasInputs = Array.isArray(cfg.presetInputs) && cfg.presetInputs.length > 0;
+
+        $("pb-stage").innerHTML = `
+          <div class="split-2">
+            <div class="w-card" style="gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="chip" style="background:#e3f0ea;color:#143d32;border-color:#b8d7c8;">${esc(theme.badge)} · 第 ${stageNum} / 5 關</span>
+                <span style="font-weight:800;color:${alreadyPassed ? "var(--mint)" : "var(--muted)"};">${alreadyPassed ? "本關已通過驗收" : "請親手完成下方步驟"}</span>
+              </div>
+              <div class="card-h" style="margin:0;">${esc(cfg.title)}</div>
+              <div class="mc-concepts">${cfg.concepts.map((c) => `<span class="mc-concept-pill">${esc(c)}</span>`).join("")}</div>
+              <p class="card-p" style="margin:0;">${cfg.goal}</p>
+              <ol class="mc-steps">${cfg.steps.map((st) => `<li>${st}</li>`).join("")}</ol>
+              <div class="pb-interact-tip">${cfg.interactTip}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="pb-hint-btn">卡關提示（只給思路）</button>
+                <button type="button" class="btn btn-sm" id="pb-sol-btn" style="color:#9a3412;border-color:#fdba74;background:#fff7ed;">查看參考寫法（盡量先自己寫）</button>
+                <button type="button" class="btn btn-sm" id="pb-reset-btn">重設回空白骨架</button>
+              </div>
+              <div id="pb-hint-box" hidden style="padding:8px 11px;border-radius:10px;background:#fefce8;border:1.3px solid #fde047;color:#854d0e;font-weight:700;font-size:calc(14px * var(--fs-scale));">
+                思路提示：${esc(cfg.hint)}
+              </div>
+              <div id="pb-sol-box" hidden>
+                ${renderCodeStatic(cfg.solution)}
+              </div>
+            </div>
+            <div class="w-card peach" style="gap:8px;">
+              <div class="card-h" style="margin:0;">親手敲出本關程式（不先幫你做完！）</div>
+              ${
+                hasInputs
+                  ? `<div class="mc-input-bar"><span>測試 input() 預設值（逗號隔開，留空則彈窗現場輸入）：</span><input type="text" class="text-input" id="pb-inputs" value="${esc(cfg.presetInputs.join(", "))}" style="width:190px;font-family:var(--font-mono);" /></div>`
+                  : ""
+              }
+              <textarea class="code-input" id="pb-ta"></textarea>
+              <div class="toolbar">
+                <button type="button" class="btn btn-primary" id="pb-run">執行並驗收本關 ▶</button>
+                <button type="button" class="btn btn-sm" id="pb-open-lab" style="background:#e3f0ea;border-color:#b8d7c8;color:#143d32;">在 /lab 開啟完整 5 關手冊 ↗</button>
+              </div>
+              <div class="console-box" id="pb-out" style="margin:0;">把空白的步驟親手補上，再按「執行並驗收本關 ▶」測試！</div>
+            </div>
+          </div>`;
+
+        const ed = mountCodeMirror($("pb-ta"), savedCode);
+        $("pb-hint-btn").addEventListener("click", () => { $("pb-hint-box").hidden = !$("pb-hint-box").hidden; });
+        $("pb-sol-btn").addEventListener("click", () => { $("pb-sol-box").hidden = !$("pb-sol-box").hidden; });
+        $("pb-reset-btn").addEventListener("click", () => ed.set(cfg.starter));
+        $("pb-open-lab").addEventListener("click", () => {
+          global.open(`/lab?tpl=${encodeURIComponent(`builder_${theme.id}`)}`, "_blank", "noopener");
+        });
+
+        $("pb-run").addEventListener("click", async () => {
+          const code = ed.get();
+          const out = $("pb-out");
+          out.classList.remove("has-error");
+          out.textContent = "執行與驗收中…";
+          const rawIn = $("pb-inputs") ? $("pb-inputs").value.trim() : "";
+          const preset = rawIn ? rawIn.split(",").map((x) => x.trim()) : [];
+          try {
+            const res = await runPythonScript(code, preset, cfg.assertCode || "");
+            if (res.error) {
+              out.classList.add("has-error");
+              out.textContent = friendlyPyError(res.error);
+              recordLab(labKey, slide._unitId, `${theme.name} ${cfg.title}`, code, false);
+              return;
+            }
+            const missingKw = (cfg.mustContain || []).filter((kw) => !code.includes(kw));
+            if (missingKw.length) {
+              out.classList.add("has-error");
+              out.textContent = `${(res.stdout || "").trim()}\n\n[還沒過關] 本關要練習自己用到：${missingKw.join("、")}，請補上再驗收一次！`;
+              recordLab(labKey, slide._unitId, `${theme.name} ${cfg.title}`, code, false);
+              return;
+            }
+            if (res.assertError) {
+              out.classList.add("has-error");
+              out.textContent = `${(res.stdout || "").trim()}\n\n[邏輯驗收提醒] ${res.assertError}`;
+              recordLab(labKey, slide._unitId, `${theme.name} ${cfg.title}`, code, false);
+              return;
+            }
+            out.textContent = `${(res.stdout || "").trim()}\n\n[第 ${stageNum} 關驗收通過！] 每一行都是妳自己寫出來的！`;
+            recordLab(labKey, slide._unitId, `${theme.name} ${cfg.title}`, code, true);
+            if (slide.labId) {
+              recordLab(slide.labId, slide._unitId, `${theme.name} 第 ${stageNum} 關`, code, true);
+            }
+            fireConfetti();
+          } catch (e) {
+            out.classList.add("has-error");
+            out.textContent = String(e.message || e);
+          }
+        });
+      };
+
+      body.querySelectorAll("#pb-themes .pill-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          activeTheme = b.dataset.pt;
+          try { localStorage.setItem("telearn_lp_project_theme", activeTheme); } catch {}
+          body.querySelectorAll("#pb-themes .pill-btn").forEach((x) => x.classList.toggle("active", x === b));
+          mountStage();
+        }),
+      );
+      mountStage();
+      return;
+    }
   }
 
   // ===== Navigation & Progress Tracking =====
   function slideCategory(s) {
     if (["fill-lab", "code-fill-run", "info-literacy-lab", "logic-cards-lab", "liar-village-lab", "icebreaker-chat", "ai-try-sandbox", "ai-verify-lab", "paper-sketch-studio", "ai-prompt-lab", "creator-compass", "agent-guardrails", "capstone-blueprint", "attack-reflect"].includes(s.layout) || s.fill || s.codeFill || s.qa) return "fillqa";
     if (s.layout === "mcq-deck" || s.layout === "bebras" || s.quizKey || s.bugKey) return "quiz";
-    if (["music-synth", "magic-studio", "wow-arcade", "var-playground", "ai-gate-play", "ai-loop-play", "ai-vision-play", "ai-tools-play", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash", "debug-clinic-lab"].includes(s.layout)) return "lab";
+    if (["music-synth", "magic-studio", "wow-arcade", "var-playground", "ai-gate-play", "ai-loop-play", "ai-vision-play", "ai-tools-play", "bio-lab", "bio-story-bee", "bio-story-plant", "bio-story-immune", "econ-story-coffee", "ai-code-collab", "micro-code-pad", "ops-pipeline", "loop-engine", "try-shield", "func-machine", "s1-decision-app", "monte-carlo", "code-dojo", "capstone-stage", "ai-crash", "debug-clinic-lab", "project-builder"].includes(s.layout)) return "lab";
     return "concept";
   }
 

@@ -240,6 +240,18 @@
         },
       },
       {
+        id: "w05-project-step",
+        layout: "project-builder",
+        projectStage: 4,
+        labId: "pb_stage_4",
+        navTitle: "專題主線 第 4 關｜dict 規格 × 叫 AI 生素材 × 寫程式審查 AI！",
+        kicker: "貫穿全課程 5 關親手造物主線 · Lesson 5（dict、try/except 與 AI 驗證）",
+        title: "親手打造妳的作品（第 4 / 5 關）：<span class='grad-text'>用 <code>dict</code> 與守門員程式把關 AI 素材！</span>",
+        chip: "專題主線 4/5",
+        chipKind: "project",
+        teacherNote: "最能點破「AI 時代為什麼還要學 Python」的關鍵一關！讓學生親手寫驗證程式，把 AI 可能會吐出的漏字、負數、漏碼色票或亂出選項 C 全部攔截下來。",
+      },
+      {
         id: "w05-ai-collab",
         layout: "ai-code-collab",
         navTitle: "練習 4：跟 AI 討論「班級團購點單防當機」",

@@ -331,6 +331,18 @@
         },
       },
       {
+        id: "w02-project-step",
+        layout: "project-builder",
+        projectStage: 1,
+        labId: "pb_stage_1",
+        navTitle: "專題主線 第 1 關｜親手用變數與算術啟動妳的專屬作品！",
+        kicker: "貫穿全課程 5 關親手造物主線 · Lesson 2（變數、型別與算術）",
+        title: "親手打造妳的作品（第 1 / 5 關）：<span class='grad-text'>用變數與算式寫出第一張互動卡片！</span>",
+        chip: "專題主線 1/5",
+        chipKind: "project",
+        teacherNote: "從 Lesson 2 開始，讓學生從 4 個主題（個人選書誌／金句海報配色／三題考倒老師／社團貼紙比價）挑一個她最想做的，接下來一路從 Lesson 2 蓋到 Lesson 6！本頁不先幫她做完，請陪她親手敲出變數與算式並通過驗收。",
+      },
+      {
         id: "w02-ai-collab",
         layout: "ai-code-collab",
         navTitle: "練習 4：跟 AI 討論 ＋ 實跑「出國刷卡匯率與手續費」",

@@ -254,6 +254,18 @@
         },
       },
       {
+        id: "w06-project-step",
+        layout: "project-builder",
+        projectStage: 5,
+        labId: "pb_stage_5",
+        navTitle: "專題主線 第 5 關｜封裝 def 函式 ＋ assert → 解鎖專屬互動網頁！",
+        kicker: "貫穿全課程 5 關親手造物主線 · Lesson 6（def 函式、assert 與匯出作品）",
+        title: "親手打造妳的作品（第 5 / 5 關）：<span class='grad-text'>封裝 <code>def</code> 過 <code>assert</code>，匯出專屬網頁！</span>",
+        chip: "專題主線 5/5",
+        chipKind: "project",
+        teacherNote: "最終關！把前面 4 關親手寫出來的核心邏輯包成乾淨的 def 純函式並通過 assert 鎖，最後點「在 /lab 開啟完整 5 關手冊」解除註解，把學生親手打造的作品匯出成可帶回家的獨立 .html 網頁！",
+      },
+      {
         id: "w06-ai-collab",
         layout: "ai-code-collab",
         navTitle: "練習 3：請 AI 充當測試員，一起把「存錢目標工具」修到無漏洞！",

@@ -297,6 +297,18 @@
         },
       },
       {
+        id: "w03-project-step",
+        layout: "project-builder",
+        projectStage: 2,
+        labId: "pb_stage_2",
+        navTitle: "專題主線 第 2 關｜親手幫作品裝上 if / elif 判斷大腦！",
+        kicker: "貫穿全課程 5 關親手造物主線 · Lesson 3（條件判斷、縮排與防呆）",
+        title: "親手打造妳的作品（第 2 / 5 關）：<span class='grad-text'>用 <code>if / elif / else</code> 讓作品學會思考！</span>",
+        chip: "專題主線 2/5",
+        chipKind: "project",
+        teacherNote: "延續學生在 Lesson 2 選的作品主題！這一關最有趣的是「寫完把鍵盤交給老師試用」——老師故意輸錯、打小寫、輸負數或超淡色碼來測試她寫的規則，抓到破綻現場自己修！",
+      },
+      {
         id: "w03-ai-collab",
         layout: "ai-code-collab",
         navTitle: "練習 3：跟 AI 討論「滿千送百 vs 打 85 折」哪個划算！",
