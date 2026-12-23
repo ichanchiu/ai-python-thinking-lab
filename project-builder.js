@@ -59,6 +59,8 @@
           "用 <code>print(f\"...\")</code> 印出書名、作者、以及幾天能讀完這本書！",
         ],
         interactTip: "師生互動：把 <code>pages</code> 和 <code>per_day</code> 換成妳書包裡或房間床頭那本書的真實頁數，看看這週讀不讀得完！",
+        sampleOut: "總頁數 128 頁｜每天看 20 頁 → 需 6 天，最後一天剩 8 頁！",
+        labTips: "文字記得加引號（如 `title = \"小王子\"`），數字不加引號（`pages = 128`）；整除商用 `//`、餘數用 `%`；印出時在引號前加 `f`，用 `{變數名}` 插入變數。",
         hint: "整除用 //、餘數用 %，例如 245 // 30 會得到 8 天，245 % 30 會得到剩 5 頁。",
         starter: `# 第 1 關（變數與算術）：完全由妳自己填寫這本書的資料與算式！
 # 步驟 1：建立 title, author, pages, per_day 四個變數（請換成妳自己喜歡的書）
@@ -95,6 +97,8 @@ print(f"總頁數 {pages} 頁｜每天看 {per_day} 頁 → 需 {full_days} 天�
           "最後一定要有 <code>else:</code> 處理打錯字或清單外的心情，不要讓程式沉默或當機。",
         ],
         interactTip: "師生互動：寫完後換老師坐下來試用！讓老師故意輸入「超想睡」或 15 分鐘，看看妳寫的規則反應夠不夠聰明。",
+        sampleOut: "（輸入「想靜一靜」與「25」）→ 時間不多又想放空，推薦翻 10 頁《小王子》短章節！",
+        labTips: "比較相等用兩個等號 `==`，同時成立用 `and`（例：`if mood == \"想靜一靜\" and free_mins < 30:`）；句尾必加英文冒號 `:`，下一行向右縮排 4 格（按 Tab）；可修改上方「預設 input() 測資」測試不同輸入。",
         hint: "記得冒號 : 與下一行 4 格縮排！複合條件寫法：if mood == \"想靜一靜\" and free_mins < 30:",
         presetInputs: ["想靜一靜", "25"],
         starter: `# 第 2 關（if / elif / else）：親手寫出妳的選書判斷大腦！
@@ -129,6 +133,8 @@ else:
           "在迴圈內加上 <code>if mins &lt;= limit:</code>，把書名 <code>quick_books.append(title)</code>，最後印出篩選結果與總分鐘數！",
         ],
         interactTip: "師生互動：把 <code>books</code> 裡的書換成妳自己的清單，再把 <code>limit</code> 改成 30 或 60，感受改 1 個數字重算全書單的威力！",
+        sampleOut: "全部書單總閱讀分鐘： 165 ／ 45 分鐘內可讀的書： ['小王子', '設計的心理學', '原子習慣']",
+        labTips: "`quick_books = []` 與 `total_mins = 0` 一定要寫在 `for` 迴圈外面，否則每輪都會被歸零；拆包語法 `for title, mood, mins in books:` 一次取出三欄；累加用 `total_mins += mins`，加入清單用 `quick_books.append(title)`。",
         hint: "記得把 quick_books = [] 和 total_mins = 0 放在 for 迴圈「外面」，否則每輪都會被清空！",
         starter: `# 第 3 關（for 迴圈 ＋ 條件收集）：先準備書單，但篩選迴圈請妳親手寫！
 books = [
@@ -179,6 +185,8 @@ print(f"{limit} 分鐘內可讀的書：", quick_books)`,
           "親手寫 <code>for b in raw_books:</code>：用 <code>b.get(\"title\", \"\").strip()</code> 檢查有書名且 <code>b.get(\"mins\", 0) &gt; 0</code> 才收進 <code>valid_books</code>，否則 <code>bad_count += 1</code>！",
         ],
         interactTip: "AI 協作挑戰：寫通後，真的去問 AI「用 {title, author, mood, mins, color, quote} 格式推薦 3 本我會喜歡的書」，貼進 raw_books 看看妳的守門員會不會放行！",
+        sampleOut: "驗收完成！合格 2 本，成功攔截 2 筆異常資料！",
+        labTips: "從字典安全取值用 `b.get(\"title\", \"\").strip()`（找不到鍵也不會當機）；同時確認書名非空且分鐘數為正整數：`if t and isinstance(m, int) and m > 0:`；通過後也可把 AI 生出的 3 本書貼進 `raw_books` 測試驗收。",
         hint: "判斷條件：title_ok = bool(str(b.get('title', '')).strip()) 且 mins_ok = isinstance(b.get('mins'), int) and b['mins'] > 0。",
         starter: `# 第 4 關（dict ＋ 驗收 AI 資料）：下方模擬 AI 吐出來的書單，藏了 2 筆壞資料！
 raw_books = [
@@ -228,6 +236,8 @@ print(f"驗收完成！合格 {len(valid_books)} 本，成功攔截 {bad_count} 
           "在 <code>/lab</code> 裡解除最後一行 <code>save_bookshop(...)</code> 註解，親手產出屬於妳的獨立 `.html` 線上選書誌！",
         ],
         interactTip: "畢業展示：這不是套現成範本，裡面的篩選邏輯與驗收測試全都是妳一步一步親手寫出來的！",
+        sampleOut: "全部 assert 驗收通過！共篩出 2 本短時間好書！（解除最後一行 # 後，下方直接產生可下載的互動選書網頁）",
+        labTips: "把 `pass` 換成真實邏輯：先防呆 `if max_mins <= 0: return []`，接著建立 `result = []`、用 `for b in books:` 挑出 `b[\"mins\"] <= max_mins` 放進 `result`，最後務必 `return result`（沒寫 `return` 會回傳 `None`）。",
         hint: "def pick_books(books, max_mins): 裡先寫 if max_mins <= 0: return []，再用 for 收集符合條件的 b 並 return result！",
         starter: `# 第 5 關（def ＋ assert ＋ 匯出專屬網頁）：親手寫完核心函式並通過 assert 鎖！
 my_books = [
@@ -287,6 +297,8 @@ print("全部 assert 驗收通過！共篩出", len(pick_books(my_books, 45)), "
           "用 <code>print(f\"...\")</code> 印出金句、字數與對比度數值！",
         ],
         interactTip: "師生互動：換一組妳平時做簡報或 IG 限動最愛用的配色色碼，看看它的科學對比度是幾分！",
+        sampleOut: "金句：閱讀是在別人的世界裡，練習看見自己的形狀。（共 21 字）｜對比度：10.78 : 1",
+        labTips: "Hex 色碼是字串，必須用引號包起來（例：`bg = \"#f6f2e9\"`）；字數用 `len(quote)`；對比度直接呼叫內建函式 `ratio = contrast_ratio(bg, ink)`；印小數兩位可用 `f\"{ratio:.2f}\"`。",
         hint: "色碼要用引號包起來（如 bg = \"#f6f2e9\"），呼叫對比度寫 ratio = contrast_ratio(bg, ink)。",
         starter: `# 第 1 關（變數與設計規格）：親手填入妳的金句與色碼！
 # 步驟 1：建立 quote, author, bg, ink 四個變數
@@ -323,6 +335,8 @@ print(f"背景 {bg} × 文字 {ink} → WCAG 對比度：{ratio:.2f} : 1")`,
           "印出評等與給設計師的修改建議！",
         ],
         interactTip: "師生互動：把 <code>ink</code> 換成超淡灰 <code>\"#c2beb5\"</code>，再試著把 <code>>= 4.5</code> 排在 <code>>= 7.0</code> 前面看看會發生什麼邏輯漏洞！",
+        sampleOut: "對比度 10.78:1 → 評等：AAA｜頂級清晰！（將 ink 改為 \"#c2beb5\" 時應顯示 FAIL）",
+        labTips: "條件順序鐵律：較嚴格的 `if ratio >= 7.0:` 必須排在 `elif ratio >= 4.5:` 前面，否則 10.78 也會先被 `>= 4.5` 攔走；每個條件尾端加 `:`，下一行縮排 4 格並指派 `grade = \"AAA\"` / `\"AA\"` / `\"FAIL\"`。",
         hint: "嚴格門檻 >= 7.0 一定要排在 >= 4.5 前面，不然 10.8 也會先被 >= 4.5 攔截！",
         starter: `# 第 2 關（if / elif / else 品管規則）：試著換不同色碼測試！
 bg = "#f6f2e9"
@@ -362,6 +376,8 @@ print(f"對比度 {ratio:.2f}:1 → 評等：{grade}｜{tip}")`,
           "如果 <code>r &gt;= 4.5</code> 就把 <code>name</code> 加進 <code>good</code>；否則 <code>rejected += 1</code>，最後印出過關名單！",
         ],
         interactTip: "師生互動：把第 4 組淡灰色的色碼往深色調一點（例如改成 <code>\"#55504a\"</code>），看它怎麼從「淘汰」變成「過關」！",
+        sampleOut: "通過品管色票： ['森林書房', '京都秋紙', '深夜黑膠'] ｜淘汰組數： 1",
+        labTips: "先在迴圈外設 `good = []` 與 `rejected = 0`；迴圈寫 `for name, bg, ink in palettes:`，裡面算 `r = contrast_ratio(bg, ink)`，再用 `if r >= 4.5: good.append(name)`、`else: rejected += 1`。",
         hint: "for name, bg, ink in palettes: 裡面呼叫 r = contrast_ratio(bg, ink) 再用 if r >= 4.5: 決定去留。",
         starter: `# 第 3 關（for 迴圈批次品管）：請親手寫出自動篩選迴圈！
 palettes = [
@@ -411,6 +427,8 @@ print("通過品管色票：", good, "｜淘汰組數：", rejected)`,
           "統計擋掉了幾組 AI 失誤（<code>blocked</code>）並印出原因！",
         ],
         interactTip: "AI 協作挑戰：寫完後去問 AI「幫我為『深夜獨立書店』生 3 組 {name, bg, ink, accent} 色票」，貼進來讓妳寫的守門員當場體檢！",
+        sampleOut: "通過審查：2 組｜攔截 AI 失誤：2 組",
+        labTips: "因為 `#1234` 只有 4 碼，`contrast_ratio()` 會丟出 `ValueError`；把計算包進 `try:` 裡，並用 `except (ValueError, KeyError): blocked += 1` 接住錯誤不當機；正常算出對比度後再判斷 `if r >= 4.5:`。",
         hint: "把 r = contrast_ratio(p['bg'], p['ink']) 包在 try: 裡，抓 except (ValueError, KeyError): blocked += 1。",
         starter: `# 第 4 關（dict ＋ try/except 審查 AI 色票）：藏了 1 組格式壞色碼 ＋ 1 組太淡色票！
 ai_palettes = [
@@ -462,6 +480,8 @@ print(f"通過審查：{len(safe_palettes)} 組｜攔截 AI 失誤：{blocked} �
           "在 <code>/lab</code> 把最後一行 <code>save_poster(...)</code> 的 <code>#</code> 刪掉，生成妳的互動閱讀金句海報網頁！",
         ],
         interactTip: "畢業展示：以後做報告或海報前，都可以拿自己寫的這支小工具檢查字會不會太淡！",
+        sampleOut: "配色品管函式 assert 全數過關！（解除最後一行 # 後，下方直接產生可切換色票與字體的海報網頁）",
+        labTips: "刪除 `pass`，在函式內先算 `r = contrast_ratio(bg, ink)`，依序用 `if r >= 7.0: return \"AAA\"`、`elif r >= 4.5: return \"AA\"`、最後 `return \"FAIL\"`；確認 3 條 `assert` 都不報錯即過關。",
         hint: "函式內先算 r = contrast_ratio(bg, ink)，再用 if r >= 7.0: return 'AAA' ...。",
         starter: `# 第 5 關（def ＋ assert ＋ 產出設計海報）：親手完成品管函式！
 def grade_palette(bg, ink):
@@ -512,6 +532,8 @@ print("配色品管函式 assert 全數過關！")`,
           "用 <code>guess = input(\"請老師選 A 或 B：\").strip().upper()</code> 讀入答案並印出老師選了什麼！",
         ],
         interactTip: "師生互動：請老師故意輸入小寫 <code>\" b \"</code>（前後帶空白），看看 <code>.strip().upper()</code> 怎麼把它洗乾淨！",
+        sampleOut: "（預設測資輸入 \" b \"）→ 老師選擇了： B",
+        labTips: "字串變數用引號包起來；讀取並清洗輸入寫法：`guess = input(\"請選 A 或 B：\").strip().upper()`（`.strip()` 去頭尾空白、`.upper()` 轉大寫）；上方「預設 input() 測資」可修改或清空改用彈窗輸入。",
         hint: "guess = input('請選 A 或 B：').strip().upper() 可以同時去空白又變大寫。",
         presetInputs: [" b "],
         starter: `# 第 1 關（print + input 清洗）：親手出 1 題考老師！
@@ -546,6 +568,8 @@ print("老師選擇了：", guess)`,
           "寫 <code>elif guess in (\"A\", \"B\"):</code> 設 <code>result = \"答錯\"</code> 並印出妳的專屬吐槽；最後用 <code>else:</code> 擋住亂打其他字母！",
         ],
         interactTip: "師生互動：讓老師分別試答對、答錯、亂打 <code>Z</code>，確認三條路都說出妳寫的話！",
+        sampleOut: "（輸入 A）→ 哈哈中計啦！前面還有一位原本的第一名喔！（換輸入 B 顯示答對、換輸入 Z 顯示無效提醒）",
+        labTips: "判斷相等用 `==`（不是 `=`）；三分支架構：`if guess == answer:` → `elif guess in (\"A\", \"B\"):` → `else:`；記得冒號與 4 格縮排，並把對應狀態存進 `result`。",
         hint: "比較相等要用兩個等號 ==！檢查在不在選項裡可以用 elif guess in ('A', 'B'):。",
         presetInputs: ["A"],
         starter: `# 第 2 關（if / elif / else 判對錯與吐槽）：把題目換成妳的也行！
@@ -583,6 +607,8 @@ else:
           "答對就 <code>score += 1</code>，答錯就 <code>wrong.append(q)</code>，跑完印出總分與錯題！",
         ],
         interactTip: "師生互動：寫好後請老師挑戰全部 3 題，看看老師最後的錯題清單有幾題！",
+        sampleOut: "（預設測資依序輸入 B、A、A）→ 老師總分：2 / 3｜答錯題目：['時鐘敲 3 下花 4 秒，敲 6 下花幾秒？']",
+        labTips: "`score = 0` 和 `wrong = []` 放迴圈外；拆包寫 `for q, a, b, key in cards:`，每輪讀入 `ans = input(...).strip().upper()`，答對 `score += 1`，答錯 `wrong.append(q)`。",
         hint: "迴圈裡判斷 if ans == key: score += 1，else: wrong.append(q)。",
         presetInputs: ["B", "A", "A"],
         starter: `# 第 3 關（for 迴圈計分 ＋ 錯題收集）：親手寫出答題迴圈！
@@ -631,6 +657,8 @@ print(f"老師總分：{score} / {len(cards)}｜答錯題目：{wrong}")`,
           "合格收進 <code>clean_cards</code>，不合格累計進 <code>bad_cards</code>！",
         ],
         interactTip: "AI 協作挑戰：真的請 AI 用 `[題目, A, B, 正解, 說明]` 格式幫妳出 3 題關於妳最愛的書或電影的題目，貼進來讓程式驗收！",
+        sampleOut: "驗收通過：2 題｜抓出 AI 格式錯誤：2 題",
+        labTips: "檢查 3 個條件（用 `and` 串起來）：① `len(row) == 5`、② `all(str(x).strip() for x in row)`（5 欄都不為空）、③ `row[3].upper() in (\"A\", \"B\")`；都符合才 `clean_cards.append(row)`，否則 `bad_cards += 1`。",
         hint: "檢查非空可寫 all(str(x).strip() != '' for x in row)。",
         starter: `# 第 4 關（審查 AI 題庫）：藏了 1 題答案寫成 "C" ＋ 1 題漏掉解說！
 ai_cards = [
@@ -678,6 +706,8 @@ print(f"驗收通過：{len(clean_cards)} 題｜抓出 AI 格式錯誤：{bad_ca
           "在 <code>/lab</code> 解除 <code>save_quiz(...)</code> 註解，立刻把妳的題庫變成可帶回家的網頁！",
         ],
         interactTip: "畢業展示：下載 `.html` 傳給同學或家人玩，看誰真的能拿滿分！",
+        sampleOut: "閱卷函式 assert 全數過關！（解除最後一行 # 後，下方直接產生含自動計分與錯題重練的測驗網頁）",
+        labTips: "先寫空清單防呆 `if not keys: return (0, 0)`（避免除以零）；再用 `for i in range(len(keys)):` 比對 `answers[i].strip().upper() == keys[i].strip().upper()` 累計 `ok`；最後 `return (ok, round(ok / len(keys) * 100))`。",
         hint: "用 range(len(keys)) 逐一比對 answers[i].upper() == keys[i].upper()，百分比用 round(ok / len(keys) * 100)。",
         starter: `# 第 5 關（def ＋ assert ＋ 匯出互動測驗）：親手寫完閱卷函式！
 def grade_quiz(answers, keys):
@@ -730,6 +760,8 @@ print("閱卷函式 assert 全數過關！")`,
           "印出兩家報價與價差金額！",
         ],
         interactTip: "師生互動：先猜猜看印 9 張、10 張、11 張各是多少錢，再改輸入值驗證！",
+        sampleOut: "（輸入 9）→ 印 9 張｜甲店 108 元、乙店 116 元｜兩家相差 8 元",
+        labTips: "`input()` 讀進來永遠是字串，務必包上 `int()` 轉整數：`n = int(input(\"要印幾張？\"))`；乘法用 `*`，取正數價差用絕對值 `abs(a - b)`。",
         hint: "記得把 input() 包在 int() 裡面，不然 n 是文字不能乘 12！",
         presetInputs: ["9"],
         starter: `# 第 1 關（int(input()) ＋ 算術）：親手寫出兩家廠商的報價算式！
@@ -759,6 +791,8 @@ print(f"印 {n} 張｜甲店 {a} 元、乙店 {b} 元｜兩家相差 {diff} 元"
           "印出推薦店家與可省下的金額！",
         ],
         interactTip: "師生互動：請老師輪流輸入 9、10、11 和 -3，看你的程式是否四種情況全過！",
+        sampleOut: "（輸入 11）→ 選乙店最划算，可省 8 元！（試著把測資改 9、10、-3 驗證全部 4 條分支）",
+        labTips: "先用 `if n <= 0:` 攔截 0 與負數，接著用 `elif a < b:`（甲店，省 `b - a`）、`elif a > b:`（乙店，省 `a - b`）、`else:`（同價）；記得冒號與 4 格縮排。",
         hint: "三分支寫法：if a < b: ... elif a > b: ... else: ...。",
         presetInputs: ["11"],
         starter: `# 第 2 關（if / elif / else ＋ 邊界防呆）：親手完成比價判斷！
@@ -797,6 +831,8 @@ else:
           "只要 <code>min(a, b) &lt;= budget</code> 就把 <code>n</code> 加進 <code>fits</code>，迴圈外算出 <code>max_n = max(fits, default=0)</code> 並印出！",
         ],
         interactTip: "師生互動：把 <code>budget</code> 改成 <code>0</code> 或 <code>200</code>，確認 0 元不會當機且 200 元會算出新上限！",
+        sampleOut: "預算 150 元內，最多可印 17 張！（把 budget 改成 0 應安全印出 0 張）",
+        labTips: "`range(1, 31)` 會產生 1 到 30（不含終點 31）；每輪用 `min(a, b) <= budget` 判斷是否有至少一家買得起，成立就 `fits.append(n)`；最後用 `max(fits, default=0)` 避免空清單報錯。",
         hint: "max(fits, default=0) 在 fits 是空清單時會安全回傳 0 而不會報 ValueError！",
         starter: `# 第 3 關（for range ＋ 預算反推）：親手寫出 1~30 張自動掃描迴圈！
 budget = 150
@@ -833,6 +869,8 @@ print(f"預算 {budget} 元內，最多可印 {max_n} 張！")`,
           "用擂台法（或字典存價格）找出最便宜的店名 <code>best_shop</code> 與最低價 <code>best_price</code>！",
         ],
         interactTip: "AI 協作挑戰：問 AI「如果丙店規定滿 40 張還免開版費，怎麼在這個 dict 結構裡多加一個條件？」",
+        sampleOut: "印 40 張最划算：丙店（只要 230 元）",
+        labTips: "走訪字典同時取店名與規格：`for name, info in shops.items():`，計算 `cost = info[\"setup\"] + info[\"unit\"] * n` 存入 `prices[name] = cost`，最後用 `best_shop = min(prices, key=prices.get)` 與 `best_price = prices[best_shop]`。",
         hint: "可先建 prices = {}，迴圈裡存 prices[name] = info['setup'] + info['unit'] * n，再用 best_shop = min(prices, key=prices.get)！",
         starter: `# 第 4 關（dict 管理多家廠商）：一次比較甲、乙、丙三家！
 shops = {
@@ -874,6 +912,8 @@ print(f"印 {n} 張最划算：{best_shop}（只要 {best_price} 元）")`,
           "在 <code>/lab</code> 解除最後的畫圖與匯出註解，親眼看見第 10 張黃金交叉曲線與專屬滑桿比價網頁！",
         ],
         interactTip: "畢業展示：以後班服、園遊會或聚餐分帳，換兩個數字就能生出實用的比價網頁給全班用！",
+        sampleOut: "比價函式 assert 全部通過！（解除下方註解 # 後，立刻畫出第 10 張黃金交叉曲線並生成滑桿比價網頁）",
+        labTips: "把 `pass` 刪掉：先防呆 `if n <= 0: return \"無效\"`，再算 `a = 12 * n` 與 `b = 80 + 4 * n`，用 `if / elif / else` 分別 `return \"甲店\"` / `\"乙店\"` / `\"同價\"`。",
         hint: "先 if n <= 0: return '無效'，再算 a = 12 * n, b = 80 + 4 * n 依序回傳。",
         starter: `# 第 5 關（def ＋ assert ＋ 畫交叉圖 ＋ 匯出網頁）：親手寫完核心函式！
 def best_store(n):
@@ -915,22 +955,39 @@ print("比價函式 assert 全部通過！")`,
     },
   };
 
-  // Build a TRUE hands-on 5-stage progressive workbook for /lab (never pre-finished!)
+  // Build a TRUE hands-on 5-stage progressive workbook for /lab (clear student instructions + hints, zero meta-talk!)
   function buildFiveStageNotebook(themeId) {
     const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
     const map = STAGES[theme.id];
+    const cleanText = (s) =>
+      String(s || "")
+        .replace(/<\/?code>/g, "`")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">");
+
     const cells = [
       {
         type: "note",
-        source: `# ${theme.fullName}｜5 關步進式親手打造手冊\n每一格只練 **1 個 Python 核心觀念**，請一步步自己敲出邏輯並按 \`Shift + Enter\` 執行測試——絕不直接給寫好的答案！闖完第 5 關就能親手解鎖專屬互動網頁帶回家。`,
+        source: `# ${theme.fullName}｜5 關手打實作手冊\n本手冊分成 **5 個由淺入深的關卡**，請依每關步驟在下方程式碼格補上程式，再按 \`Shift + Enter\`（或點左上角 \`▶ 執行\`）驗證結果。卡住時可參考每關下方的「語法與寫作提示」或右側「基礎符號與語法表」。`,
       },
     ];
     for (let st = 1; st <= 5; st++) {
       const cfg = map[st];
-      const stepsMd = cfg.steps.map((s, i) => `${i + 1}. ${s.replace(/<\/?code>/g, "`").replace(/&lt;/g, "<").replace(/&gt;/g, ">")}`).join("\n");
+      const stepsMd = cfg.steps.map((s, i) => `${i + 1}. ${cleanText(s)}`).join("\n");
+      const lines = [
+        `### ${cfg.title}`,
+        `**本關任務**：${cleanText(cfg.goal)}`,
+        `**必用觀念**：${cfg.concepts.join(" · ")}`,
+        `**請照步驟完成**：`,
+        stepsMd,
+      ];
+      if (cfg.sampleOut) {
+        lines.push(`> **預期輸出範例**：${cleanText(cfg.sampleOut)}`);
+      }
+      lines.push(`> **語法與寫作提示**：${cleanText(cfg.labTips || cfg.hint)}`);
       cells.push({
         type: "note",
-        source: `### ${cfg.title}\n**本關觀念**：${cfg.concepts.join(" · ")}\n${stepsMd}\n**互動建議**：${cfg.interactTip.replace(/<\/?code>/g, "`")}`,
+        source: lines.join("\n"),
       });
       cells.push({
         type: "code",

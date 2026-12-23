@@ -1037,14 +1037,27 @@ def _tl_inspect_vars():
   }
 
   function renderSimpleMarkdown(md) {
-    const safe = esc(md || "（點擊此處輸入筆記內容…）");
-    return safe
-      .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-      .replace(/^## (.+)$/gm, "<h2>$1</h2>")
-      .replace(/^# (.+)$/gm, "<h1>$1</h1>")
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/\n/g, "<br />");
+    const inline = (s) =>
+      s
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    const lines = esc(md || "（點擊此處輸入筆記內容…）").split("\n");
+    return lines
+      .map((raw) => {
+        if (raw.startsWith("### ")) return `<h3>${inline(raw.slice(4))}</h3>`;
+        if (raw.startsWith("## ")) return `<h2>${inline(raw.slice(3))}</h2>`;
+        if (raw.startsWith("# ")) return `<h1>${inline(raw.slice(2))}</h1>`;
+        if (raw.startsWith("&gt; ")) {
+          const body = inline(raw.slice(5));
+          if (body.includes("提示")) return `<div class="nb-md-hint">${body}</div>`;
+          if (body.includes("預期輸出")) return `<div class="nb-md-out">${body}</div>`;
+          return `<div class="nb-md-quote">${body}</div>`;
+        }
+        if (/^\d+\.\s+/.test(raw)) return `<div class="nb-md-step">${inline(raw)}</div>`;
+        if (!raw.trim()) return `<div style="height:6px;"></div>`;
+        return `<div class="nb-md-line">${inline(raw)}</div>`;
+      })
+      .join("");
   }
 
   function renderNotebook(focusId = null) {

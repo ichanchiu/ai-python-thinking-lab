@@ -616,6 +616,44 @@ body[data-page="lab"][data-font="xl"] { --lab-fs: 20px; }
   font-family: var(--font-mono);
   font-size: 0.92em;
 }
+.nb-md-line {
+  margin: 3px 0;
+}
+.nb-md-step {
+  margin: 4px 0 4px 10px;
+  padding-left: 8px;
+  border-left: 2.5px solid #e2dcf2;
+  font-weight: 600;
+}
+.nb-md-out {
+  margin-top: 9px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1.3px solid #cbd5e1;
+  color: #1e293b;
+  font-size: calc(var(--lab-fs) - 1px);
+}
+.nb-md-hint {
+  margin-top: 7px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fefce8;
+  border: 1.3px solid #fde047;
+  color: #713f12;
+  font-size: calc(var(--lab-fs) - 1px);
+}
+.nb-md-hint code {
+  background: rgba(255, 255, 255, 0.85);
+  color: #9a3412;
+}
+.nb-md-quote {
+  margin-top: 7px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--violet);
+  background: #faf8fe;
+  border-radius: 0 9px 9px 0;
+}
 
 .lab-bottom-add {
   display: flex;
