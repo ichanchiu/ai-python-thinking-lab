@@ -394,16 +394,26 @@ body[data-page="lab"][data-font="xl"] { --lab-fs: 20px; }
   resize: vertical;
 }
 
-/* CodeMirror Dark Colab Cell Editor */
+/* CodeMirror Dark Colab Cell Editor (must override styles.css max-height: 365px!) */
 .nb-code-wrap .CodeMirror {
-  height: auto;
-  min-height: 112px;
+  height: auto !important;
+  min-height: 112px !important;
+  max-height: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   font-family: "JetBrains Mono", "PingFang TC", "Noto Sans TC", ui-monospace, Menlo, monospace;
   font-size: var(--lab-fs) !important;
   line-height: 1.65;
   background: #1b192b;
   color: #f8fafc;
   padding: 6px 0;
+}
+.nb-code-wrap .CodeMirror-scroll {
+  min-height: 112px;
+  max-height: none !important;
+  overflow-y: hidden !important;
+  overflow-x: auto !important;
 }
 .nb-code-wrap .CodeMirror-gutters {
   background: #141221;

@@ -1091,6 +1091,7 @@ def _tl_inspect_vars():
           cm = global.CodeMirror.fromTextArea(ta, {
             mode: "python",
             lineNumbers: true,
+            lineWrapping: true,
             indentUnit: 4,
             tabSize: 4,
             indentWithTabs: false,

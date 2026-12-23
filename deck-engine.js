@@ -458,12 +458,13 @@ json.dumps({"stdout": _buf.getvalue(), "error": _err, "results": _results}, ensu
       const cm = global.CodeMirror.fromTextArea(textareaEl, {
         mode: "python",
         lineNumbers: true,
+        lineWrapping: true,
         indentUnit: 4,
         tabSize: 4,
         indentWithTabs: false,
         matchBrackets: true,
         autoCloseBrackets: true,
-        viewportMargin: Infinity,
+        viewportMargin: 20,
         extraKeys: {
           Tab: (ed) => ed.replaceSelection("    ", "end"),
         },
