@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
   <link rel="stylesheet" href="/styles.css?v=15" />
-  <link rel="stylesheet" href="/lab.css?v=2" />
+  <link rel="stylesheet" href="/lab.css?v=3" />
 </head>
 <body data-page="lab" data-font="md">
   <!-- ===== Colab-Style Top Bar ===== -->
@@ -29,6 +29,7 @@
 
     <div class="lab-top-right">
       <a href="/course" class="lab-nav-link">返回投影片</a>
+      <a href="/studio" class="lab-nav-link" style="background:#e3f0ea;color:#143d32;border-color:#c6dfd4;">作品工坊</a>
       <a href="/assignments" class="lab-nav-link">課後作業</a>
       <div class="lab-font-ctrl" title="調整程式碼字體大小">
         <button type="button" class="lab-btn lab-btn-ghost" id="lab-font-dec">A-</button>
@@ -54,12 +55,24 @@
       <button type="button" class="lab-btn" id="btn-new-blank" title="開啟全新完全空白的筆記本">新建空白</button>
       <select id="select-template" class="lab-tpl-select" aria-label="從範本新建筆記本">
         <option value="">從範本新建</option>
-        <option value="blank">完全空白筆記本</option>
-        <option value="compound_chart">複利雪球折線圖（plot_line）</option>
-        <option value="budget_chart">本週記帳長條圖（plot_bar）</option>
-        <option value="scatter_chart">身高體重散佈圖（plot_scatter）</option>
-        <option value="tdd_assert">assert 先寫測資再寫程式骨架</option>
-        <option value="three_modules">三模組系統架構骨架</option>
+        <optgroup label="創意作品專題（閱讀 × 設計 × 互動網頁）">
+          <option value="bookshop_l2">A｜我的選書推薦規則（第 2 堂）</option>
+          <option value="bookshop_l3">A｜我的線上選書誌網頁（第 3 堂＋匯出網頁）</option>
+          <option value="poster_l2">B｜配色對比度品管師（第 2 堂）</option>
+          <option value="poster_l3">B｜閱讀金句海報工坊（第 3 堂＋匯出網頁）</option>
+          <option value="quiz_l2">C｜一題考倒老師（第 2 堂）</option>
+          <option value="quiz_l3">C｜三題考倒老師網頁版（第 3 堂＋匯出網頁）</option>
+          <option value="stickers_l2">D｜社團貼紙比價規則（第 2 堂）</option>
+          <option value="stickers_l3">D｜比價交叉曲線與網頁（第 3 堂＋畫圖＋網頁）</option>
+        </optgroup>
+        <optgroup label="基礎與數據視覺化範本">
+          <option value="blank">完全空白筆記本</option>
+          <option value="compound_chart">複利雪球折線圖（plot_line）</option>
+          <option value="budget_chart">本週記帳長條圖（plot_bar）</option>
+          <option value="scatter_chart">身高體重散佈圖（plot_scatter）</option>
+          <option value="tdd_assert">assert 先寫測資再寫程式骨架</option>
+          <option value="three_modules">三模組系統架構骨架</option>
+        </optgroup>
       </select>
       <button type="button" class="lab-btn" id="btn-download-py">下載 .py</button>
       <button type="button" class="lab-btn" id="btn-download-ipynb">下載 .ipynb</button>
@@ -143,12 +156,23 @@
           </table>
         </div>
         <div class="cheat-section">
-          <h4>5. 一行畫圖（零等待即時圖表！）</h4>
+          <h4>5. 一行畫圖與設計工具（零等待！）</h4>
           <table class="cheat-table">
             <tr><td><code>plot_line(x, y)</code></td><td>折線圖（也可只傳 <code>plot_line(y)</code>）</td></tr>
+            <tr><td><code>plot_compare(x, d)</code></td><td>多線比較折線圖（例：甲乙店交叉點）</td></tr>
             <tr><td><code>plot_bar(k, v)</code></td><td>長條圖（也可直接傳字典 <code>plot_bar(d)</code>）</td></tr>
             <tr><td><code>plot_scatter(x, y)</code></td><td>兩組數據散佈圖</td></tr>
+            <tr><td><code>contrast_ratio(a, b)</code></td><td>算兩組 Hex 色碼的 WCAG 對比度</td></tr>
             <tr><td><code>plt.show()</code></td><td>亦自動支援 <code>import matplotlib.pyplot as plt</code></td></tr>
+          </table>
+        </div>
+        <div class="cheat-section">
+          <h4>6. 一鍵產出獨立互動網頁（帶回家！）</h4>
+          <table class="cheat-table">
+            <tr><td><code>save_bookshop(books)</code></td><td>產出個人選書誌 ＆ 抽書網頁</td></tr>
+            <tr><td><code>save_poster(quote)</code></td><td>產出閱讀金句海報與色票卡</td></tr>
+            <tr><td><code>save_quiz(cards)</code></td><td>產出計分 ＆ 錯題重練測驗網頁</td></tr>
+            <tr><td><code>save_stickers(rows)</code></td><td>產出互動滑桿比價網頁</td></tr>
           </table>
         </div>
       </div>
@@ -162,7 +186,8 @@
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js" defer></script>
-  <script src="/course-shell.js?v=6" defer></script>
-  <script src="/lab.js?v=2" defer></script>
+  <script src="/course-shell.js?v=7" defer></script>
+  <script src="/lab-exporters.js?v=1" defer></script>
+  <script src="/lab.js?v=3" defer></script>
 </body>
 </html>

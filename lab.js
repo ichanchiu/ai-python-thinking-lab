@@ -4,6 +4,7 @@
 
   const STORAGE_KEY = "telearn_colab_notebook_v1";
   const HANDOFF_KEY = "telearn_lab_handoff_code";
+  const HANDOFF_NB_KEY = "telearn_lab_handoff_nb";
   const FONT_STEPS = ["sm", "md", "lg", "xl"];
 
   const $ = (id) => document.getElementById(id);
@@ -96,6 +97,14 @@
       ],
     },
   };
+
+  function getTemplateByKey(key) {
+    if (TEMPLATES[key]) return TEMPLATES[key];
+    if (global.TE_LAB_EXPORTERS?.STUDIO_TEMPLATES?.[key]) {
+      return global.TE_LAB_EXPORTERS.STUDIO_TEMPLATES[key];
+    }
+    return null;
+  }
 
   function uid() {
     return "c_" + Math.random().toString(36).slice(2, 9);
@@ -192,7 +201,34 @@
   }
 
   function loadInitialNotebook(cloudNb = null) {
-    // Check if user clicked "Open in Blank Python Notebook" from a course slide!
+    // 1. Check direct URL ?tpl=<key> or Studio multi-cell handoff first!
+    let tplKey = null;
+    try {
+      const params = new URLSearchParams(global.location.search);
+      if (params.get("tpl")) {
+        tplKey = params.get("tpl");
+        history.replaceState(null, "", global.location.pathname);
+      }
+      const rawNb = sessionStorage.getItem(HANDOFF_NB_KEY);
+      if (rawNb) {
+        const parsedNb = JSON.parse(rawNb);
+        if (!tplKey && parsedNb?.templateKey) tplKey = parsedNb.templateKey;
+        sessionStorage.removeItem(HANDOFF_NB_KEY);
+      }
+    } catch {}
+
+    if (tplKey) {
+      const tpl = getTemplateByKey(tplKey);
+      if (tpl) {
+        notebook.title = tpl.title;
+        notebook.cells = normalizeCells(tpl.cells);
+        if ($("nb-title")) $("nb-title").value = notebook.title;
+        saveNotebook(true);
+        return;
+      }
+    }
+
+    // 2. Check if user clicked "Open in Blank Python Notebook" from a course slide!
     let handoff = null;
     try {
       const raw = sessionStorage.getItem(HANDOFF_KEY);
@@ -288,9 +324,10 @@
 
   async function initKernelHelpers() {
     await pyodide.runPythonAsync(`
-import sys, io, ast, json, builtins, traceback
+import sys, io, ast, json, types, builtins, traceback
 
 _tl_chart_queue = []
+_tl_app_queue = []
 
 def _tl_plot_line(x_or_y, y=None, title="折線圖", xlabel="", ylabel="", color="#7c3aed"):
     if y is None:
@@ -308,6 +345,26 @@ def _tl_plot_line(x_or_y, y=None, title="折線圖", xlabel="", ylabel="", color
         "color": str(color),
         "labels": xs[:n],
         "values": ys[:n],
+    })
+
+def _tl_plot_compare(x_labels, series_dict, title="多線比較折線圖", xlabel="", ylabel=""):
+    xs = [str(v) for v in x_labels]
+    series = []
+    palette = ["#143d32", "#d97757", "#5b3e96", "#0ea5e9", "#e11d48"]
+    for idx, (name, vals) in enumerate(series_dict.items()):
+        ys = [float(v) for v in vals]
+        series.append({
+            "name": str(name),
+            "color": palette[idx % len(palette)],
+            "values": ys[:len(xs)],
+        })
+    _tl_chart_queue.append({
+        "kind": "compare",
+        "title": str(title),
+        "xlabel": str(xlabel),
+        "ylabel": str(ylabel),
+        "labels": xs,
+        "series": series,
     })
 
 def _tl_plot_bar(labels_or_dict, values=None, title="長條圖", xlabel="", ylabel="", color="#0ea5e9"):
@@ -342,11 +399,119 @@ def _tl_plot_scatter(x, y, title="散佈圖", xlabel="", ylabel="", color="#f43f
         "ys": ys[:n],
     })
 
+def _tl_contrast_ratio(hex1, hex2):
+    def _lum(h):
+        s = str(h).strip().lstrip("#")
+        if len(s) == 3:
+            s = "".join(c * 2 for c in s)
+        if len(s) != 6:
+            raise ValueError(f"色碼格式錯誤：{h}（請使用如 #143d32 的 6 碼色碼）")
+        rgb = [int(s[i:i+2], 16) / 255.0 for i in (0, 2, 4)]
+        lin = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    l1, l2 = _lum(hex1), _lum(hex2)
+    return round((max(l1, l2) + 0.05) / (min(l1, l2) + 0.05), 2)
+
+def _tl_save_bookshop(books, title="我的專屬選書誌", subtitle="依照心情與時間，挑一本今天想讀的書", accent="#143d32"):
+    if not isinstance(books, list) or not books:
+        raise ValueError("books 必須是至少包含 1 本書的清單！")
+    clean = []
+    for i, b in enumerate(books, 1):
+        if not isinstance(b, dict) or not str(b.get("title", "")).strip():
+            raise ValueError(f"第 {i} 本書缺少 title（書名），請確認格式為字典！")
+        clean.append({
+            "title": str(b.get("title", "")).strip(),
+            "author": str(b.get("author", "精選作者")).strip(),
+            "mood": str(b.get("mood", "精選")).strip(),
+            "mins": int(b.get("mins", 30)),
+            "color": str(b.get("color", accent)).strip(),
+            "quote": str(b.get("quote", "")).strip(),
+            "note": str(b.get("note", "")).strip(),
+        })
+    _tl_app_queue.append({
+        "kind": "bookshop",
+        "filename": f"{title}.html",
+        "title": str(title),
+        "payload": {"title": str(title), "subtitle": str(subtitle), "accent": str(accent), "books": clean},
+    })
+    print(f"已產生互動選書網頁《{title}》（共 {len(clean)} 本書），請直接在下方試玩或下載帶回家！")
+
+def _tl_save_poster(quote, author="", tag="READING NOTE", bg="#f6f2e9", ink="#143d32", accent="#c26d47", font="serif", palettes=None):
+    if not str(quote).strip():
+        raise ValueError("quote（海報金句）不能是空的喔！")
+    pals = []
+    if palettes:
+        for idx, p in enumerate(palettes, 1):
+            if not isinstance(p, dict):
+                raise ValueError(f"第 {idx} 組配色格式需為字典（含 bg, ink, accent）")
+            pals.append({
+                "name": str(p.get("name", f"配色 {idx}")),
+                "bg": str(p.get("bg", bg)),
+                "ink": str(p.get("ink", ink)),
+                "accent": str(p.get("accent", accent)),
+            })
+    else:
+        pals = [{"name": "我的專屬配色", "bg": str(bg), "ink": str(ink), "accent": str(accent)}]
+    _tl_app_queue.append({
+        "kind": "poster",
+        "filename": "我的閱讀金句海報.html",
+        "title": "閱讀金句海報工坊",
+        "payload": {"title": "閱讀金句海報工坊", "quote": str(quote), "author": str(author), "tag": str(tag), "font": str(font), "palettes": pals},
+    })
+    print(f"已產生互動設計海報（共 {len(pals)} 組色票），請在下方預覽、切換字體或下載帶回家！")
+
+def _tl_save_quiz(cards, title="三題考倒老師", subtitle="由 Python 產出的專屬互動測驗", accent="#5b3e96"):
+    if not isinstance(cards, list) or not cards:
+        raise ValueError("請加入至少 1 題到 cards 清單裡！")
+    clean = []
+    for i, row in enumerate(cards, 1):
+        if len(row) != 5 or not all(isinstance(x, str) and x.strip() for x in row) or row[3].strip().upper() not in ("A", "B"):
+            raise ValueError(f"第 {i} 題格式有誤：每題須為 [題目, 選項A, 選項B, 'A'或'B', 說明]，共 5 項文字！")
+        clean.append([row[0].strip(), row[1].strip(), row[2].strip(), row[3].strip().upper(), row[4].strip()])
+    _tl_app_queue.append({
+        "kind": "quiz",
+        "filename": f"{title}.html",
+        "title": str(title),
+        "payload": {"title": str(title), "subtitle": str(subtitle), "accent": str(accent), "cards": clean},
+    })
+    print(f"已產生互動測驗網頁《{title}》（共 {len(clean)} 題），快把滑鼠交給老師現場挑戰！")
+
+def _tl_save_stickers(rows, budget=150, title="社團貼紙比價神器", store_a="甲店", store_b="乙店"):
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("rows 必須是至少包含 1 筆報價的清單！")
+    clean = []
+    for i, r in enumerate(rows, 1):
+        if len(r) != 4:
+            raise ValueError(f"第 {i} 筆報價格式須為 [張數, 甲店價, 乙店價, 推薦店家]")
+        clean.append([int(r[0]), int(r[1]), int(r[2]), str(r[3])])
+    _tl_app_queue.append({
+        "kind": "stickers",
+        "filename": f"{title}.html",
+        "title": str(title),
+        "payload": {"title": str(title), "rows": clean, "budget": int(budget), "store_a": str(store_a), "store_b": str(store_b)},
+    })
+    print(f"已產生互動比價網頁《{title}》（共 {len(clean)} 筆張數），請在下方拖動滑桿體驗！")
+
 _TL_HELPERS = {
     "plot_line": _tl_plot_line,
+    "plot_compare": _tl_plot_compare,
     "plot_bar": _tl_plot_bar,
     "plot_scatter": _tl_plot_scatter,
+    "contrast_ratio": _tl_contrast_ratio,
+    "save_bookshop": _tl_save_bookshop,
+    "save_poster": _tl_save_poster,
+    "save_quiz": _tl_save_quiz,
+    "save_stickers": _tl_save_stickers,
 }
+
+# Also expose a virtual 'showcase' module so 'from showcase import save_quiz' works seamlessly!
+_showcase_mod = types.ModuleType("showcase")
+_showcase_mod.save_quiz = _tl_save_quiz
+_showcase_mod.save_stickers = _tl_save_stickers
+_showcase_mod.save_bookshop = _tl_save_bookshop
+_showcase_mod.save_poster = _tl_save_poster
+sys.modules["showcase"] = _showcase_mod
+
 _tl_ns = dict(_TL_HELPERS)
 
 def _tl_reset_kernel():
@@ -375,8 +540,9 @@ def _tl_setup_matplotlib_hook():
     plt.show = _captured_show
 
 def _tl_exec_cell(code_str, preset_inputs_json):
-    global _tl_ns, _tl_chart_queue
+    global _tl_ns, _tl_chart_queue, _tl_app_queue
     _tl_chart_queue = []
+    _tl_app_queue = []
     preset = json.loads(preset_inputs_json)
     buf = io.StringIO()
     expr_repr = None
@@ -403,7 +569,6 @@ def _tl_exec_cell(code_str, preset_inputs_json):
     builtins.input = _cell_input
     try:
         tree = ast.parse(code_str, mode="exec")
-        # Just like Jupyter / Google Colab: if the last statement is a bare expression, display its value!
         last_expr = None
         if tree.body and isinstance(tree.body[-1], ast.Expr):
             last_expr = ast.Expression(body=tree.body.pop().value)
@@ -425,6 +590,7 @@ def _tl_exec_cell(code_str, preset_inputs_json):
         "expr": expr_repr,
         "error": err_text,
         "charts": _tl_chart_queue,
+        "apps": _tl_app_queue,
     })
 
 def _tl_inspect_vars():
@@ -659,6 +825,64 @@ def _tl_inspect_vars():
       </svg>`;
     }
 
+    if (ch.kind === "compare") {
+      const series = ch.series || [];
+      const labels = ch.labels || [];
+      const allVals = series.flatMap((s) => s.values || []);
+      if (!allVals.length || !labels.length) return "";
+      const minV = Math.min(...allVals);
+      const maxV = Math.max(...allVals);
+      const lo = minV === maxV ? minV - 1 : Math.min(0, minV);
+      const hi = minV === maxV ? maxV + 1 : maxV + (maxV - lo) * 0.1;
+      const range = hi - lo || 1;
+      const topPad = 42;
+      const cH = H - topPad - padB;
+      let grid = "";
+      for (let g = 0; g <= 4; g++) {
+        const yv = lo + (range * g) / 4;
+        const gy = topPad + cH - (cH * g) / 4;
+        grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2e8f0" stroke-dasharray="4 4"/>`;
+        grid += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" font-size="11.5" fill="#64748b" font-family="JetBrains Mono,monospace">${esc(fmtNum(yv))}</text>`;
+      }
+      const skip = Math.max(1, Math.ceil(labels.length / 10));
+      const xAxis = labels
+        .map((lbl, i) => {
+          if (i % skip !== 0 && i !== labels.length - 1) return "";
+          const x = labels.length === 1 ? padL + cw / 2 : padL + (cw * i) / (labels.length - 1);
+          return `<text x="${x.toFixed(1)}" y="${H - padB + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">${esc(String(lbl))}</text>`;
+        })
+        .join("");
+      const legend = series
+        .map((s, idx) => {
+          const lx = padL + idx * 175;
+          return `<rect x="${lx}" y="12" width="14" height="4" rx="2" fill="${esc(s.color)}"/><text x="${lx + 20}" y="18" font-size="12" font-weight="800" fill="#1e293b">${esc(s.name)}</text>`;
+        })
+        .join("");
+      const lines = series
+        .map((s) => {
+          const pts = (s.values || []).map((v, i) => {
+            const x = labels.length === 1 ? padL + cw / 2 : padL + (cw * i) / (labels.length - 1);
+            const y = topPad + cH - ((v - lo) / range) * cH;
+            return { x, y, v, l: labels[i] };
+          });
+          const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+          const dots = pts
+            .map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="#fff" stroke="${esc(s.color)}" stroke-width="2"><title>${esc(s.name)} (${esc(p.l)}): ${esc(fmtNum(p.v))}</title></circle>`)
+            .join("");
+          return `<polyline points="${poly}" fill="none" stroke="${esc(s.color)}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+        })
+        .join("");
+      return `<svg class="nb-chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <rect width="${W}" height="${H}" fill="#ffffff"/>
+        ${legend}
+        ${grid}
+        ${xAxis}
+        ${lines}
+        ${ch.xlabel ? `<text x="${padL + cw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">${esc(ch.xlabel)}</text>` : ""}
+        ${ch.ylabel ? `<text x="16" y="${topPad + cH / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 16 ${topPad + cH / 2})">${esc(ch.ylabel)}</text>` : ""}
+      </svg>`;
+    }
+
     if (ch.kind === "scatter") {
       const xs = ch.xs || [];
       const ys = ch.ys || [];
@@ -726,7 +950,8 @@ def _tl_inspect_vars():
     const hasStdout = Boolean(o.stdout && o.stdout.length > 0);
     const hasExpr = o.expr !== null && o.expr !== undefined;
     const charts = Array.isArray(o.charts) ? o.charts : [];
-    if (!hasStdout && !hasExpr && !charts.length) {
+    const apps = Array.isArray(o.apps) ? o.apps : [];
+    if (!hasStdout && !hasExpr && !charts.length && !apps.length) {
       outEl.hidden = false;
       outEl.innerHTML = `<span class="nb-out-tag">完成</span><span style="color:#64748b;">執行成功（無文字輸出；若要顯示結果請用 print()、畫圖函式 plot_line/plot_bar，或在最後一行寫出變數名稱）</span>`;
       return;
@@ -756,6 +981,32 @@ def _tl_inspect_vars():
           .join("") +
         `</div>`;
     }
+    const builtApps = apps
+      .map((app) => ({
+        ...app,
+        html: global.TE_LAB_EXPORTERS ? global.TE_LAB_EXPORTERS.buildAppHtml(app) : "",
+      }))
+      .filter((a) => a.html);
+
+    if (builtApps.length) {
+      html += `<div class="nb-apps">` +
+        builtApps
+          .map(
+            (a, ai) => `<div class="nb-app-card" data-ai="${ai}">
+              <div class="nb-app-head">
+                <span>專屬互動網頁已生成：${esc(a.title || a.filename)}</span>
+                <div class="nb-app-acts">
+                  <button type="button" class="nb-app-btn alt nb-open-app" data-ai="${ai}">新分頁全螢幕開啟 ↗</button>
+                  <button type="button" class="nb-app-btn nb-dl-app" data-ai="${ai}">下載獨立網頁 (.html) 帶回家</button>
+                </div>
+              </div>
+              <iframe class="nb-app-frame" sandbox="allow-scripts" title="${esc(a.title || "作品預覽")}"></iframe>
+            </div>`,
+          )
+          .join("") +
+        `</div>`;
+    }
+
     outEl.hidden = false;
     outEl.innerHTML = html;
     outEl.querySelectorAll(".nb-dl-svg").forEach((btn) =>
@@ -766,6 +1017,20 @@ def _tl_inspect_vars():
         downloadFile(`telearn-chart-${Number(btn.dataset.ci) + 1}.svg`, svgEl.outerHTML, "image/svg+xml;charset=utf-8");
       }),
     );
+    builtApps.forEach((a, ai) => {
+      const card = outEl.querySelector(`.nb-app-card[data-ai="${ai}"]`);
+      const frame = card?.querySelector("iframe.nb-app-frame");
+      if (frame) frame.srcdoc = a.html;
+      card?.querySelector(".nb-dl-app")?.addEventListener("click", () => {
+        downloadFile(a.filename || "我的互動作品.html", a.html, "text/html;charset=utf-8");
+        showToast(`已下載 ${a.filename || "我的互動作品.html"}（可離線雙擊開啟分享！）`);
+      });
+      card?.querySelector(".nb-open-app")?.addEventListener("click", () => {
+        const blob = new Blob([a.html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        global.open(url, "_blank", "noopener");
+      });
+    });
   }
 
   function renderSimpleMarkdown(md) {
@@ -1094,7 +1359,7 @@ def _tl_inspect_vars():
   }
 
   async function applyTemplate(key) {
-    const tpl = TEMPLATES[key];
+    const tpl = getTemplateByKey(key);
     if (!tpl) return;
     if (notebook.cells.some((c) => c.source.trim()) && !global.confirm(`確定要切換成「${tpl.title}」範本嗎？（會取代目前畫面內容）`)) {
       return;

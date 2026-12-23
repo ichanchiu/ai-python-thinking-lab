@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <title>創意作品試玩工坊｜Telearn 得能教育</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/platform.css?v=2" />
+  <link rel="stylesheet" href="/studio.css?v=1" />
+  <script defer src="/course-shell.js?v=7"></script>
+  <script defer src="/studio.js?v=1"></script>
+</head>
+<body data-page="studio">
+  <header id="lp-shell-header"></header>
+
+  <main class="st-main">
+    <!-- Editorial Hero -->
+    <section class="st-hero">
+      <div class="st-hero-copy">
+        <p class="st-eyebrow">PROJECT STUDIO · 先試玩 30 秒，再決定想做哪一個</p>
+        <h1>寫程式不是背語法，而是把想法變成能玩的作品</h1>
+        <p class="st-lead">
+          四款為生活、閱讀與設計打造的互動小作品。先點滑鼠現場試玩，挑一個最順眼的直接進
+          <strong>Python 筆記本（/lab）</strong>改寫規則、搭 AI 擴充素材，並一鍵匯出成可以帶回家分享的獨立網頁。
+        </p>
+      </div>
+      <div class="st-hero-meta">
+        <div class="st-step-pill"><strong>Step 1</strong> 現場點選試玩四個作品</div>
+        <div class="st-step-pill"><strong>Step 2</strong> 一鍵進 /lab 改出專屬版本</div>
+        <div class="st-step-pill"><strong>Step 3</strong> 匯出獨立 .html 網頁帶回家</div>
+      </div>
+    </section>
+
+    <!-- 2x2 Playable Editorial Project Grid -->
+    <section class="st-grid" aria-label="四款可試玩互動專題">
+
+      <!-- Project A: Personal Bookshop & Mood Picker (Reading x Design) -->
+      <article class="st-card" id="card-bookshop">
+        <div class="st-card-head">
+          <div class="st-tags">
+            <span class="st-tag tag-forest">閱讀 × 設計</span>
+            <span class="st-tag tag-soft">推薦指數最高</span>
+          </div>
+          <h2>A｜我的個人選書誌 ＆ 心情抽書機</h2>
+          <p class="st-desc">
+            用 Python 管理妳喜歡的書單、作者與書摘金句，依「今天的心情與可讀時間」自動推薦一本書，最後匯出成文青風線上書牆網頁。
+          </p>
+        </div>
+
+        <div class="st-demo-box demo-book">
+          <div class="st-demo-bar">
+            <span class="st-demo-label">現場試玩：選一個此刻心情</span>
+            <div class="st-pill-row" id="demo-book-moods">
+              <button type="button" class="st-chip is-active" data-mood="想靜一靜">想靜一靜</button>
+              <button type="button" class="st-chip" data-mood="需要靈感">需要靈感</button>
+              <button type="button" class="st-chip" data-mood="想看故事">想看故事</button>
+            </div>
+          </div>
+          <div class="book-card-preview" id="demo-book-out"></div>
+        </div>
+
+        <div class="st-card-foot">
+          <div class="st-concepts">核心觀念：<code>dict / list</code> · <code>if / elif</code> · <code>for</code> · AI 擴充書單 ＋ <code>save_bookshop()</code></div>
+          <div class="st-btn-row">
+            <button type="button" class="st-btn st-btn-primary" data-launch="bookshop_l2">在 /lab 開始做（先寫推薦規則）↗</button>
+            <button type="button" class="st-btn st-btn-outline" data-launch="bookshop_l3">進階版（匯出個人選書網頁）↗</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Project B: Editorial Quote Poster & Color Contrast Designer (Design x Python) -->
+      <article class="st-card" id="card-poster">
+        <div class="st-card-head">
+          <div class="st-tags">
+            <span class="st-tag tag-terra">設計 × 程式</span>
+            <span class="st-tag tag-soft">視覺美學</span>
+          </div>
+          <h2>B｜閱讀金句海報 × 配色對比度設計師</h2>
+          <p class="st-desc">
+            用 Python 挑選背景色、文字色與強調色，即時計算國際 WCAG 閱讀對比度分數（自動警告太淺看不清楚的配色），一鍵產出雜誌風金句海報。
+          </p>
+        </div>
+
+        <div class="st-demo-box demo-poster">
+          <div class="st-demo-bar">
+            <div class="st-pill-row" id="demo-poster-palettes">
+              <button type="button" class="st-chip is-active" data-pal="0">森林書房</button>
+              <button type="button" class="st-chip" data-pal="1">京都秋紙</button>
+              <button type="button" class="st-chip" data-pal="2">深夜黑膠</button>
+              <button type="button" class="st-chip" data-pal="3">低對比警示示範</button>
+            </div>
+            <button type="button" class="st-mini-act" id="demo-poster-next-q">換一句金句</button>
+          </div>
+          <div class="poster-preview" id="demo-poster-out"></div>
+        </div>
+
+        <div class="st-card-foot">
+          <div class="st-concepts">核心觀念：<code>contrast_ratio()</code> · <code>if / elif</code> 設計品管 · AI 產色票 ＋ <code>save_poster()</code></div>
+          <div class="st-btn-row">
+            <button type="button" class="st-btn st-btn-primary" data-launch="poster_l2">在 /lab 開始做（配色品管規則）↗</button>
+            <button type="button" class="st-btn st-btn-outline" data-launch="poster_l3">進階版（匯出互動海報工坊）↗</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Project C: Quiz the Teacher (Interactive Storytelling & Humor) -->
+      <article class="st-card" id="card-quiz">
+        <div class="st-card-head">
+          <div class="st-tags">
+            <span class="st-tag tag-plum">互動出題</span>
+            <span class="st-tag tag-soft">換妳考倒老師</span>
+          </div>
+          <h2>C｜三題考倒老師（客製互動測驗）</h2>
+          <p class="st-desc">
+            自己當出題者！把題目換成妳最熟的小說、書單、動漫或生活腦筋急轉彎，寫下專屬吐槽回覆與錯題本，最後換老師坐下來挑戰。
+          </p>
+        </div>
+
+        <div class="st-demo-box demo-quiz">
+          <div id="demo-quiz-stage"></div>
+        </div>
+
+        <div class="st-card-foot">
+          <div class="st-concepts">核心觀念：<code>input()</code> · <code>if / else</code> · <code>for</code> 計分與錯題集 ＋ <code>save_quiz()</code></div>
+          <div class="st-btn-row">
+            <button type="button" class="st-btn st-btn-primary" data-launch="quiz_l2">在 /lab 開始做（先改一題考老師）↗</button>
+            <button type="button" class="st-btn st-btn-outline" data-launch="quiz_l3">進階版（多題計分＋匯出網頁）↗</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Project D: Club Sticker Price Comparator (Real-Life Decisions + Chart) -->
+      <article class="st-card" id="card-stickers">
+        <div class="st-card-head">
+          <div class="st-tags">
+            <span class="st-tag tag-sky">生活決策 × 圖表</span>
+            <span class="st-tag tag-soft">找規律省錢</span>
+          </div>
+          <h2>D｜社團貼紙比價神器（含交叉成本曲線）</h2>
+          <p class="st-desc">
+            甲店每張 12 元、乙店開版費 80 元加每張 4 元。印 9 張、10 張、11 張哪家划算？用 Python 自動找轉折點、算 150 元最多印幾張，並畫出雙線交叉圖。
+          </p>
+        </div>
+
+        <div class="st-demo-box demo-stickers">
+          <div class="sticker-ctrl">
+            <label for="demo-st-range">拖動試印張數：<strong id="demo-st-n">10</strong> 張</label>
+            <input type="range" id="demo-st-range" min="1" max="30" value="10" />
+          </div>
+          <div class="sticker-result" id="demo-st-out"></div>
+        </div>
+
+        <div class="st-card-foot">
+          <div class="st-concepts">核心觀念：<code>int(input())</code> · <code>if / elif / else</code> · <code>range()</code> · <code>plot_compare()</code> ＋ <code>save_stickers()</code></div>
+          <div class="st-btn-row">
+            <button type="button" class="st-btn st-btn-primary" data-launch="stickers_l2">在 /lab 開始做（先寫比價判斷）↗</button>
+            <button type="button" class="st-btn st-btn-outline" data-launch="stickers_l3">進階版（交叉圖＋匯出網頁）↗</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- AI Co-Creation Workflow Banner -->
+    <section class="st-ai-strip">
+      <div class="st-ai-head">
+        <p class="st-eyebrow">AI × PYTHON 協作心法</p>
+        <h2>為什麼 AI 時代還是要會寫這 15 行 Python？</h2>
+      </div>
+      <div class="st-ai-cols">
+        <div class="st-ai-step">
+          <span class="st-num">01</span>
+          <h3>妳負責定規則與品味</h3>
+          <p>決定什麼條件推薦哪本書、對比度低於 4.5 要退件、答錯要吐什麼槽——這些都是屬於妳的判斷標準。</p>
+        </div>
+        <div class="st-ai-step">
+          <span class="st-num">02</span>
+          <h3>AI 負責大量產出素材</h3>
+          <p>規則寫好後，叫 AI 照妳定好的資料格式一口氣生出 10 本書單、10 道冷知識題庫或 5 組京都色票。</p>
+        </div>
+        <div class="st-ai-step">
+          <span class="st-num">03</span>
+          <h3>Python 負責把關並變出網頁</h3>
+          <p>把 AI 給的資料貼進 `/lab` 執行：程式瞬間幫妳檢查格式漏字或配色太淺，通過後一鍵輸出專屬 `.html` 帶回家。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="lp-shell-footer"></footer>
+</body>
+</html>
